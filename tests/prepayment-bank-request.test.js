@@ -1,4 +1,4 @@
-const test = require('node:test');
+﻿const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -26,16 +26,24 @@ test('preparing is read-only and sending uses precisely the reviewed IDs and tok
   assert.equal(f.calls[0].args.action, 'prepare');
   assert.equal(f.calls[0].args.prepaymentIds, '1|||2');
   f.output = { success: true, sent: true };
-  await f.service.send(['1', '2'], ' a@example.com; b@example.com, a@example.com ', 'review', '', '<p>Draft</p>');
+  await f.service.send(['1', '2'], ' a@example.com; b@example.com, a@example.com ', 'review', '', '<p>Draft</p>', 'Edited subject');
   assert.equal(f.calls[1].name, 'notif_sendprepaymentbankrequest');
-  assert.deepEqual(f.calls[1].args, { action: 'send', prepaymentIds: '1|||2', recipientEmails: 'a@example.com,b@example.com', reviewToken: 'review', ccEmails: '', emailBody: '<p>Draft</p>' });
+  assert.deepEqual(f.calls[1].args, { action: 'send', prepaymentIds: '1|||2', recipientEmails: 'a@example.com,b@example.com', reviewToken: 'review', ccEmails: '', emailBody: '<p>Draft</p>', emailSubject: 'Edited subject' });
 });
+test('subject validation rejects blank subjects and header injection before CRM', () => {
+  const f = fixture();
+  for (const subject of ['', '   ', 'Subject\r\nBcc: a@example.com']) {
+    assert.throws(() => f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>', subject), /subject/);
+  }
+  assert.equal(f.calls.length, 0);
+});
+
 test('invalid selection, recipients and missing review cannot call CRM', async () => {
   const f = fixture();
   await assert.rejects(f.service.prepare([]), /Select/);
   await assert.rejects(f.service.prepare(['1)or(id:equals:2']), /Select/);
   await assert.rejects(f.service.prepare(Array.from({ length: 26 }, (_, i) => String(i))), /Select/);
-  assert.throws(() => f.service.send(['1'], 'a@example.com\nBcc: b@example.com', 'review', '', '<p>Draft</p>'), /valid/);
+  assert.throws(() => f.service.send(['1'], 'a@example.com\nBcc: b@example.com', 'review', '', '<p>Draft</p>', 'Edited subject'), /valid/);
   assert.throws(() => f.service.send(['1'], 'a@example.com', ''), /review/);
   assert.equal(f.calls.length, 0);
 });
@@ -43,22 +51,22 @@ test('marked prepayments can be requested again and a partial flag failure still
   const f = fixture();
   f.record.Bank_Payment_Requested = true;
   f.output = { success: false, sent: true, failedIds: ['1'], message: 'Email sent; mark manually' };
-  const result = await f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>');
+  const result = await f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>', 'Edited subject');
   assert.equal(result.sent, true);
   assert.deepEqual(Array.from(result.failedIds), ['1']);
-  await f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>');
+  await f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>', 'Edited subject');
   assert.equal(f.calls.length, 2);
 });
 test('unconfirmed sends and stale drafts are errors with no automatic retry or flag writes', async () => {
   const f = fixture();
   f.networkError = true;
-  await assert.rejects(f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>'), /Check email delivery/);
+  await assert.rejects(f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>', 'Edited subject'), /Check email delivery/);
   assert.equal(f.calls.length, 1);
   f.networkError = false; f.output = { success: false, sent: false, message: 'Details changed' };
-  await assert.rejects(f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>'), /Details changed/);
+  await assert.rejects(f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>', 'Edited subject'), /Details changed/);
   assert.equal(f.calls.length, 2);
   f.output = { success: true, sent: false };
-  await assert.rejects(f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>'), /did not confirm/);
+  await assert.rejects(f.service.send(['1'], 'a@example.com', 'review', '', '<p>Draft</p>', 'Edited subject'), /did not confirm/);
 });
 test('manual mark and unmark update only the checkbox, without triggering email or workflows', async () => {
   const f = fixture();
@@ -196,15 +204,15 @@ test('selection survives pagination and filters, clears explicitly and drops no 
 test('dialog closes after sending, clears selection and reports flag failures outside the popup', async () => {
   const f = uiFixture(); f.render(); f.inputs.forEach(input => { input.checked = true; f.change(input); });
   await f.el('open').listeners.click();
-  assert.equal(f.el('preview').innerHTML, '<p>Draft</p>');
+  assert.equal(f.el('preview').innerHTML, '<p>Draft</p>', 'Edited subject');
   assert.equal(f.el('recipients').value, 'claudia@madeforspainandportugal.com');
-  assert.equal(f.el('cc').value, 'luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com');
+  assert.equal(f.el('cc').value, 'luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com');
   f.el('preview').innerHTML = '<p>Please process these payments tomorrow.</p>';
   f.el('recipients').value = 'a@example.com';
   f.output = { sent: true, success: true, failedIds: ['2'], message: 'Sent; mark 2 manually' };
   await f.el('form').listeners.submit({ preventDefault() {} });
   assert.equal(f.calls[1].args.emailBody, '<p>Please process these payments tomorrow.</p>');
-  assert.equal(f.calls[1].args.ccEmails, 'luciano@madeforspainandportugal.com,andersson@madeforspainandportugal.com');
+  assert.equal(f.calls[1].args.ccEmails, 'luciano@madeforspainandportugal.com,andersson@madeforspainandportugal.com,r.bautista@madeforspainandportugal.com');
   assert.equal(f.reloads, 1);
   assert.equal(f.el('dialog').open, false);
   assert.deepEqual(f.errors, ['Sent; mark 2 manually']);
@@ -326,7 +334,7 @@ test('preparation opens only the small modal, suppresses double clicks and disca
   await second;
   assert.equal(f.el('preparation').open, false);
   assert.equal(f.el('dialog').open, true);
-  assert.equal(f.el('subject').textContent, 'PREPAGOS');
+  assert.equal(f.el('subject').value, 'PREPAGOS');
 });
 
 test('preparation errors remain in small modal and retry performs a fresh request', async () => {

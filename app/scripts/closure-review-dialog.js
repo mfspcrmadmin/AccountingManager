@@ -40,11 +40,26 @@
           var dialog = document.createElement('dialog'), previous = document.activeElement, working = false;
           dialog.className = 'closure-review-dialog';
           dialog.setAttribute('aria-labelledby', 'closure-review-title');
-          dialog.innerHTML = '<header><div><span class="closure-review-eyebrow">TRIP CLOSURE</span><h2 id="closure-review-title">Review before completing</h2></div><button type="button" data-close aria-label="Close review">×</button></header><div class="closure-review-body"><div data-message role="status" aria-live="polite"></div><div data-issues class="closure-review-issues"></div><label class="closure-review-reason">Reason for accepted exceptions<textarea maxlength="2000" rows="3" placeholder="Explain the migration or evidence supporting these exceptions"></textarea></label></div><footer><button type="button" class="button secondary" data-cancel>Return to trip</button><button type="button" class="button secondary" data-sync>Sync status copies</button><button type="button" class="button secondary" data-check>Check again</button><button type="button" class="button primary" data-confirm>Complete with exceptions</button></footer>';
+          dialog.innerHTML = '<header><div><span class="closure-review-eyebrow">TRIP CLOSURE</span><h2 id="closure-review-title">Review before completing</h2></div><button type="button" data-close aria-label="Close review">×</button></header><div class="closure-review-body"><div data-message role="status" aria-live="polite"></div><label class="closure-review-select-all" data-select-all><input type="checkbox" data-ignore-all><span><strong>Ignore all issues for this closure</strong><small data-selection-count></small></span></label><div data-issues class="closure-review-issues"></div><label class="closure-review-reason">Reason for accepted exceptions<textarea maxlength="2000" rows="3" placeholder="Explain the migration or evidence supporting these exceptions"></textarea></label></div><footer><button type="button" class="button secondary" data-cancel>Return to trip</button><button type="button" class="button secondary" data-sync>Sync status copies</button><button type="button" class="button secondary" data-check>Check again</button><button type="button" class="button primary" data-confirm>Complete with exceptions</button></footer>';
           var list = dialog.querySelector('[data-issues]'), message = dialog.querySelector('[data-message]'), reason = dialog.querySelector('textarea');
+          var selectAll = dialog.querySelector('[data-ignore-all]'), selectionCount = dialog.querySelector('[data-selection-count]'), groupSelections = [];
+          function updateAllSelection() {
+            var checks = Array.from(list.querySelectorAll('[data-ignore]'));
+            var selected = checks.filter(function (check) { return check.checked; }).length;
+            selectAll.checked = checks.length > 0 && selected === checks.length;
+            selectAll.indeterminate = selected > 0 && selected < checks.length;
+            selectionCount.textContent = selected + ' of ' + checks.length + ' issues selected';
+          }
+          selectAll.addEventListener('change', function () {
+            if (working || !data) return;
+            list.querySelectorAll('[data-ignore]').forEach(function (check) { check.checked = selectAll.checked; });
+            groupSelections.forEach(function (update) { update(); });
+            updateAllSelection();
+          });
           function finish(value) { dialog.close(); dialog.remove(); if (previous && previous.isConnected) previous.focus(); resolve(value); }
           function paint() {
-            list.replaceChildren(); reason.value = '';
+            list.replaceChildren(); reason.value = ''; groupSelections = [];
+            dialog.querySelector('[data-select-all]').hidden = !data.issues.length;
             message.textContent = data.issues.length ? data.issues.length + ' issues to review' : 'All checks passed. You can complete the closure.';
             dialog.querySelector('[data-sync]').hidden = !data.findings.some(ns.isStatusCopyFinding);
             dialog.querySelector('[data-confirm]').textContent = data.issues.length ? 'Complete with exceptions' : 'Complete closure';
@@ -66,8 +81,10 @@
               function updateSelection() {
                 var selected = checks.filter(function (check) { return check.checked; }).length;
                 all.checked = selected === checks.length; all.indeterminate = selected > 0 && selected < checks.length;
+                updateAllSelection();
                 count.textContent = issues.length + (issues.length === 1 ? ' issue' : ' issues') + ' / ' + selected + ' ignored';
               }
+              groupSelections.push(updateSelection);
               all.addEventListener('change', function () {
                 if (working) return;
                 checks.forEach(function (check) { check.checked = all.checked; }); updateSelection();
@@ -85,6 +102,7 @@
               });
               updateSelection(); group.appendChild(body); list.appendChild(group);
             });
+            updateAllSelection();
           }
           async function refresh(synchronize) {
             if (working) return; working = true;
@@ -99,12 +117,12 @@
               var report = synchronize ? await sync(String(data.bookingId), data.findings) : null;
               data = await inspect(load); paint();
               if (report) message.textContent += ' · ' + report.verified + ' allocations verified. ' + report.failed.map(function (failure) { return failure.message; }).join(' ');
-            } catch (error) { message.textContent = 'Check incomplete. ' + error.message; list.replaceChildren(); data = null; }
+            } catch (error) { message.textContent = 'Check incomplete. ' + error.message; list.replaceChildren(); data = null; updateAllSelection(); selectAll.disabled = true; }
             finally {
               working = false;
               syncButton.removeAttribute('aria-busy');
               syncButton.textContent = 'Sync status copies';
-              dialog.querySelectorAll('button,input,textarea').forEach(function (control) { control.disabled = false; }); dialog.querySelector('[data-confirm]').disabled = !data; syncButton.disabled = !data;
+              dialog.querySelectorAll('button,input,textarea').forEach(function (control) { control.disabled = false; }); dialog.querySelector('[data-confirm]').disabled = !data; syncButton.disabled = !data; selectAll.disabled = !data;
             }
           }
           dialog.querySelector('[data-check]').onclick = function () { refresh(false); };

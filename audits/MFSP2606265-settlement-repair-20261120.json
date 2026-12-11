@@ -1,0 +1,470 @@
+{
+  "booking": "MFSP2606265",
+  "old": "616617000169294008",
+  "target": "616617000176842072",
+  "before": {
+    "Supplier_Pay_Allocations": {
+      "data": {
+        "data": [
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000169294008"
+            },
+            "id": "616617000171287515"
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "156",
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    },
+    "Accounting_Entries": {
+      "data": {
+        "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    },
+    "Card_Purchases": {
+      "data": {
+        "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    },
+    "Inv_Set_Allocations": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Vendor_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000169294008"
+            },
+            "id": "616617000170092058"
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "154",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    },
+    "Supplier_Invoices": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000169294008"
+            },
+            "id": "616617000170092056"
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "156",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    },
+    "Booking_Services": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000176842072"
+            },
+            "id": "616617000163370086"
+          },
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000176842072"
+            },
+            "id": "616617000163370089"
+          }
+        ],
+        "info": {
+          "count": 2,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "262",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  },
+  "records": {
+    "616617000170092056": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Invoice_Amount_Excl_VAT": 715.45,
+            "Owner": {
+              "name": "Dumitru",
+              "id": "616617000004056007"
+            },
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000169294008"
+            },
+            "Name": "FR_251 MFSP2606265",
+            "Last_Activity_Time": "2026-09-10T12:19:17+02:00",
+            "VAT_Amount": 0,
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Currency": "EUR",
+            "IRPF_Amount": 0,
+            "id": "616617000170092056",
+            "Status": "Paid",
+            "Additional_VAT_percentage": 0,
+            "Created_Time": "2026-08-28T13:31:46+02:00",
+            "Booking": {
+              "name": "Kennedy",
+              "id": "616617000163257215"
+            },
+            "Edit_Request": null,
+            "Total_Payable_Amount": 715.45,
+            "Invoice_Total": 715.45,
+            "Registration_Key": null,
+            "Additional_Amount_Incl_VAT": 0,
+            "Created_By": {
+              "name": "Dumitru",
+              "id": "616617000004056007"
+            },
+            "Additional_Amount_Excl_VAT": 0,
+            "Additional_VAT_Amount": 0,
+            "MFSP_Reference": "MFSP2606265",
+            "Invoice_Date": "2026-08-26",
+            "Supplier_Name": "André Gonçalves",
+            "Supplier_Code": "LIS172",
+            "Modified_By": {
+              "name": "Bautista",
+              "id": "616617000004056005"
+            },
+            "Additional_IRPF_percentage": 0,
+            "Reimbursable_Expense": 0,
+            "Unpaid_Invoiced_Amount": 0,
+            "Edit_Status": null,
+            "Supplier": null,
+            "Ezus_Supplier_Reference": "madeforspain-0601-supnew-LIS172",
+            "Invoice_Type": "Final Invoice",
+            "Modified_Time": "2026-09-10T12:19:17+02:00",
+            "Due_Date": null,
+            "Original_Invoice": null,
+            "Registration_Request": null,
+            "Unsubscribed_Time": null,
+            "VAT_percentage": 0,
+            "Record_Status__s": "Available",
+            "Invoice_Amount_Incl_VAT": 715.45,
+            "Registration_Status": null,
+            "IRPF_percentage": 0,
+            "Locked__s": false,
+            "Additional_IRPF_Amount": 0,
+            "Tag": [],
+            "Amount_Paid": 715.45
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "1528",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    },
+    "616617000170092058": {
+      "data": {
+        "data": [
+          {
+            "Status": "Active",
+            "Owner": {
+              "name": "Dumitru",
+              "id": "616617000004056007"
+            },
+            "Modified_Time": "2026-08-28T13:31:46+02:00",
+            "Email": null,
+            "Created_Time": "2026-08-28T13:31:46+02:00",
+            "Unsubscribed_Time": null,
+            "Vendor_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000169294008"
+            },
+            "Record_Status__s": "Available",
+            "Allocation_Source": "Manual",
+            "Name": "616617000170092056-616617000169294008",
+            "Last_Activity_Time": null,
+            "Allocated_Amount": 715.45,
+            "Modified_By": {
+              "name": "Dumitru",
+              "id": "616617000004056007"
+            },
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Allocation_Date": "2026-08-26",
+            "Registration_Key": null,
+            "Currency": "EUR",
+            "Locked__s": false,
+            "Vendor_Invoice": {
+              "name": "FR_251 MFSP2606265",
+              "id": "616617000170092056"
+            },
+            "id": "616617000170092058",
+            "Created_By": {
+              "name": "Dumitru",
+              "id": "616617000004056007"
+            },
+            "Tag": []
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "841",
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    },
+    "616617000171287515": {
+      "data": {
+        "data": [
+          {
+            "Owner": {
+              "name": "Bautista",
+              "id": "616617000004056005"
+            },
+            "Supplier_Invoice": {
+              "name": "FR_251 MFSP2606265",
+              "id": "616617000170092056"
+            },
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000169294008"
+            },
+            "MFSP_Reference": "MFSP2606265",
+            "Invoice_Date": "2026-08-26",
+            "Supplier_Name": "André Gonçalves",
+            "Name": "PAY-20260910-122040 - FR_251 MFSP2606265",
+            "Last_Activity_Time": null,
+            "Payment_Date": "2026-09-10",
+            "Modified_By": {
+              "name": "Bautista",
+              "id": "616617000004056005"
+            },
+            "Payment_Status": "Paid",
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Currency": "EUR",
+            "Supplier_Payment": {
+              "name": "PAY-20260910-122040",
+              "id": "616617000171287435"
+            },
+            "Supplier": null,
+            "Movement_Type": "Outbound Payment",
+            "id": "616617000171287515",
+            "Ezus_Supplier_Reference": "madeforspain-0601-supnew-LIS172",
+            "Modified_Time": "2026-09-10T12:19:17+02:00",
+            "Invoice_Status": "Received",
+            "Created_Time": "2026-09-10T12:19:17+02:00",
+            "Unsubscribed_Time": null,
+            "Payment_Account": {
+              "name": "André Gonçalves | PT50001800033259549802030",
+              "id": "616617000171171175"
+            },
+            "Booking": {
+              "name": "Kennedy",
+              "id": "616617000163257215"
+            },
+            "Record_Status__s": "Available",
+            "Invoice_Edit_Key": null,
+            "Allocated_Amount": 715.45,
+            "Allocation_Date": "2026-09-10",
+            "Locked__s": false,
+            "Created_By": {
+              "name": "Bautista",
+              "id": "616617000004056005"
+            },
+            "Tag": []
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "1309",
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    },
+    "616617000169294008": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Owner": {
+              "name": null,
+              "id": "616617000000365001"
+            },
+            "Agency_Name": null,
+            "Total_Invoice": 715.45,
+            "Booking_Status": "Trip Accounting Closure",
+            "Admin_Status": "Paid",
+            "MFSP_Reference": "MFSP2606265",
+            "Supplier_Name": "André Gonçalves",
+            "Name": "MFSP2606265-LIS172",
+            "Last_Activity_Time": "2026-11-20T10:25:27+01:00",
+            "Total_Service_Cost": 0,
+            "Modified_By": {
+              "name": null,
+              "id": "616617000000365001"
+            },
+            "Total_Paid": 715.45,
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Currency": "EUR",
+            "Unpaid_Invoiced_Amount": 0,
+            "First_Service_Date": null,
+            "Credit_Note_Amount": 0,
+            "Supplier": null,
+            "id": "616617000169294008",
+            "Ezus_Supplier_Reference": "madeforspain-0601-supnew-LIS172",
+            "Agent": null,
+            "Modified_Time": "2026-11-20T10:25:27+01:00",
+            "Settlement_Type": "Supplier Services",
+            "Created_Time": "2026-08-25T08:47:56+02:00",
+            "Unsubscribed_Time": null,
+            "IATA": null,
+            "Booking": {
+              "name": "Kennedy",
+              "id": "616617000163257215"
+            },
+            "Record_Status__s": "Available",
+            "Last_Recalculated_At": "2026-11-20T10:25:22+01:00",
+            "Last_Service_Date": null,
+            "Technical_Key": "616617000163257215:616617000023388860",
+            "Locked__s": false,
+            "Supplier_Key_Source": "CRM Supplier",
+            "Service_Count": 0,
+            "Created_By": {
+              "name": null,
+              "id": "616617000000365001"
+            },
+            "Tag": [],
+            "Gross_Invoice_Amount": 715.45
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "1279",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    },
+    "616617000176842072": {
+      "data": {
+        "data": [
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Owner": {
+              "name": null,
+              "id": "616617000000365001"
+            },
+            "Agency_Name": null,
+            "Total_Invoice": null,
+            "Booking_Status": "Trip Accounting Closure",
+            "Admin_Status": "Pending Invoice",
+            "MFSP_Reference": "MFSP2606265",
+            "Supplier_Name": "André Gonçalves",
+            "Name": "MFSP2606265-LIS172",
+            "Last_Activity_Time": "2026-11-20T10:25:25+01:00",
+            "Total_Service_Cost": 732,
+            "Modified_By": {
+              "name": null,
+              "id": "616617000000365001"
+            },
+            "Total_Paid": null,
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Currency": "EUR",
+            "Unpaid_Invoiced_Amount": null,
+            "First_Service_Date": "2026-08-23",
+            "Credit_Note_Amount": null,
+            "Supplier": {
+              "name": "André Gonçalves",
+              "id": "616617000003265641"
+            },
+            "id": "616617000176842072",
+            "Ezus_Supplier_Reference": "madeforspain-0601-supnew-LIS172",
+            "Agent": null,
+            "Modified_Time": "2026-11-20T10:25:25+01:00",
+            "Settlement_Type": "Supplier Services",
+            "Created_Time": "2026-10-30T10:03:35+01:00",
+            "Unsubscribed_Time": null,
+            "IATA": null,
+            "Booking": {
+              "name": "Kennedy",
+              "id": "616617000163257215"
+            },
+            "Record_Status__s": "Available",
+            "Last_Recalculated_At": "2026-11-20T10:25:22+01:00",
+            "Last_Service_Date": "2026-08-24",
+            "Technical_Key": "616617000163257215:616617000003265641",
+            "Locked__s": false,
+            "Supplier_Key_Source": "CRM Supplier",
+            "Service_Count": 2,
+            "Created_By": {
+              "name": null,
+              "id": "616617000000365001"
+            },
+            "Tag": [],
+            "Gross_Invoice_Amount": null
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "1358",
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    }
+  }
+}

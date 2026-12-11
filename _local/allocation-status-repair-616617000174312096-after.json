@@ -1,0 +1,1804 @@
+{
+  "verification": {
+    "count": 105,
+    "more_records": false,
+    "mismatches": [],
+    "amountChanges": [],
+    "invoiceChanges": [],
+    "relationChanges": [],
+    "allocationSum": 41729.78
+  },
+  "after": {
+    "data": [
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:14+02:00",
+        "Allocated_Amount": 300.4,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605060-1639/2026",
+          "id": "616617000173251023"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312098"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:14+02:00",
+        "Allocated_Amount": 313.36,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609800-2026-0089",
+          "id": "616617000174333002"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312101"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:14+02:00",
+        "Allocated_Amount": 448.4,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606273-2026-0077",
+          "id": "616617000173701258"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312104"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:14+02:00",
+        "Allocated_Amount": 295.62,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606190-95/26",
+          "id": "616617000173701316"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312107"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:53:29+02:00",
+        "Allocated_Amount": 916.26,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-13T15:49:02+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609800-2026/168",
+          "id": "616617000174241001"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": "Complete",
+        "id": "616617000174312110"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:13+02:00",
+        "Allocated_Amount": 224.72,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609759-98",
+          "id": "616617000174241125"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312113"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:13+02:00",
+        "Allocated_Amount": 257.72,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607357-94",
+          "id": "616617000173523903"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312116"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:13+02:00",
+        "Allocated_Amount": 214.68,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609837-GT141/2026",
+          "id": "616617000174357002"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312119"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:12+02:00",
+        "Allocated_Amount": 336.22,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP151774E-133",
+          "id": "616617000173895031"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312122"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:12+02:00",
+        "Allocated_Amount": 206.8,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605026-450/2026",
+          "id": "616617000173365042"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312125"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:12+02:00",
+        "Allocated_Amount": 466.4,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608539-286",
+          "id": "616617000173895061"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312128"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:12+02:00",
+        "Allocated_Amount": 1035.96,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP152139E-285",
+          "id": "616617000173701542"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312131"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:11+02:00",
+        "Allocated_Amount": 777.87,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606157-283",
+          "id": "616617000173641076"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312134"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:11+02:00",
+        "Allocated_Amount": 267.12,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607372-281",
+          "id": "616617000173365205"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312137"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:11+02:00",
+        "Allocated_Amount": 684.02,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607468-F11638",
+          "id": "616617000173523924"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312140"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:11+02:00",
+        "Allocated_Amount": 634.57,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607357-F11635",
+          "id": "616617000173641046"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312143"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:10+02:00",
+        "Allocated_Amount": 602.52,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606182-F11634",
+          "id": "616617000173445115"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312146"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:10+02:00",
+        "Allocated_Amount": 325.21,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608550-62-2026",
+          "id": "616617000173365245"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312149"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:10+02:00",
+        "Allocated_Amount": 502.23,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606186-112/26",
+          "id": "616617000173365185"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312152"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:10+02:00",
+        "Allocated_Amount": 404.02,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606134-2026054",
+          "id": "616617000173701506"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312155"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:09+02:00",
+        "Allocated_Amount": 665.68,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607332-2026052",
+          "id": "616617000173641110"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312158"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:09+02:00",
+        "Allocated_Amount": 671.3,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606277-103/26",
+          "id": "616617000173735090"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312161"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:09+02:00",
+        "Allocated_Amount": 496.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609759-2026/72",
+          "id": "616617000173701247"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312164"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:09+02:00",
+        "Allocated_Amount": 328.67,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609719-2026/70",
+          "id": "616617000173641032"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312167"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:08+02:00",
+        "Allocated_Amount": 295.7,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607389-2026/67",
+          "id": "616617000173365195"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312170"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:08+02:00",
+        "Allocated_Amount": 324.78,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP152139E-10183",
+          "id": "616617000174083021"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312173"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:08+02:00",
+        "Allocated_Amount": 259.7,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607344-10181",
+          "id": "616617000173701418"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312176"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:08+02:00",
+        "Allocated_Amount": 347.7,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607354-26109",
+          "id": "616617000173701031"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312179"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:08+02:00",
+        "Allocated_Amount": 845.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608691-2026/70",
+          "id": "616617000173365052"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312182"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:07+02:00",
+        "Allocated_Amount": 784.4,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608629-F260138",
+          "id": "616617000173581144"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312185"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:07+02:00",
+        "Allocated_Amount": 427.18,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606272-F260132",
+          "id": "616617000173251064"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312188"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:07+02:00",
+        "Allocated_Amount": 445.65,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605081-0006-0094",
+          "id": "616617000174367001"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312191"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:07+02:00",
+        "Allocated_Amount": 538.5,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607357- 0006-0091",
+          "id": "616617000173895194"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312194"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:06+02:00",
+        "Allocated_Amount": 428.7,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607381-0006-0090",
+          "id": "616617000173895204"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312197"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:06+02:00",
+        "Allocated_Amount": 493,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608629- 0006-0092",
+          "id": "616617000173895214"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312200"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:06+02:00",
+        "Allocated_Amount": 450.89,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609712-0006-0087",
+          "id": "616617000173895224"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312203"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:06+02:00",
+        "Allocated_Amount": 290.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607389-145.26",
+          "id": "616617000173701125"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312206"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:05+02:00",
+        "Allocated_Amount": 322.2,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E-331",
+          "id": "616617000173701211"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312209"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:05+02:00",
+        "Allocated_Amount": 322.2,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605026-125",
+          "id": "616617000173445127"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312212"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:05+02:00",
+        "Allocated_Amount": 304.2,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608542-59",
+          "id": "616617000173523071"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312215"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:05+02:00",
+        "Allocated_Amount": 587.2,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609772-55",
+          "id": "616617000173523061"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312218"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:04+02:00",
+        "Allocated_Amount": 212,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608542-96",
+          "id": "616617000173365168"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312221"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:04+02:00",
+        "Allocated_Amount": 225.41,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609819-2026_F 170",
+          "id": "616617000174241295"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312224"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:04+02:00",
+        "Allocated_Amount": 218.36,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E-2026_F 164",
+          "id": "616617000173581349"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312227"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:04+02:00",
+        "Allocated_Amount": 223.86,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605026-2026_F 162",
+          "id": "616617000173581112"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312230"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:03+02:00",
+        "Allocated_Amount": 325.95,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609772-115/26",
+          "id": "616617000173701105"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312233"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:03+02:00",
+        "Allocated_Amount": 230.7,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606137-2026_F171",
+          "id": "616617000173701303"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312236"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:03+02:00",
+        "Allocated_Amount": 263.69,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606137-2026_F 53",
+          "id": "616617000174241053"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312239"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:03+02:00",
+        "Allocated_Amount": 1000.78,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606137-2026_F 54",
+          "id": "616617000174241085"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312242"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:02+02:00",
+        "Allocated_Amount": 455.54,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFOF2608012-2026_F 52",
+          "id": "616617000174241115"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312245"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:02+02:00",
+        "Allocated_Amount": 379.2,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E-2026_F 51",
+          "id": "616617000173523986"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312248"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:02+02:00",
+        "Allocated_Amount": 318,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E-10",
+          "id": "616617000173641022"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312251"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:02+02:00",
+        "Allocated_Amount": 243.8,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608629-A/26001577",
+          "id": "616617000173895041"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312254"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:01+02:00",
+        "Allocated_Amount": 243.01,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607319- 126/26",
+          "id": "616617000174241285"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312257"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:01+02:00",
+        "Allocated_Amount": 514.34,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609837-125/26",
+          "id": "616617000174241275"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312260"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:01+02:00",
+        "Allocated_Amount": 284.26,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607316-121/26",
+          "id": "616617000173641100"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312263"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:01+02:00",
+        "Allocated_Amount": 244.86,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605101-112/26",
+          "id": "616617000173251033"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312266"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:01+02:00",
+        "Allocated_Amount": 234.26,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607357-PA26 -10-06",
+          "id": "616617000174083061"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312269"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:00+02:00",
+        "Allocated_Amount": 252.35,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606300- 26-013",
+          "id": "616617000173251284"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312272"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:00+02:00",
+        "Allocated_Amount": 337.52,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609772- 26025",
+          "id": "616617000174083051"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312278"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:00+02:00",
+        "Allocated_Amount": 916.34,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606277-60-26",
+          "id": "616617000173701494"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312281"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:39:00+02:00",
+        "Allocated_Amount": 392.08,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607329-2026-171",
+          "id": "616617000173251074"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312284"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:59+02:00",
+        "Allocated_Amount": 339.52,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606186-2026-173",
+          "id": "616617000173251084"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312287"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:59+02:00",
+        "Allocated_Amount": 336.13,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605060-31/026",
+          "id": "616617000173701073"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312290"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:59+02:00",
+        "Allocated_Amount": 927.34,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607451-202- 6 –26",
+          "id": "616617000173365235"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312293"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:59+02:00",
+        "Allocated_Amount": 647.4,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609779-106/2026",
+          "id": "616617000174083001"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312296"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:59+02:00",
+        "Allocated_Amount": 637.3,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E- 109/2026",
+          "id": "616617000174083011"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312299"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:58+02:00",
+        "Allocated_Amount": 334.85,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607319-104/2026",
+          "id": "616617000173523081"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312302"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:58+02:00",
+        "Allocated_Amount": 611.76,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608648-127/026",
+          "id": "616617000174083041"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312305"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:58+02:00",
+        "Allocated_Amount": 375.06,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP148793E-124/026",
+          "id": "616617000174083031"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312308"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:58+02:00",
+        "Allocated_Amount": 441.16,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607451-26121",
+          "id": "616617000173365064"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312311"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:57+02:00",
+        "Allocated_Amount": 434.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607468-44/26",
+          "id": "616617000173895184"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312314"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:57+02:00",
+        "Allocated_Amount": 485.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607389-38_26",
+          "id": "616617000173365115"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312317"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:57+02:00",
+        "Allocated_Amount": 434.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607381-39/26",
+          "id": "616617000173365138"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312320"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:57+02:00",
+        "Allocated_Amount": 242,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607357- G00268",
+          "id": "616617000173701237"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312323"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:57+02:00",
+        "Allocated_Amount": 304.04,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607316-K 93",
+          "id": "616617000173701371"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312326"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:56+02:00",
+        "Allocated_Amount": 284.4,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607508-12",
+          "id": "616617000173251043"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312329"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:56+02:00",
+        "Allocated_Amount": 276.22,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608671-F260059",
+          "id": "616617000174083092"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312332"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:56+02:00",
+        "Allocated_Amount": 610.78,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609800- 056/2026",
+          "id": "616617000173251265"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312335"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:56+02:00",
+        "Allocated_Amount": 218.22,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E-184",
+          "id": "616617000173701135"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312341"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:55+02:00",
+        "Allocated_Amount": 230.56,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606131-155/ 2026",
+          "id": "616617000173093460"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312344"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:55+02:00",
+        "Allocated_Amount": 206.8,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606215-0121/2026",
+          "id": "616617000173701552"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312347"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-14T09:09:46+02:00",
+        "Allocated_Amount": 264.58,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-14T09:05:27+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605058-165",
+          "id": "616617000173365008"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": "Complete",
+        "id": "616617000174312350"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:55+02:00",
+        "Allocated_Amount": 222.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606257-142F2026",
+          "id": "616617000173365225"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312353"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:54+02:00",
+        "Allocated_Amount": 222.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606182- 139F2026",
+          "id": "616617000173365215"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312356"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:54+02:00",
+        "Allocated_Amount": 222.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607344-26/107",
+          "id": "616617000174083072"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312359"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:54+02:00",
+        "Allocated_Amount": 236.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607357-26/106",
+          "id": "616617000173581285"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312362"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:54+02:00",
+        "Allocated_Amount": 222.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607329-26/97",
+          "id": "616617000173251001"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312365"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:54+02:00",
+        "Allocated_Amount": 222.6,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607319-75/26",
+          "id": "616617000173701408"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312368"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:53+02:00",
+        "Allocated_Amount": 491.84,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605101-091/2026",
+          "id": "616617000173365285"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312371"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:53+02:00",
+        "Allocated_Amount": 491.84,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606300-089/2026",
+          "id": "616617000173365275"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312374"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:53+02:00",
+        "Allocated_Amount": 516.36,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606273-27/2026",
+          "id": "616617000173251094"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312377"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:53+02:00",
+        "Allocated_Amount": 262,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606300-29/2026",
+          "id": "616617000173251124"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312380"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:52+02:00",
+        "Allocated_Amount": 508.96,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2605101-30/2026",
+          "id": "616617000173251134"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312383"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:52+02:00",
+        "Allocated_Amount": 259.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608648-138/2026",
+          "id": "616617000173895051"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312386"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:52+02:00",
+        "Allocated_Amount": 347.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606277-136/2026",
+          "id": "616617000173735156"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312389"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:52+02:00",
+        "Allocated_Amount": 267.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2608662-135/2026",
+          "id": "616617000173523976"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312392"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:52+02:00",
+        "Allocated_Amount": 303.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP148793E-133/2026",
+          "id": "616617000173701166"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312395"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:51+02:00",
+        "Allocated_Amount": 267.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606186-126/2026",
+          "id": "616617000173093398"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312398"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:51+02:00",
+        "Allocated_Amount": 267.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609889- 106G26",
+          "id": "616617000173701115"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312401"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:51+02:00",
+        "Allocated_Amount": 267.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP150857E-169_26",
+          "id": "616617000173523913"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312404"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:51+02:00",
+        "Allocated_Amount": 267.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:35:56+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2606272-156/26",
+          "id": "616617000173251013"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312407"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:50+02:00",
+        "Allocated_Amount": 284.8,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:36:24+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607329-26117",
+          "id": "616617000173445137"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312410"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:50+02:00",
+        "Allocated_Amount": 267.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:36:24+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2607319-56/2026",
+          "id": "616617000173641086"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312413"
+      },
+      {
+        "Supplier_Invoice.Modified_Time": "2026-10-13T15:38:50+02:00",
+        "Allocated_Amount": 300.9,
+        "Invoice_Status": "Paid",
+        "Modified_Time": "2026-10-19T13:36:24+02:00",
+        "Supplier_Invoice": {
+          "name": "INV-MFSP2609779-G2638",
+          "id": "616617000173701461"
+        },
+        "Supplier_Payment": {
+          "name": "PAY-20261009-105740",
+          "id": "616617000174312096"
+        },
+        "Supplier_Invoice.Status": "Paid",
+        "Supplier_Invoice.Edit_Status": null,
+        "id": "616617000174312416"
+      }
+    ],
+    "info": {
+      "count": 105,
+      "more_records": false
+    }
+  }
+}

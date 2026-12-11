@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-17",
+  "published": [
+    {
+      "api_name": "ensuresuppliercardpaymentaccount",
+      "id": "616617000178912877",
+      "verification": "Published source matches except redundant parentheses normalized by Zoho."
+    },
+    {
+      "api_name": "createsupplierpaymentfrominvoices",
+      "id": "616617000160860001",
+      "verification": "Published source matches update applied to freshly downloaded production baseline."
+    },
+    {
+      "api_name": "rebuildsuppliersettlementtotals",
+      "id": "616617000163724050",
+      "verification": "Published source matches update applied to freshly downloaded production baseline."
+    }
+  ],
+  "tests": {
+    "passed": 77,
+    "failed": 0
+  },
+  "payments_executed": false
+}

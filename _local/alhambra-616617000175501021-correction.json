@@ -1,0 +1,10 @@
+{
+  "reason": "User confirmed Alhambra tickets are EUR 42; EUR 2.54 belongs to Iacpos, out of the EUR 44.54 card charge.",
+  "before": {
+    "invoice": {"id":"616617000175501021","Invoice_Amount_Excl_VAT":44.54,"Invoice_Amount_Incl_VAT":44.54,"Invoice_Total":44.54,"Total_Payable_Amount":44.54,"Unpaid_Invoiced_Amount":44.54,"VAT_percentage":0,"Amount_Paid":0},
+    "allocation": {"id":"616617000175501023","Allocated_Amount":44.54},
+    "line": {"id":"616617000175501025","Amount":44.54},
+    "settlement": {"id":"616617000169827023","Total_Invoice":44.54,"Gross_Invoice_Amount":44.54,"Unpaid_Invoiced_Amount":44.54,"Total_Paid":0,"Total_Service_Cost":46}
+  },
+  "target_amount": 42
+}

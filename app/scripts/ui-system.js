@@ -86,6 +86,7 @@
       button.setAttribute("role", "option"); button.setAttribute("aria-selected", String(option.selected));
       button.disabled = option.disabled || parent.disabled;
       button.textContent = option.label; button.dataset.optionIndex = String(index);
+      if (["PENDING", "SUCCESS", "FAILED"].includes(option.dataset.refundStatus)) button.dataset.refundStatus = option.dataset.refundStatus;
       button.addEventListener("click", function () { selectOption(index, option); });
       current.options.appendChild(button); count++;
     });
@@ -308,6 +309,15 @@
     return Array.from(dialog.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]'))
       .filter(function (node) { return !node.disabled && node.tabIndex >= 0 && visible(node); });
   }
+  function rememberScroll() {
+    return Array.from(doc.querySelectorAll('.shell, .table-wrap, [role="dialog"] *')).filter(function (node) {
+      return node.scrollTop || node.scrollLeft;
+    }).map(function (node) { return {node:node, top:node.scrollTop, left:node.scrollLeft}; });
+  }
+  function dialogTitle(node) {
+    var title = node && doc.getElementById(node.getAttribute('aria-labelledby'));
+    return title ? title.textContent.trim() : 'Previous review';
+  }
   function syncDialogs() {
     scheduled = false;
     syncFloatingMenus();
@@ -320,6 +330,9 @@
     dialogs.slice().reverse().forEach(function (entry) {
       if (!shown.includes(entry.node)) {
         dialogs.splice(dialogs.indexOf(entry), 1);
+        (entry.scroll || []).forEach(function (saved) {
+          if (saved.node.isConnected) { saved.node.scrollTop = saved.top; saved.node.scrollLeft = saved.left; }
+        });
         if (visible(entry.returnTo) && (!dialogs.length || dialogs[dialogs.length - 1].node.contains(entry.returnTo))) {
           entry.returnTo.focus({preventScroll:true});
         }
@@ -327,7 +340,18 @@
     });
     shown.forEach(function (node) {
       if (dialogs.some(function (entry) { return entry.node === node; })) { return; }
-      dialogs.push({node:node, returnTo:doc.activeElement});
+      var parent = dialogs.length && dialogs[dialogs.length - 1].node;
+      var oldContext = node.querySelector('.dialog-context');
+      if (oldContext) { oldContext.remove(); }
+      if (parent && !node.contains(parent)) {
+        var heading = node.querySelector('h2, h3');
+        if (heading) {
+          var context = doc.createElement('p'); context.className = 'dialog-context';
+          context.textContent = dialogTitle(parent) + ' / ' + dialogTitle(node);
+          heading.before(context);
+        }
+      }
+      dialogs.push({node:node, returnTo:doc.activeElement, scroll:rememberScroll()});
       if (!node.contains(doc.activeElement)) {
         var initial = focusables(node)[0];
         if (initial) { initial.focus({preventScroll:true}); }

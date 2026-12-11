@@ -1,0 +1,5 @@
+void schedule.schedule_jobs_processPendingAdminProcessJobs()
+{
+res = standalone.jobs_processPendingAdminProcessJobs();
+info res;
+}

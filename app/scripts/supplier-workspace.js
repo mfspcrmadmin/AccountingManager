@@ -12,8 +12,6 @@
     var renderAll = deps.renderAll;
     var debugError = deps.debugError;
     var closeCreateInvoicePanel = deps.closeCreateInvoicePanel;
-    var loadInvoicesForSupplier = deps.loadInvoicesForSupplier;
-    var loadPaymentsForSupplier = deps.loadPaymentsForSupplier;
     var resetInvoiceCreateSettlementState = deps.resetInvoiceCreateSettlementState;
     var resetInvoiceCreateFormAfterCreate = deps.resetInvoiceCreateFormAfterCreate;
     var applyInvoiceCreateSupplierTaxDefaults = deps.applyInvoiceCreateSupplierTaxDefaults;
@@ -78,7 +76,7 @@
     }
 
     var searchBusy = false;
-    var workspaceBusy = false;
+    var workspaceRevision = 0;
     var searchRevision = 0;
 
     function clearSearchMessages() {
@@ -89,6 +87,32 @@
         supplierFeedback.showError("");
         supplierFeedback.showNotice("");
       }
+    }
+
+    function setSupplierSearchOpen(open) {
+      searchRevision += 1;
+      state.supplierSearchOpen = open;
+      renderer.hideSearchResults();
+      clearSearchMessages();
+      var selected = state.supplier || (state.supplierLoad && state.supplierLoad.record);
+      elements.supplierSearch.value = open ? "" : selected ? getSupplierSearchDisplayValue(selected) : "";
+      renderAll();
+      var target = open ? elements.supplierSearch : elements.changeSupplier;
+      if (target && target.focus) { target.focus({ preventScroll: true }); }
+    }
+    if (elements.changeSupplier) {
+      elements.changeSupplier.addEventListener("click", function () { setSupplierSearchOpen(true); });
+    }
+    if (elements.collapseSupplierSearch) {
+      elements.collapseSupplierSearch.addEventListener("click", function () { setSupplierSearchOpen(false); });
+    }
+    if (elements.searchPanel && elements.searchPanel.addEventListener) {
+      elements.searchPanel.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && state.supplierId && state.supplierSearchOpen) {
+          event.preventDefault();
+          setSupplierSearchOpen(false);
+        }
+      });
     }
 
     if (elements.supplierSearch.addEventListener) {
@@ -110,9 +134,29 @@
         });
       }
     }
+    if (elements.retrySupplierLoad) {
+      elements.retrySupplierLoad.addEventListener("click", function () {
+        if (state.supplierLoad && state.supplierLoad.id) { loadSupplierWorkspace(state.supplierLoad.id); }
+      });
+    }
+
+    if (elements.supplierAccountingShortcut) {
+      elements.supplierAccountingShortcut.addEventListener("click", function () {
+        if (!state.supplier) { return; }
+        state.supplierInfoTab = "financial";
+        renderAll();
+        var editor = elements.supplierInfoContent.querySelector('[data-supplier-account-editor]');
+        if (editor) {
+          editor.scrollIntoView({ block: "nearest" });
+          var editButton = editor.querySelector('[data-account-edit]');
+          if (editButton) { editButton.focus({ preventScroll: true }); }
+        }
+      });
+    }
 
     async function onLoadSupplierClick() {
-      if (searchBusy || workspaceBusy) { return; }
+      if (searchBusy) { return; }
+      var searchFeedbackRenderer = renderer.withFeedbackTarget ? renderer.withFeedbackTarget("supplier-search") : renderer;
       var rawValue = elements.supplierSearch.value.trim();
       var supplier = getSupplierFromSearch();
       var revision = ++searchRevision;
@@ -123,14 +167,15 @@
         return;
       }
       searchBusy = true;
-      renderer.setLoading(true, "Searching suppliers...");
+      searchFeedbackRenderer.setLoading(true, "Searching suppliers...");
+      if (renderer.renderSupplierSearchStatus) { renderer.renderSupplierSearchStatus("loading", "Searching suppliers…"); }
       try {
         if (!supplier) {
           var matches = await searchSuppliers(rawValue);
           if (revision !== searchRevision) { return; }
           if (matches.length > 1) {
             renderer.renderSearchResults(matches, function (match) {
-              if (workspaceBusy || revision !== searchRevision) { return; }
+              if (revision !== searchRevision) { return; }
               cacheSupplierLookup(match);
               elements.supplierSearch.value = getSupplierSearchDisplayValue(match);
               renderer.hideSearchResults();
@@ -145,68 +190,81 @@
           return;
         }
         cacheSupplierLookup(supplier);
-        await loadSupplierWorkspace(supplier.id);
+        return loadSupplierWorkspace(supplier.id);
       } catch (error) {
         if (revision === searchRevision) {
           debugError("supplier search failed", error);
           renderer.showError(error.message || "Could not search suppliers. Try again.");
+          if (renderer.renderSupplierSearchStatus) { renderer.renderSupplierSearchStatus("error", "Could not search suppliers. Try again."); }
         }
       } finally {
         searchBusy = false;
-        renderer.setLoading(false);
+        searchFeedbackRenderer.setLoading(false);
       }
     }
 
-    async function searchSuppliers(rawQuery) {
+    var supplierSearchRequests = new Map();
+
+    function searchSuppliers(rawQuery) {
       var query = String(rawQuery || "").trim();
+      if (!query) { return Promise.resolve([]); }
+      var key = query.toLowerCase();
+      if (supplierSearchRequests.has(key)) { return supplierSearchRequests.get(key); }
+      var request = runSupplierSearch(query).finally(function () { supplierSearchRequests.delete(key); });
+      supplierSearchRequests.set(key, request);
+      return request;
+    }
+
+    async function runSupplierSearch(query) {
       var escaped = helpers.escapeCriteriaValue(query);
-      var requests = [];
-      var results = [];
-      var recentMatches;
-      var failures = 0;
-
-      if (!query) {
-        return [];
-      }
-
+      var clauses = [];
       getSupplierSearchFieldApis().forEach(function (fieldApi) {
-        requests.push(crm.searchRecord(MODULES.suppliers, "(" + fieldApi + ":equals:" + escaped + ")").catch(function () {
-          failures += 1;
-          return [];
-        }));
-
-        if (query.length >= 2) {
-          requests.push(crm.searchRecord(MODULES.suppliers, "(" + fieldApi + ":starts_with:" + escaped + ")").catch(function () {
-            failures += 1;
-            return [];
-          }));
-        }
+        clauses.push("(" + fieldApi + ":equals:" + escaped + ")");
+        if (query.length >= 2) { clauses.push("(" + fieldApi + ":starts_with:" + escaped + ")"); }
       });
-
-      if (query.length >= 2) {
-        requests.push(crm.searchWord(MODULES.suppliers, query).catch(function () {
-          failures += 1;
-          return [];
-        }));
+      // All eight conditions fit within Search Records' ten-criteria limit.
+      // Keep equals as well as starts_with to preserve CRM text matching.
+      var criteria = clauses.reduceRight(function (rest, clause) { return rest ? "(" + clause + "or" + rest + ")" : clause; }, "");
+      var results = [], criteriaSucceeded = false, wordSucceeded = false;
+      function matching(records) {
+        return (records || []).filter(function (record) { return helpers.matchesSupplierQuery(record, query, FIELD_CANDIDATES); });
       }
-
-      (await Promise.all(requests)).forEach(function (batch) {
-        results = results.concat(batch || []);
-      });
-
-      recentMatches = state.recentSuppliers.filter(function (record) {
-        return helpers.matchesSupplierQuery(record, query, FIELD_CANDIDATES);
-      });
-      results = results.concat(recentMatches);
-
-      if (failures === requests.length && !results.length) {
+      try {
+        var seen = new Set();
+        // Fetch another page only when the first is full; do not silently
+        // hide suppliers sharing a name or tax ID beyond the first 200.
+        for (var page = 1; page <= 10; page++) {
+          var batch = await crm.searchRecordPage(MODULES.suppliers, criteria, page, 200);
+          var newRecords = batch.filter(function (record) { return record && record.id && !seen.has(String(record.id)); });
+          if (batch.length && !newRecords.length) {
+            var repeated = new Error("CRM returned repeated supplier results. Refine the search and try again.");
+            repeated.supplierSearchIncomplete = true;
+            throw repeated;
+          }
+          newRecords.forEach(function (record) { seen.add(String(record.id)); });
+          results = results.concat(newRecords);
+          if (batch.length < 200) { criteriaSucceeded = true; break; }
+        }
+        if (!criteriaSucceeded) {
+          var broad = new Error("Too many suppliers match. Enter a more specific name, reference or CIF/NIF.");
+          broad.supplierSearchIncomplete = true;
+          throw broad;
+        }
+      } catch (error) {
+        if (error.supplierSearchIncomplete) { throw error; }
+        results = [];
+      }
+      // Word search is a fallback, never an additional request when the
+      // grouped query already returned matching suppliers.
+      if (!matching(results).length && query.length >= 2) {
+        try { results = await crm.searchWord(MODULES.suppliers, query); wordSucceeded = true; }
+        catch (error) { /* A successful empty criteria query remains valid. */ }
+      }
+      if (!criteriaSucceeded && !wordSucceeded) {
         throw new Error("Could not search suppliers in Zoho CRM. Check your connection and try again.");
       }
-
       return helpers.sortSuppliersByQuery(
-        helpers.dedupeById(results).filter(function (record) {
-          return helpers.matchesSupplierQuery(record, query, FIELD_CANDIDATES);
-        }),
+        helpers.dedupeById(matching(results).concat(matching(state.recentSuppliers || []))),
         query,
         FIELD_CANDIDATES
       );
@@ -222,24 +280,29 @@
     }
 
     async function loadSupplierWorkspace(supplierId) {
-      if (workspaceBusy) { return; }
-      workspaceBusy = true;
+      var workspaceRequest = ++workspaceRevision;
       var revision = searchRevision;
       clearSearchMessages();
       renderer.hideSearchResults();
-      var invoiceResult;
-      var paymentResult;
       var previousSupplierId = String(state.supplierId || "").trim();
       var nextSupplierId = String(supplierId || "").trim();
+      function isCurrentWorkspace() {
+        return workspaceRequest === workspaceRevision && String(state.supplierId || "") === nextSupplierId;
+      }
       var shouldCloseInvoiceCreateOnSupplierChange = Boolean(
         state.invoiceCreation.isOpen &&
+        !state.invoiceCreation.standalone &&
         previousSupplierId &&
         nextSupplierId &&
         previousSupplierId !== nextSupplierId
       );
 
-      renderer.setLoading(true, "Loading supplier...");
       renderer.showError("");
+      var knownSupplier = state.supplierIndex[nextSupplierId] || (state.supplier && String(state.supplier.id) === nextSupplierId ? state.supplier : null);
+      state.supplierLoad = { id: nextSupplierId, record: knownSupplier, isLoading: true, slow: false, error: "" };
+      state.supplierSearchOpen = false;
+      if (knownSupplier && revision === searchRevision) { elements.supplierSearch.value = getSupplierSearchDisplayValue(knownSupplier); }
+      var slowTimer;
 
       try {
         if (shouldCloseInvoiceCreateOnSupplierChange) {
@@ -247,64 +310,101 @@
         }
 
         state.supplierId = supplierId;
-        state.supplier = await crm.getRecord(MODULES.suppliers, supplierId);
+        state.supplier = null;
+        state.supplierActivityLoading = { invoices: false, payments: false };
+        state.supplierActivityRequested = { invoices: false };
+        state.supplierActivityLoaded = { invoices: false, payments: false };
+        state.supplierActivityPages = {};
+        state.supplierActivityRequests = {};
+        state.supplierActivityNeedsRefresh = false;
+        state.supplierActivityErrors = {};
+        state.supplierInvoices = [];
+        state.supplierPayments = [];
+        renderAll();
+        if (global.document && elements.searchPanel && elements.searchPanel.contains(global.document.activeElement) && elements.changeSupplier) {
+          elements.changeSupplier.focus({ preventScroll: true });
+        }
+        if (global.setTimeout) {
+          slowTimer = global.setTimeout(function () {
+            if (isCurrentWorkspace() && state.supplierLoad.isLoading) {
+              state.supplierLoad.slow = true;
+              renderAll();
+            }
+          }, 6000);
+        }
+        var supplierRecord = await crm.getRecord(MODULES.suppliers, supplierId);
+        if (!isCurrentWorkspace()) { return; }
+        state.supplier = supplierRecord;
 
         if (!state.supplier) {
           throw new Error("Supplier not found in CRM.");
         }
 
         cacheSupplierLookup(state.supplier);
+        state.supplierLoad.isLoading = false;
+        state.supplierLoad.record = state.supplier;
         if (revision === searchRevision) { elements.supplierSearch.value = getSupplierSearchDisplayValue(state.supplier); }
-        state.supplierInfoTab = "basic";
-        invoiceResult = loadInvoicesForSupplier(supplierId);
-        paymentResult = loadPaymentsForSupplier(supplierId);
+        state.supplierInfoTab = "financial";
         state.supplierActivityTab = "invoices";
         state.supplierInvoices = [];
         state.supplierPayments = [];
         state.invoiceLinesByInvoiceId = {};
         state.invoiceLineLoadingId = "";
-        await Promise.allSettled([invoiceResult, paymentResult]).then(function (results) {
-          state.supplierInvoices = results[0].status === "fulfilled" ? results[0].value : [];
-          state.supplierPayments = results[1].status === "fulfilled" ? results[1].value : [];
-        });
-        resetInvoiceCreateSettlementState();
-        resetInvoiceCreateFormAfterCreate();
-        applyInvoiceCreateSupplierTaxDefaults();
+        if (!state.invoiceCreation.isOpen || !state.invoiceCreation.standalone) {
+          resetInvoiceCreateSettlementState();
+          resetInvoiceCreateFormAfterCreate();
+          applyInvoiceCreateSupplierTaxDefaults();
+        }
 
-        if (state.invoiceCreation.isOpen && !shouldCloseInvoiceCreateOnSupplierChange) {
+        renderAll();
+
+        if (deps.onSupplierActivityReady) { deps.onSupplierActivityReady(); }
+        if (state.invoiceCreation.isOpen && !state.invoiceCreation.standalone && !shouldCloseInvoiceCreateOnSupplierChange) {
           await reloadInvoiceCreateSettlements();
         }
 
         renderAll();
       } catch (error) {
+        if (!isCurrentWorkspace()) { return; }
         debugError("loadSupplierWorkspace failed", error, {
           supplierId: supplierId
         });
         state.supplier = null;
-        state.supplierId = "";
+        state.supplierLoad.isLoading = false;
+        state.supplierLoad.error = "Could not load supplier data. Try again.";
         state.supplierInvoices = [];
         state.supplierPayments = [];
-        state.supplierInfoTab = "basic";
-        state.invoiceCreation.isOpen = false;
-        resetInvoiceCreateSettlementState();
+        state.supplierInfoTab = "financial";
+        state.supplierActivityLoading = {};
+        if (!state.invoiceCreation.standalone) {
+          state.invoiceCreation.isOpen = false;
+          resetInvoiceCreateSettlementState();
+        }
         renderAll();
         if (revision === searchRevision) { renderer.showError(error.message || "Could not load the supplier workspace."); }
       } finally {
-        workspaceBusy = false;
-        renderer.setLoading(false);
+        if (slowTimer && global.clearTimeout) { global.clearTimeout(slowTimer); }
       }
     }
 
     function clearSupplierWorkspace(options) {
+      workspaceRevision += 1;
       searchRevision += 1;
       clearSearchMessages();
 
       state.supplier = null;
       state.supplierId = "";
+      state.supplierLoad = null;
+      state.supplierSearchOpen = true;
       state.supplierInvoices = [];
       state.supplierPayments = [];
-      state.supplierInfoTab = "basic";
+      state.supplierInfoTab = "financial";
       state.supplierActivityTab = "invoices";
+      state.supplierActivityLoading = {};
+      state.supplierActivityErrors = {};
+      state.supplierActivityLoaded = {};
+      state.supplierActivityRequested = {};
+      state.supplierActivityRequests = {};
       state.invoiceCreation.isOpen = false;
       state.invoiceLinesByInvoiceId = {};
       state.invoiceLineLoadingId = "";
@@ -318,9 +418,11 @@
     function onCloseSupplierWorkspaceClick() {
       renderer.showError("");
       clearSupplierWorkspace();
+      if (elements.supplierSearch.focus) { elements.supplierSearch.focus(); }
     }
 
     return {
+      searchSuppliers: searchSuppliers,
       getSearchDisplayValue: getSupplierSearchDisplayValue,
       bootstrapRecentSuppliers: bootstrapRecentSuppliers,
       cacheSupplierLookup: cacheSupplierLookup,

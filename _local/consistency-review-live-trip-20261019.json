@@ -1,0 +1,437 @@
+{
+  "bookingId": "616617000157853376",
+  "scopeInvoiceIds": [
+    "616617000164356150"
+  ],
+  "invoices": [
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "TEST2026-003-ODB057",
+        "id": "616617000161862518"
+      },
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "Invoice_Total": 59.587,
+      "Total_Payable_Amount": 79.59,
+      "Name": "TEST-ACC",
+      "Registration_Status": null,
+      "Currency": "EUR",
+      "Edit_Status": null,
+      "Supplier": {
+        "name": "Carlos Lucena García",
+        "id": "616617000003257325"
+      },
+      "id": "616617000164356150",
+      "Invoice_Type": "Proforma",
+      "Amount_Paid": 59.59
+    }
+  ],
+  "payments": [
+    {
+      "Status": "Paid",
+      "Supplier_Count": 1,
+      "Payment_Amount": 79.59,
+      "Booking_Count": 1,
+      "Currency": "EUR",
+      "Settlement_Count": 1,
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000164356163",
+      "Name": "PAY-20260708-160751",
+      "Allocation_Count": 1
+    }
+  ],
+  "allocations": [
+    {
+      "Allocated_Amount": 79.59,
+      "Invoice_Status": "Received",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "TEST-ACC",
+        "id": "616617000164356150"
+      },
+      "Supplier_Payment": {
+        "name": "PAY-20260708-160751",
+        "id": "616617000164356163"
+      },
+      "Currency": "EUR",
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164356165",
+      "Name": "PAY-20260708-160751 - TEST-ACC"
+    }
+  ],
+  "settlements": [
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000159706371",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-ZBALLI"
+    },
+    {
+      "Total_Paid": 0,
+      "Total_Invoice": 0,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000159706374",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-EDITI"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000160869123",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-RENFET"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000160908708",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-TRGENE"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000160908709",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-READYC"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000160908710",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-LUSTAU"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000160908711",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-YEGHIE"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000160944090",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-HAMMAMAGP"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161717158",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-URSOHO"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161717161",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-CLEVER"
+    },
+    {
+      "Total_Paid": 0,
+      "Total_Invoice": 0,
+      "Currency": "EUR",
+      "Credit_Note_Amount": 0,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161862518",
+      "Gross_Invoice_Amount": 0,
+      "Name": "TEST2026-003-ODB057"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161862519",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-SINAGO"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161862520",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-CATCOR"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161862521",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-GENERALGUIDECRDOBA"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000161872290",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-SKYVAL"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000162635077",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-NOSUPPLIER"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000163266011",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-SEFARA"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000163266012",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-FATIMATEST"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164258082",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-LIVDON"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164372015",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-WORLDC"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164372016",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-DALIMU"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164372017",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-GRO003"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164700265",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-COOLT"
+    },
+    {
+      "Total_Paid": 0,
+      "Total_Invoice": 0,
+      "Currency": "EUR",
+      "Credit_Note_Amount": 0,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000164781113",
+      "Gross_Invoice_Amount": 0,
+      "Name": "TEST2026-003-HAMMAMAGP"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000165002134",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-KULINA"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000166492042",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-ABREUV"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000166815081",
+      "Gross_Invoice_Amount": null,
+      "Name": "AGCOM-TEST2026-003-616617000134914453"
+    },
+    {
+      "Total_Paid": null,
+      "Total_Invoice": null,
+      "Currency": "EUR",
+      "Credit_Note_Amount": null,
+      "Booking": {
+        "name": "IT Test - Angela",
+        "id": "616617000157853376"
+      },
+      "id": "616617000167088112",
+      "Gross_Invoice_Amount": null,
+      "Name": "TEST2026-003-CAMAR"
+    }
+  ],
+  "splits": [],
+  "prepayments": [],
+  "cards": []
+}

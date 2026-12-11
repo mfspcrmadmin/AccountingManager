@@ -1,0 +1,16 @@
+# Trip closure workspace
+
+Local source implementation: almost full viewport with a fixed compact header, tabbed work area, right sidebar and footer. UI copy remains English, consistent with the widget.
+
+- Settlements: six columns, supplier detail button, independent financial and review states. Financial stripes reuse the existing green/amber/red conditions and colors, including reviewed rows. Financial text accompanies the stripe; differences read Saving / Over budget. The five original colored financial chips combine with the separate review selector. Their counts use the selected review population before applying the financial chip, and exclude supplierless / No Services groups just as before.
+- Refunds: the existing review form is moved as a live DOM node, preserving unsaved values and listeners across tabs and closure rerenders.
+- Issues: supplierless services, migration exceptions, closure exceptions and blocking reasons. Supplierless groups are separated from the sidebar's supplier settlement review count. The original completion checks still decide whether an exception is required.
+- History: existing closure Notes and completion fields; new confirmed status transitions create an audit Note through the current CRM client. Missing historical reopen events are explicitly not reconstructed. An uncertain Note write leaves the confirmed closure status intact and shows an audit warning.
+
+The sidebar uses the existing financial calculations and formatted amounts. Its adaptable desktop width is 360–420 px, with narrower right-side layouts on smaller screens. Sale and balance, Trip costs and Result are distinct blocks; all nine main comparison amounts remain visible without expansion. The Result block uses a soft blue background. Zero/nonzero balance colors reuse the existing metric classes. Provisional margin text identifies incomplete totals, unverified refund data or the actual number of refunds awaiting expense review. View breakdown holds supplementary explanation and access to refund detail. Sales Price, customer balance, invoice eligibility, exception handling and completion prerequisites are unchanged.
+
+Each central panel is the vertical scroll surface; the settlement table no longer has a second vertical scroller. The sidebar scrolls independently when needed. Narrow windows retain the sidebar on the right, with horizontal scrolling in the settlement panel when six columns cannot fit. Actions previously in the wide table remain available in the settlement detail. Technical closure actions are in the header menu.
+
+Validation: 56 focused unit/integration tests. closure-workspace.browser.cjs additionally checks mixed matched, unpaid, saving, over-budget and missing-invoice rows; reviewed financial stripes; status text; combined filter counts; aligned supplier identity; all nine financial figures remaining unchanged through filters; balance colors; provisional explanations; and aside access with a fixed footer at 500 px height. It retains frame bounds, scroll, tabs/keyboard, refund draft preservation, detail actions and responsive checks at 1440/900/600/390 px. All browser tests use mocked CRM; no preview files or screenshots are generated.
+
+Implementation is local. No widget upload, packaging, live financial edit or production acceptance is included.

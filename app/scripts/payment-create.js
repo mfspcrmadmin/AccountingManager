@@ -45,8 +45,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     var ensureSupplierDefaultPaymentAccountAssigned = deps.ensureSupplierDefaultPaymentAccountAssigned;
     var refreshInvoicesTabData = deps.refreshInvoicesTabData;
     var refreshPaymentsTabData = deps.refreshPaymentsTabData;
-    var loadInvoicesForSupplier = deps.loadInvoicesForSupplier;
-    var loadPaymentsForSupplier = deps.loadPaymentsForSupplier;
+    var refreshSupplierInvoices = deps.refreshSupplierInvoices;
+    var refreshSupplierPayments = deps.refreshSupplierPayments;
     var resetPaymentRelationshipIndexes = deps.resetPaymentRelationshipIndexes;
     var assertCrmMutationSucceeded = deps.assertCrmMutationSucceeded;
     var getFunctionOutputObject = deps.getFunctionOutputObject;
@@ -1250,7 +1250,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       };
     }
 
-    async function ensureSupplierPaymentAccountForPayment(supplierId) {
+    async function ensureSupplierPaymentAccountForPayment(supplierId, ownAccountId) {
       var accountingResponse;
       var accountingOutput;
       var accountingFallback;
@@ -1287,7 +1287,10 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         accountingAccountId = "";
       }
 
-      paymentResponse = await crm.executeFunction(ENSURE_SUPPLIER_PAYMENT_ACCOUNT_FUNCTION, {
+      var ownAccount = getPaymentAccountRecordById(String(ownAccountId || ""));
+      if (!ownAccount || !isOwnPaymentAccount(ownAccount)) { throw new Error("Select an available Own payment account before preparing the supplier account."); }
+      var ensureFunction = ownAccount.Method_Type === "Card" ? "ensuresuppliercardpaymentaccount" : ENSURE_SUPPLIER_PAYMENT_ACCOUNT_FUNCTION;
+      paymentResponse = await crm.executeFunction(ensureFunction, {
         supplierId: supplierId,
         accountingAccountId: accountingAccountId
       });
@@ -1317,7 +1320,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       return paymentAccountId;
     }
 
-    async function resolvePaymentAccountsForPaymentCreate(context, paymentAccountsBySupplier, allocations) {
+    async function resolvePaymentAccountsForPaymentCreate(context, paymentAccountsBySupplier, allocations, ownAccountId) {
       var resolved = Object.assign({}, paymentAccountsBySupplier || {});
       var hasChanges = false;
       var activeSupplierIds = {};
@@ -1362,7 +1365,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           continue;
         }
 
-        ensuredAccountId = await ensureSupplierPaymentAccountForPayment(supplierId);
+        ensuredAccountId = await ensureSupplierPaymentAccountForPayment(supplierId, ownAccountId);
 
         if (ensuredAccountId) {
           resolved[supplierId] = ensuredAccountId;
@@ -1663,7 +1666,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       try {
         var plan;
         if (!paymentSaver().pending()) {
-          var accounts = await resolvePaymentAccountsForPaymentCreate(state.paymentCreation.context, validation.paymentAccountsBySupplier, validation.allocations);
+          var accounts = await resolvePaymentAccountsForPaymentCreate(state.paymentCreation.context, validation.paymentAccountsBySupplier, validation.allocations, paymentData.Payment_Account);
           paymentData.Payment_Accounts_By_Supplier = accounts.paymentAccountsBySupplier;
           var entries = buildSupplierPaymentCreateEntries(state.paymentCreation.context, validation.allocations, paymentData.Payment_Accounts_By_Supplier);
           if (!entries.entries.length) { throw new Error("Select at least one positive allocation."); }
@@ -1707,8 +1710,6 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       state.records.payAllocations = [];
       resetPaymentRelationshipIndexes();
 
-      await ensurePayAllocationsLoaded();
-
       if (shouldReloadInvoicesView) {
         await refreshInvoicesTabData({
           loadedFlag: true
@@ -1722,16 +1723,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
 
       if (state.supplierId) {
-        var refreshSupplierId = state.supplierId;
         var supplierResults = await Promise.allSettled([
-          loadInvoicesForSupplier(refreshSupplierId), loadPaymentsForSupplier(refreshSupplierId)
+          refreshSupplierInvoices(), refreshSupplierPayments()
         ]);
         var supplierFailure = supplierResults.find(function (result) { return result.status === "rejected"; });
         if (supplierFailure) { throw supplierFailure.reason; }
-        if (state.supplierId === refreshSupplierId) {
-          state.supplierInvoices = supplierResults[0].value;
-          state.supplierPayments = supplierResults[1].value;
-        }
       }
     }
 
@@ -1747,7 +1743,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         var recovery = state.paymentCreation.correctionRecovery;
         if (!recovery) {
           global.localStorage.setItem(storageKey + ":probe", "1"); global.localStorage.removeItem(storageKey + ":probe");
-          var accounts = await resolvePaymentAccountsForPaymentCreate(context, paymentData.Payment_Accounts_By_Supplier, paymentData.allocations);
+          var accounts = await resolvePaymentAccountsForPaymentCreate(context, paymentData.Payment_Accounts_By_Supplier, paymentData.allocations, paymentData.Payment_Account);
           paymentData.Payment_Accounts_By_Supplier = accounts.paymentAccountsBySupplier;
           recovery = { operationKey: global.crypto.randomUUID(), request: { action: "add_payment", modified_time: invoice.Modified_Time, payment_details: paymentData } };
           var serialized = JSON.stringify(recovery);

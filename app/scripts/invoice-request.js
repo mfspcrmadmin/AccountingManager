@@ -24,7 +24,7 @@
     function buildMessage(supplier, booking, services) {
       var name = supplier.Vendor_Name || "";
       var reference = booking.MFSP_Reference || "";
-      var client = helpers.getLookupName(booking.Account_Name) || booking.Deal_Name || "";
+      var client = booking.Deal_Name || "";
       var cell = 'padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:left;';
       var section = 'width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe3ef;margin:16px 0;';
       var rows = services.map(function (service) {

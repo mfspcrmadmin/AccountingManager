@@ -1,0 +1,62 @@
+string standalone.customapi_createRenfePayment(string requestBody, String crmAPIRequest)
+{
+// Authenticated widget entry: client identity and role flags cannot authorize writes.
+wmAuth = standalone.widget_authorizeRequest(ifnull(crmAPIRequest,"{}"),"member").toMap();
+if(wmAuth.get("success") != true)
+{
+	return wmAuth.toString();
+}
+try 
+{
+	wmBody = ifnull(requestBody,"{}").toMap();
+	wmBody.put("requested_by",wmAuth.get("actor").get("email"));
+	requestBody = wmBody.toString();
+}
+catch (wmBodyError)
+{
+	wmAuth.put("success",false);
+	wmAuth.put("error",true);
+	wmAuth.put("message","Invalid request data. No request was submitted.");
+	return wmAuth.toString();
+}
+res = Map();
+try 
+{
+	if(requestBody == null || requestBody.trim() == "")
+	{
+		res.put("success",false);
+		res.put("message","requestBody is empty");
+		return res;
+	}
+	headers = Map();
+	headers.put("Content-Type","application/json");
+	creatorResponse = invokeurl
+	[
+		url :"https://www.zohoapis.eu/creator/custom/madeforspainandportugal/Create_RENFE_Payment"
+		type :POST
+		parameters:requestBody
+		headers:headers
+		connection:"administrationmanager"
+	];
+	if(ifnull(creatorResponse.get("code"),0).toLong() != 3000)
+	{
+		res.put("success",false);
+		res.put("message",ifnull(creatorResponse.get("message"),"Creator endpoint returned an error."));
+		res.put("result",creatorResponse);
+		return res;
+	}
+	creatorResult = ifnull(creatorResponse.get("result"),"{}").toString().toMap();
+	res.put("success",ifnull(creatorResult.get("success"),false));
+	res.put("result",creatorResult);
+	if(!ifnull(creatorResult.get("success"),false))
+	{
+		res.put("message",ifnull(creatorResult.get("message"),"Creator could not record the RENFE payment."));
+	}
+}
+catch (e)
+{
+	res.put("success",false);
+	res.put("message",e.toString());
+}
+return res;
+}

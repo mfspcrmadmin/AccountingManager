@@ -3,7 +3,7 @@
   var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
   ns.syncPrepaymentRequestFromSDK = function (api, meta, requestId) {
     return ns.syncPrepaymentRequest({
-      getFields: function (module) { return meta.getFields({ Entity: module }); },
+      getFields: function (module) { return ns.getCachedFields ? ns.getCachedFields(meta, module) : meta.getFields({ Entity: module }); },
       getRecord: async function (module, recordId) { var response = await api.getRecord({ Entity: module, RecordID: recordId }); return response && response.data && response.data[0]; },
       coql: async function (query) {
         var response = await api.coql({ select_query: query });

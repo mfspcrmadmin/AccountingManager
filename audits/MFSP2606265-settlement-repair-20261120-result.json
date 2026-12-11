@@ -1,0 +1,174 @@
+{
+  "movedInvoice": "616617000170092056",
+  "movedInvoiceAllocation": "616617000170092058",
+  "movedPaymentAllocation": "616617000171287515",
+  "deletedSettlement": "616617000169294008",
+  "emptyChecks": [
+    {
+      "module": "Supplier_Pay_Allocations",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      }
+    },
+    {
+      "module": "Card_Purchases",
+      "result": {
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "module": "Notes",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      }
+    },
+    {
+      "module": "Inv_Set_Allocations",
+      "result": {
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        },
+        "status": "success"
+      }
+    },
+    {
+      "module": "Supplier_Invoices",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      }
+    },
+    {
+      "module": "Accounting_Entries",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      }
+    },
+    {
+      "module": "Booking_Services",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      }
+    },
+    {
+      "module": "Attachments",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      }
+    }
+  ],
+  "final": {
+    "settlements": {
+      "data": {
+        "data": [
+          {
+            "Closure_Review_Status": "Pending review",
+            "Total_Paid": 715.45,
+            "Total_Invoice": 715.45,
+            "Admin_Status": "Paid",
+            "Supplier": {
+              "name": "André Gonçalves",
+              "id": "616617000003265641"
+            },
+            "Service_Count": 2,
+            "id": "616617000176842072",
+            "Name": "MFSP2606265-LIS172",
+            "Total_Service_Cost": 732
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "321",
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    },
+    "services": {
+      "data": {
+        "data": [
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000176842072"
+            },
+            "Total_Purchase_Price": 443,
+            "Supplier": {
+              "name": "André Gonçalves",
+              "id": "616617000003265641"
+            },
+            "id": "616617000163370086"
+          },
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2606265-LIS172",
+              "id": "616617000176842072"
+            },
+            "Total_Purchase_Price": 289,
+            "Supplier": {
+              "name": "André Gonçalves",
+              "id": "616617000003265641"
+            },
+            "id": "616617000163370089"
+          }
+        ],
+        "info": {
+          "count": 2,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "448",
+        "content-type": "application/json;charset=UTF-8"
+      },
+      "status": "success"
+    }
+  }
+}

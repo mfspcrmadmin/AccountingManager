@@ -46,11 +46,11 @@
       if (account.Status === "Inactive") { issues.push("the account is inactive"); }
       return requestError(issues.length ? record.name + ": " + issues.join("; ") + ". Update this payment account and retry." : "Bank-account data could not be validated by the email function. Retry after reviewing " + record.name + ".", issues.length ? "INCOMPLETE_DATA" : "EMAIL_PREPARATION", record, message);
     }
-    async function execute(action, ids, recipients, token, cc, html) {
+    async function execute(action, ids, recipients, token, cc, html, subject) {
       if (!ids.length || ids.length > 25 || ids.some(function (id) { return !/^\d+$/.test(id); })) { throw new Error("Select between 1 and 25 registered prepayments."); }
       var response;
       try {
-        response = await zoho.CRM.FUNCTIONS.execute("notif_sendprepaymentbankrequest", { arguments: JSON.stringify({ action: action, prepaymentIds: ids.join("|||"), recipientEmails: recipients || "", reviewToken: token || "", ccEmails: cc || "", emailBody: html || "" }) });
+        response = await zoho.CRM.FUNCTIONS.execute("notif_sendprepaymentbankrequest", { arguments: JSON.stringify({ action: action, prepaymentIds: ids.join("|||"), recipientEmails: recipients || "", reviewToken: token || "", ccEmails: cc || "", emailBody: html || "", emailSubject: subject || "" }) });
       } catch (error) {
         var detail = crmErrorDetail(error);
         throw requestError((action === "send" ? "CRM did not confirm the send. Check email delivery before starting another request." : "Could not prepare the email using notif_sendprepaymentbankrequest.") + (detail ? " CRM: " + detail : " Check the function is deployed and available to your profile."), failureCode(detail), null, detail);
@@ -81,14 +81,15 @@
       }
     return {
       prepare: function (ids) { return execute("prepare", ids); },
-      send: function (ids, recipients, token, cc, html) {
+      send: function (ids, recipients, token, cc, html, subject) {
         var emails = recipients.split(/[;,]/).map(function (email) { return email.trim(); }).filter(Boolean);
         if (!emails.length || emails.some(function (email) { return !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email); })) { throw draftError("Enter valid recipient emails, separated by commas."); }
         if (!token) { throw new Error("Prepare and review the email before sending."); }
         var copies = String(cc || "").split(/[;,]/).map(function (email) { return email.trim(); }).filter(Boolean);
         if (copies.some(function (email) { return !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email); })) { throw draftError("Enter valid CC emails, separated by commas."); }
         if (!String(html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim()) { throw draftError("Enter the email content before sending."); }
-        return execute("send", ids, Array.from(new Set(emails)).join(","), token, Array.from(new Set(copies)).join(","), html);
+        if (!String(subject || "").trim() || /[\r\n]/.test(subject)) { throw draftError("Enter a valid email subject before sending."); }
+        return execute("send", ids, Array.from(new Set(emails)).join(","), token, Array.from(new Set(copies)).join(","), html, subject.trim());
       },
       setRequested: function (id, checked) { return setFlag(id, checked, "Bank_Payment_Requested", "Bank Payment Requested"); },
       setReceiptNeeded: function (id, checked) { return setFlag(id, checked, "Bank_Receipt_Needed", "Bank Receipt Needed"); }
@@ -104,9 +105,9 @@
     var preparation = find("preparation"), preparing = false, preparationVersion = 0, affectedRecord = null, visiblePayments = new Map();
     function updateSend() {
       find("recipients").title = find("recipients").value; find("cc").title = find("cc").value;
-      send.disabled = busy || !draft || !validEmails(find("recipients").value, true) || !validEmails(find("cc").value, false) || !hasContent(editor.innerHTML);
+      send.disabled = busy || !draft || !find("subject").value.trim() || !validEmails(find("recipients").value, true) || !validEmails(find("cc").value, false) || !hasContent(editor.innerHTML, find("subject").value);
     }
-    [find("recipients"), find("cc"), editor].forEach(function (input) { input.addEventListener("input", updateSend); });
+    [find("recipients"), find("cc"), find("subject"), editor].forEach(function (input) { input.addEventListener("input", updateSend); });
     function canSend() { return statusView !== "open" && selected.size > 0 && selected.size <= 25 && Array.from(selected).every(function (id) { return registered.has(id); }); }
     editor.addEventListener("paste", function (event) {
       event.preventDefault();
@@ -208,9 +209,9 @@
       var version = ++preparationVersion;
       preparing = true; busy = true; draft = null; affectedRecord = null; sync();
       send.disabled = true; message.textContent = "";
-      editor.innerHTML = ""; editor.contentEditable = "false"; find("subject").textContent = "";
+      editor.innerHTML = ""; editor.contentEditable = "false"; find("subject").value = "";
       find("recipients").value = "claudia@madeforspainandportugal.com";
-      find("cc").value = "luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com";
+      find("cc").value = "luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com";
       find("preparation-title").textContent = "Preparing payment request…";
       find("preparation-message").textContent = "";
       find("preparation-spinner").hidden = false; find("preparation-error").hidden = true;
@@ -222,7 +223,7 @@
         draft = prepared;
         editor.innerHTML = draft.html;
         editor.contentEditable = "true";
-        find("subject").textContent = draft.subject;
+        find("subject").value = draft.subject;
         find("context").textContent = draftIds.map(function (id) { var p = visiblePayments.get(id); return p && p.Name || id; }).join(" · ");
         message.textContent = draft.alreadyRequested ? draft.alreadyRequested + " already marked as requested. Sending will request payment again." : "";
         preparing = false; preparation.close(); dialog.showModal();
@@ -246,10 +247,10 @@
     });
     find("form").addEventListener("submit", async function (event) {
       event.preventDefault(); if (busy || !draft) { return; }
-      busy = true; sync(); send.disabled = true; cancel.disabled = true; find("close").disabled = true; find("send-spinner").hidden = false; find("send-label").textContent = "Sending…"; find("recipients").disabled = true; find("cc").disabled = true; editor.contentEditable = "false";
+      busy = true; sync(); send.disabled = true; cancel.disabled = true; find("close").disabled = true; find("send-spinner").hidden = false; find("send-label").textContent = "Sending…"; find("recipients").disabled = true; find("cc").disabled = true; find("subject").disabled = true; editor.contentEditable = "false";
       message.textContent = "Sending…";
       try {
-        var result = await service.send(draftIds, find("recipients").value, draft.token, find("cc").value, editor.innerHTML);
+        var result = await service.send(draftIds, find("recipients").value, draft.token, find("cc").value, editor.innerHTML, find("subject").value);
         draft = null; selected.clear();
         message.textContent = result.message || "Bank payment request sent.";
         find("result").hidden = false; find("result").textContent = message.textContent;
@@ -261,7 +262,7 @@
         if (error.code !== "INVALID_DRAFT") { draft = null; }
         message.textContent = error.message;
         if (!dialog.open) { showError(error); }
-      } finally { busy = false; cancel.disabled = false; find("close").disabled = false; find("send-spinner").hidden = true; find("send-label").textContent = "Send request"; find("recipients").disabled = false; find("cc").disabled = false; updateSend(); editor.contentEditable = "true"; sync(); }
+      } finally { busy = false; cancel.disabled = false; find("close").disabled = false; find("send-spinner").hidden = true; find("send-label").textContent = "Send request"; find("recipients").disabled = false; find("cc").disabled = false; find("subject").disabled = false; updateSend(); editor.contentEditable = "true"; sync(); }
     });
     return { render: function (payments, view) {
       visiblePayments = new Map(payments.map(function (payment) { return [String(payment.id), payment]; }));

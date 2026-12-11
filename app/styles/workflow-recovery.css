@@ -1,0 +1,67 @@
+.workflow-recovery { margin-top: 12px; padding: 16px; border: 1px solid #dfe7e5; border-radius: 14px; background: #fff; color: var(--text); font-size: 12px; box-shadow: 0 2px 8px rgba(24, 51, 42, .025); }
+.workflow-recovery-heading, .workflow-recovery-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.workflow-recovery-heading > strong { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.workflow-recovery-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px; background: #edf4f2; color: #34665e; font-size: 11px; }
+.workflow-recovery p { margin: 8px 0; line-height: 1.5; }
+.workflow-recovery-card { margin-top: 14px; border-top: 1px solid #e9eeec; padding-top: 14px; }
+.workflow-recovery-card summary { cursor: pointer; font-weight: 600; }
+.workflow-recovery-card ul { padding: 0; margin: 8px 0; list-style: none; }
+.workflow-recovery-card li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 5px 0; }
+.workflow-recovery-state { color: var(--muted, #526078); }
+.workflow-recovery-card-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.workflow-recovery-card-heading h3 { margin: 0; color: #203d35; font-size: 13px; line-height: 1.4; }
+.workflow-recovery-badge { padding: 4px 9px; border-radius: 20px; background: #f1f4f6; color: #526078; font-size: 11px; font-weight: 600; }
+.workflow-recovery-badge.is-review { background: #fff3df; color: #855b18; }
+.workflow-recovery-badge.is-ready { background: #eaf5ef; color: #24654b; }
+.workflow-recovery-progress { display: flex; align-items: center; gap: 10px; margin: 12px 0; color: var(--muted); font-size: 11px; }
+.workflow-recovery-progress progress { appearance: none; -webkit-appearance: none; width: 100px; height: 5px; border: 0; border-radius: 10px; overflow: hidden; background: #eaf0ed; color: var(--accent); }
+.workflow-recovery-progress progress::-webkit-progress-bar { background: #eaf0ed; }
+.workflow-recovery-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 10px; }
+.workflow-recovery-progress progress::-moz-progress-bar { background: var(--accent); border-radius: 10px; }
+.workflow-recovery p.workflow-recovery-meta { margin: 12px 0 0; color: #667085; font-size: 11px; overflow-wrap: anywhere; line-height: 1.7; }
+.workflow-recovery-summary { color: #52675f; }
+.workflow-recovery-focus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #f0e1c5; border-left: 3px solid #c99439; border-radius: 10px; background: #fffcf6; }
+.workflow-recovery-focus > div { display: grid; gap: 4px; min-width: 0; }
+.workflow-recovery-focus strong { font-size: 12px; color: #584524; }
+.workflow-recovery .workflow-recovery-focus p { margin: 0; color: #756444; font-size: 11px; }
+.workflow-recovery-focus .button { flex-shrink: 0; }
+.workflow-recovery-help { color: #667085; font-size: 11px; }
+.workflow-recovery-primary { margin: 12px 0; }
+.workflow-recovery-steps { margin: 12px 0 4px; }
+.workflow-recovery-steps summary, .workflow-recovery-dialog-details summary { width: fit-content; color: #5f7068; font-size: 11px; cursor: pointer; }
+.workflow-recovery-steps li { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(100px, 1fr) auto; padding: 8px 0; border-bottom: 1px solid #eef1f3; }
+.workflow-recovery-state.is-confirmed { color: #286044; }
+.workflow-recovery-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 12px; }
+.workflow-recovery-footer > span { color: #78857f; font-size: 11px; }
+.workflow-recovery-footer .button { font-weight: 400; font-size: 11px; }
+.workflow-recovery-activity { display: flex; align-items: center; color: var(--muted); }
+.workflow-recovery .button:focus-visible, .workflow-recovery summary:focus-visible, .workflow-recovery-dialog :is(button, input, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .workflow-recovery-steps li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .workflow-recovery-steps li .button { grid-column: 1 / -1; justify-self: start; }
+}
+.workflow-recovery-dialog { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; border: 1px solid #e2eae6; border-radius: 18px; padding: 24px; background: #fff; color: var(--text); font-size: 13px; box-shadow: 0 24px 70px rgba(17, 40, 31, .2); }
+.workflow-recovery-dialog::backdrop { background: rgba(20, 35, 29, .35); }
+.workflow-recovery-dialog form { margin: 0; }
+.workflow-recovery-dialog-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.workflow-recovery-dialog-heading h3 { margin: 0; font-size: 18px; letter-spacing: -.25px; line-height: 1.4; }
+.workflow-recovery-dialog-heading p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.workflow-recovery-dialog-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; background: #edf5f1; color: #28725c; font-size: 21px; }
+.workflow-recovery-dialog #workflow-recovery-description { margin: 16px 0; color: #52675f; line-height: 1.6; font-size: 12px; }
+.workflow-recovery-dialog label { display: grid; gap: 8px; margin: 16px 0; line-height: 1.5; font-size: 12px; }
+.workflow-recovery-dialog .workflow-recovery-check { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: #f7f9f8; border: 1px solid #e6ece8; border-radius: 10px; cursor: pointer; }
+.workflow-recovery-check input { width: 16px; height: 16px; margin: 1px 0 0; flex: 0 0 16px; accent-color: var(--accent); }
+.workflow-recovery-dialog select { box-sizing: border-box; width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid #d9e3de; border-radius: 8px; background: #fff; color: var(--text); font: inherit; }
+.workflow-recovery-dialog .workflow-recovery-actions { justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf1ef; }
+.workflow-recovery-dialog .workflow-recovery-actions .button { min-height: 36px; padding: 8px 14px; }
+.workflow-recovery-dialog-details p { color: #78857f; font-size: 11px; overflow-wrap: anywhere; line-height: 1.7; }
+.workflow-recovery-dialog [data-feedback]:empty { display: none; }
+.workflow-recovery-dialog [data-feedback][role="alert"] { padding: 10px 12px; border-radius: 8px; background: #fff4f1; color: #9b3f2c; font-size: 12px; line-height: 1.5; }
+.workflow-recovery-spinner { display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: recovery-spin .8s linear infinite; }
+.workflow-recovery-id { font-size: 11px; font-weight: 400; overflow-wrap: anywhere; color: var(--muted, #526078); }
+.workflow-recovery-target { display: grid; gap: 5px; padding: 12px 14px; background: #f3f7f5; border-radius: 10px; overflow-wrap: anywhere; }
+.workflow-recovery-target strong { font-size: 13px; }
+.workflow-recovery-target > span { color: #5f7068; font-size: 12px; }
+@keyframes recovery-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .workflow-recovery-spinner { animation: none; } }
+

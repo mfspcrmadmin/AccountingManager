@@ -36,7 +36,7 @@
     async function guard(recordId) {
       if (ns.assertPrepaymentDeletionCheckpoint) { ns.assertPrepaymentDeletionCheckpoint(recordId); }
       var p = await get("Prepayments", recordId);
-      var schema = await zoho.CRM.META.getFields({ Entity: "Prepayments" });
+      var schema = await (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, "Prepayments") : zoho.CRM.META.getFields({ Entity: "Prepayments" }));
       if (!schema || !Array.isArray(schema.fields)) { throw new Error("Could not verify prepayment fields."); }
       var fields = ["Vendor_Invoice", "Vendor_Payment"].concat(schema.fields.filter(function (f) {
         return f.lookup && f.lookup.module && ["Supplier_Invoices", "Supplier_Payments"].indexOf(f.lookup.module.api_name) !== -1;
@@ -61,7 +61,7 @@
         if (job.removeRequest) { links = await related("Prepayment_Request_Services", "Prepayment_Request", requestId); }
         // Calculate every status and validate all reads before making any changes.
         await ns.syncPrepaymentRequest({
-          getFields: function (module) { return zoho.CRM.META.getFields({ Entity: module }); },
+          getFields: function (module) { return (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, module) : zoho.CRM.META.getFields({ Entity: module })); },
           getRecord: get, coql: query,
           updateRecord: async function (module, recordId, data) {
             job.operations.push({ type: "update", module: module, id: recordId, data: data });

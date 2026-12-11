@@ -1,0 +1,28 @@
+{
+  "booking": "616617000163016096",
+  "settlement": "616617000171805094",
+  "before": {
+    "Name": "MFSP2606257-AGP048",
+    "Supplier": "616617000003261955",
+    "Supplier_Name": "Valme Guzm?n (Ronda)",
+    "Ezus_Supplier_Reference": "madeforspain-0601-supnew-AGP048",
+    "Technical_Key": "616617000163016096:616617000003261955"
+  },
+  "planned_after": {
+    "Name": "MFSP2606257-AGP60",
+    "Supplier": "616617000181312003",
+    "Supplier_Name": "Ana Vanesa Moreno Alvarez",
+    "Ezus_Supplier_Reference": "madeforspain-0601-supnew-AGP60",
+    "Technical_Key": "616617000163016096:616617000181312003"
+  },
+  "preserved": {
+    "Total_Service_Cost": 293.36,
+    "Service_Count": 4,
+    "Closure_Review_Status": "Invoice Requested"
+  },
+  "checks": {
+    "supplier_invoices": 0,
+    "supplier_pay_allocations": 0,
+    "inv_set_allocations": 0
+  }
+}

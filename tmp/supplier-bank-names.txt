@@ -1,0 +1,34 @@
+﻿ALG006|Lina do Carmo
+ALLI4D|Alliance4Algarve, Lda.
+ARLIND|Arlindo Basilio Unipessoal LDA
+BIKEPA|Razão Nómada Unipessoal Lda
+BINHOB|Projecto Binho - Actividades Hoteleiras, Lda
+BLUDRA|
+BRUMCE|Brumas & Cenários, LDA
+CARDOS|Solitaire - Emp. Hoteleiros, S.A.
+CBP006|Tiago Boavida
+CLEVER|Clevertours Viagens e Turismo, Lda.
+COMEFO|COME Food Tours
+DOUROV|Douro À Vela, Unipessoal Lda.
+EXELISBOA|ExecuJet Portugal
+FEELDO|BBDouro - Unipessoal LDA.
+GRAHAM|Symington Family Estates Vinhos S.A.
+INFSAG|Sagrotel Hotels, S.A.
+LIMOUT|Limoutravel Transportes Lda.
+LIS003|Carla Maria Martins de Almeida
+LIS108|Jorge Manuel Santos Oliveira
+LIS192|Rafaela Gonçalves
+LIS262|Luis Gaivão
+LUDOVI|Palácio Ludovice
+MAFALD|Mafalda Capela
+MESAFR|A Mesa Do Frade - Restaurante, Adega Regional, Lda.
+OPO003|Joana Rocha Leite
+OPO048|Madalena Leite de Castro
+PANUNC|Plant a Story Ii Inv. Tur. e Hoteleiros
+POULIS|Carlton Palácio, Soc. Const. E Hot., S.A.
+SEAKEY|Sea Keys Cruises Soc Unipessoal LDA
+SIXSEN|Aquapura Douro Valley Hotels Villas & Spa S.A.
+SKYVAL|ExecuJet Portugal
+VINPOR|Porto Carlton - Sociedade de Construçao e Exploraçao Hotelar
+WINSOU|Wine and Soul, Lda
+YEATMA|The Yeatman Hotel, LDA

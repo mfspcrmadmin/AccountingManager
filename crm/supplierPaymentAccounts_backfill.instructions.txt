@@ -1,0 +1,75 @@
+SUPPLIER PAYMENT ACCOUNTS - CREACION POR LOTES
+
+Fuente: supplierPaymentAccounts_backfill.dg
+Estado: codigo local; no publicado, compilado ni ejecutado en Zoho.
+Revision de sintaxis: bloques if expandidos, errores mediante retorno
+explicito (sin throw), cuerpo POST e informe checkpoint en variables previas.
+Esta revision sigue pendiente de compilacion en el editor de Zoho.
+Verificado: campos reales de Vendors/Payment_Accounts, helper publicado existente
+ensureSupplierPaymentAccount y consulta COQL de proveedores en CRM (solo lectura).
+
+INSTALACION
+Crear una funcion Standalone con retorno string y estos argumentos:
+  afterSupplierId: String
+  batchSize: Int
+  dryRun: Boolean
+Pegar la funcion del archivo .dg. Usa la conexion existente
+crm_oauth_connection, con permiso COQL READ, Vendors READ y
+Payment_Accounts READ/CREATE. No modifica el helper usado por los pagos.
+
+EJECUCION MANUAL
+1. Simulacion: afterSupplierId="0", batchSize=100, dryRun=true.
+2. Creacion del mismo lote: afterSupplierId="0", batchSize=100, dryRun=false.
+3. Copiar next_after_supplier_id devuelto a afterSupplierId para el siguiente lote.
+4. Repetir hasta success=true y finished=true.
+Una simulacion no crea cuentas: para aplicarla, usar el cursor de ENTRADA,
+no el cursor de salida de la simulacion.
+
+100 es el maximo del lote, no una garantia de 100 cuentas nuevas: se examinan
+hasta 100 Vendors con Account_Number informado, incluidos los ya asociados.
+Se hacen 2 lecturas COQL y, si hay candidatos, 1 POST masivo (hasta 100 altas).
+No llama al helper por proveedor porque multiplicaria las llamadas remotas.
+Si Zoho corta la ejecucion por tiempo, reducir batchSize (por ejemplo a 25).
+No usar un boton/REST para grandes lotes: la documentacion de CRM indica
+10 segundos para esas categorias. Schedule dispone de 15 minutos, pero este
+archivo es Standalone y no instala ni programa ningun job.
+La duracion real depende del entorno; no hay un maximo universal garantizado.
+
+DATOS Y REGLAS
+Account_Number -> IBAN, quitando espacios y convirtiendo a mayusculas.
+Tax_Name, o Vendor_Name si no existe -> Bank_Account_Name.
+Currency -> Currency (solo EUR/USD, opciones verificadas).
+Default_Accounting_Account -> Accounting_Account cuando existe.
+Nombre: beneficiario | IBAN, truncado a 120 caracteres.
+Owner_Type=Supplier, Owner_Supplier=ID del proveedor,
+Method_Type=Bank Transfer, Status=Active,
+Allowed_For_Supplier_Payments=true, Books_Mapping_Status=Pending Review.
+No infiere banco ni BIC/SWIFT: Vendors no tiene esos campos bancarios.
+No activa sincronizacion con Books ni copia datos fiscales a campos bancarios.
+La validacion del IBAN comprueba el formato, igual que el helper existente;
+no valida checksum, titularidad ni existencia de la cuenta bancaria.
+
+Asociacion mediante Owner_Supplier, visible en la lista relacionada del Vendor.
+No cambia Default_Payment_Account ni Is_Default: mantiene el comportamiento
+de creacion del helper actual y evita una segunda escritura sobre Vendors.
+Se omite cualquier proveedor con cuenta propia (incluso inactiva/incompleta),
+cuenta predeterminada, bloqueo, moneda no admitida o datos insuficientes.
+Los omitidos se identifican en details para su revision posterior.
+
+RECUPERACION
+Ejecutar siempre de uno en uno, sin otros procesos creando cuentas en paralelo.
+La comprobacion previa evita recrear cuentas visibles en CRM al repetir;
+no es un bloqueo transaccional ni protege frente a dos ejecuciones simultaneas.
+Si success=false, conservar cursor de entrada y revisar details.
+Ante timeout o respuesta de escritura incierta, revisar CRM y el evento
+before_create del log antes de repetir. Nunca hacer un reintento ciego inmediato.
+Si algunas altas fallan, se conserva el cursor anterior; las altas confirmadas
+se omitiran en la proxima lectura. Los errores se devuelven por proveedor.
+Para continuar pese a un error persistente, corregirlo o usar un lote menor
+y revisar explicitamente el proveedor antes de avanzar el cursor.
+No se registran IBAN completos en el informe; guardar la salida de cada lote.
+
+REFERENCIAS
+https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html
+https://www.zoho.com/crm/developer/docs/api/v8/COQL-Limitations.html
+https://www.zoho.com/crm/developer/docs/functions/limits-quotas.html

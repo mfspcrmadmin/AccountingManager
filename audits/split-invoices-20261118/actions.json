@@ -1,0 +1,158 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_AUTHORIZED",
+  "crm_mutations_executed": false,
+  "rebuild_candidates_after_confirmation": [
+    {
+      "id": "616617000160898094",
+      "name": "MFSP2605022-RENFET",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "180.67",
+      "expected_paid": "180.67",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    },
+    {
+      "id": "616617000162327254",
+      "name": "MFSP2606122-RENFET",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "262.10",
+      "expected_paid": "262.10",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    },
+    {
+      "id": "616617000162356218",
+      "name": "MFSP2606123-RENFET",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "628.45",
+      "expected_paid": "628.45",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    },
+    {
+      "id": "616617000162668142",
+      "name": "MFSP2605098-RENFET",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "593.05",
+      "expected_paid": "593.05",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    },
+    {
+      "id": "616617000162742271",
+      "name": "MFSP150333E-RENFET",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "528.66",
+      "expected_paid": "528.66",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    },
+    {
+      "id": "616617000162648211",
+      "name": "MFSP2606128-RENFET",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "154.61",
+      "expected_paid": "154.61",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    },
+    {
+      "id": "616617000169325147",
+      "name": "MFSP2608629-SEVENT",
+      "before_invoice": null,
+      "before_paid": null,
+      "expected_invoice": "1640.52",
+      "expected_paid": "1640.52",
+      "expected_status": "Paid",
+      "preconditions": [
+        "Explicit approval",
+        "Reread records and all relationships",
+        "No new duplicate, currency, payment or allocation warnings",
+        "Rebuild individually; verify output count and persisted totals; stop on error or unexpected warning"
+      ]
+    }
+  ],
+  "document_review_protected": [
+    {
+      "id": "616617000161819461",
+      "name": "MFSP2605045-RENFET",
+      "expected_invoice": "1013.51",
+      "reason": "PDF review pending; invoice and Credit Note must be distinguished"
+    },
+    {
+      "id": "616617000163894029",
+      "name": "MFSP150198E-RENFET",
+      "expected_invoice": "183.49",
+      "reason": "PDF review pending; invoice and Credit Note must be distinguished"
+    },
+    {
+      "id": "616617000161265245",
+      "name": "MFSP151726E-RENFET",
+      "expected_invoice": "236.03",
+      "reason": "PDF review pending; invoice and Credit Note must be distinguished"
+    },
+    {
+      "id": "616617000166122122",
+      "name": "MFSP2607460-RENFET",
+      "expected_invoice": "410.24",
+      "reason": "PDF review pending; invoice and Credit Note must be distinguished"
+    },
+    {
+      "id": "616617000169747044",
+      "name": "MFSP2608666-RENFET",
+      "expected_invoice": "5.64",
+      "reason": "PDF review pending; invoice and Credit Note must be distinguished"
+    },
+    {
+      "id": "616617000170261941",
+      "name": "MFSP2609739-RENFET",
+      "expected_invoice": "0.00",
+      "reason": "PDF review pending; invoice and Credit Note must be distinguished"
+    }
+  ],
+  "no_action_already_current": [
+    "616617000161083209",
+    "616617000161111149"
+  ],
+  "review_before_rebuild": [
+    "616617000161816612"
+  ],
+  "void_actions": [],
+  "reason_no_void_actions": "No PDF-backed proof of duplicate invoice yet. Credit Notes must not be removed by number matching alone."
+}

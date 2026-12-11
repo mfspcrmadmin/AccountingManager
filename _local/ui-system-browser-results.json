@@ -1,0 +1,67 @@
+[
+  {
+    "name": "ui-system",
+    "status": 0,
+    "output": "Shared UI checks passed: 7 static views × 3 widths; long/short selectors, values/events, clipping, no results, keyboard, outside click, modal focus/guard/restore, native modal, reduced motion.\n"
+  },
+  {
+    "name": "setup",
+    "status": 0,
+    "output": "Setup browser checks passed: tabs, filters, five permission states, stale requests, refresh guard, searchable profiles, previews, modal, 1440/390/320 layouts.\n"
+  },
+  {
+    "name": "supplier-invoice-detail",
+    "status": 0,
+    "output": "Passed: compact and long lists, 5 viewport cases, descriptions, payment states, absent/zero amounts, close focus.\n"
+  },
+  {
+    "name": "supplier-payment-detail",
+    "status": 0,
+    "output": "Passed: 5 viewport cases, compact/scrolling allocations, payment states, loading/errors, missing amount, focus.\n"
+  },
+  {
+    "name": "invoice-related-services",
+    "status": 0,
+    "output": "Related services: counts 0/1/7/45, long names, desktop/low/mobile layouts, independent scroll, wheel/trackpad-size deltas/keyboard and collapse passed.\n"
+  },
+  {
+    "name": "invoice-edit-background",
+    "status": 0,
+    "output": "PASS: server-confirmed minimization, usable navigation, 3 viewport widths, singleton protection, failure, same-key retry, refresh and completion.\n"
+  },
+  {
+    "name": "payment-detail",
+    "status": 0,
+    "output": "Payments inspector: full-width empty state, open/close, preserved scroll/filter/page state, real lookup shapes, account fallback/null, rapid selection, retry and reduced motion passed.\n"
+  },
+  {
+    "name": "progressive-tables",
+    "status": 0,
+    "output": "Bookings and all four Accounting tabs: automatic fill, append, scroll preservation, source search, draft filters, race isolation and retry passed.\n"
+  },
+  {
+    "name": "invoice-pagination",
+    "status": 0,
+    "output": "Full widget: Open/Closed/All, pending input, remote search beyond first batch, scroll position, spinner, retry and empty state passed.\n"
+  },
+  {
+    "name": "payment-pagination",
+    "status": 0,
+    "output": "Full widget: Open/Closed/All, pending input, remote search beyond first batch, scroll position, spinner, retry and empty state passed.\n"
+  },
+  {
+    "name": "pending-operations",
+    "status": 0,
+    "output": "Passed: empty state, saved operation routing, escaped text, preserved journals, failed-open retry, corrupt journal, narrow layout and completed-operation removal.\n"
+  },
+  {
+    "name": "consistency-review",
+    "status": 0,
+    "output": "Passed: all scan states, precise labels, other bookings, filters, long references, safe text, navigation preservation, low-height/mobile layouts and late-response invalidation.\n"
+  },
+  {
+    "name": "supplier-letter-preview",
+    "status": 0,
+    "output": "Supplier letter preview: scoped pagination, invoice names, refunds/total, PDF, scoped sending, contact search/selection/edit, validation, retry, duplicate prevention, stale recipient and mobile passed.\n"
+  }
+]

@@ -84,7 +84,53 @@ if(bookingId == null || bookingId.trim() == "")
 // =========================
 allServices = standalone.settlements_readBookingRows(servicesModule,bookingId).get("data");
 existingSettlements = standalone.settlements_readBookingRows(settlementModule,bookingId).get("data");
+// Historical settlements may share an Ezus reference after CRM supplier resolution.
+// Only current service relationships participate in identity ambiguity checks.
+// Historical invoices and payments remain attached to their original settlement.
+currentServiceReferences = Map();
+currentLinkedSettlementIds = Map();
+for each identityService in allServices
+{
+	identityStatus = ifnull(identityService.get(serviceStatusEzusField),"").toString();
+	if(!identityStatus.equalsIgnoreCase("Cancelled") && !identityStatus.equalsIgnoreCase("Canceled"))
+	{
+		currentReference = ifnull(identityService.get(serviceEzusSupplierRefField),"").toString().trim();
+		if(currentReference != "") { currentServiceReferences.put(currentReference,true); }
+		currentLink = identityService.get(serviceSettlementLookupField);
+		if(!isnull(currentLink)) { currentLinkedSettlementIds.put(ifnull(currentLink.get("id"),"").toString(),true); }
+	}
+}
+linkedIdentityReferences = Map();
+for each identityRow in existingSettlements
+{
+	if(currentLinkedSettlementIds.containKey(identityRow.get("id").toString()) && ifnull(identityRow.get("Settlement_Type"),"") != "Agent Commission")
+	{
+		linkedIdentityReferences.put(ifnull(identityRow.get("Ezus_Supplier_Reference"),"").toString().trim(),true);
+	}
+}
+settlementKeyByEzusReference = Map();
+for each identitySettlement in existingSettlements
+{
+	if(ifnull(identitySettlement.get("Settlement_Type"),"") != "Agent Commission")
+	{
+		identityReference = ifnull(identitySettlement.get("Ezus_Supplier_Reference"),"").toString().trim();
+		identityKey = ifnull(identitySettlement.get("Technical_Key"),"").toString();
+		if(!currentServiceReferences.containKey(identityReference) || (linkedIdentityReferences.containKey(identityReference) && !currentLinkedSettlementIds.containKey(identitySettlement.get("id").toString())))
+		{
+			continue;
+		}
+		if(identityReference != "")
+		{
+			if(settlementKeyByEzusReference.containKey(identityReference) && settlementKeyByEzusReference.get(identityReference) != identityKey)
+			{
+				throw "Supplier identity changed; reconcile settlements before recalculating: " + identityReference;
+			}
+			settlementKeyByEzusReference.put(identityReference,identityKey);
+		}
+	}
+}
 existingSettlementByTechnicalKey = Map();
+existingSettlementById = Map();
 duplicateSettlementKeys = Map();
 for each  st in existingSettlements
 {
@@ -98,6 +144,7 @@ for each  st in existingSettlements
 		throw "Ambiguous settlement key: " + stTechnicalKey;
 	}
 	existingSettlementByTechnicalKey.put(stTechnicalKey,st);
+	existingSettlementById.put(st.get("id").toString(),st);
 }
 // Apply the legacy type normalization in batches.  New and active service
 // settlements also receive this value in their normal create/update payload.
@@ -165,6 +212,7 @@ if(settlementTypeBackfillUpdates.size() > 0)
 // =========================
 groupDataByKey = Map();
 serviceIdToSettlementKey = Map();
+safeSupplierRelinks = Map();
 cancelledServicesSkippedCount = 0;
 for each  srv in allServices
 {
@@ -239,6 +287,67 @@ for each  srv in allServices
 		supplierKeySource = "No Supplier";
 	}
 	settlementTechnicalKey = bookingId + ":" + keyPart;
+	// A supplier replacement can change BOTH the CRM ID and Ezus reference.
+	// Preserve the existing financial relationship until explicitly reconciled.
+	linkedSettlementLookup = srv.get(serviceSettlementLookupField);
+	if(!isnull(linkedSettlementLookup))
+	{
+		linkedSettlementId = ifnull(linkedSettlementLookup.get("id"),"").toString();
+		linkedSettlement = existingSettlementById.get(linkedSettlementId);
+		if(isnull(linkedSettlement))
+		{
+			throw "Linked settlement is outside this booking or unavailable: " + linkedSettlementId;
+		}
+		if(ifnull(linkedSettlement.get(settlementTechnicalKeyField),"").toString() != settlementTechnicalKey)
+		{
+			// Relink only services: never rename a historical supplier or move financial records.
+			// Query relationships directly; cached totals can be empty or stale.
+			if(!safeSupplierRelinks.containKey(linkedSettlementId))
+			{
+				linkedFresh = zoho.crm.getRecordById(settlementModule,linkedSettlementId.toLong());
+				if(ifnull(linkedFresh.get("id"),"").toString() != linkedSettlementId || ifnull(linkedFresh.get(settlementTechnicalKeyField),"") != linkedSettlement.get(settlementTechnicalKeyField) || ifnull(linkedFresh.get("Settlement_Type"),"") == "Agent Commission")
+				{
+					throw "Linked settlement changed or is unavailable; refresh before recalculating: " + linkedSettlementId;
+				}
+				linkedHasFinance = ifnull(linkedFresh.get("Total_Invoice"),0).toDecimal() != 0 || ifnull(linkedFresh.get("Total_Paid"),0).toDecimal() != 0 || ifnull(linkedFresh.get("Gross_Invoice_Amount"),0).toDecimal() != 0 || ifnull(linkedFresh.get("Credit_Note_Amount"),0).toDecimal() != 0 || ifnull(linkedFresh.get("Admin_Status"),"") == "Paid";
+				financeChecks = {"Supplier_Invoices":"Supplier_Settlement","Inv_Set_Allocations":"Vendor_Settlement","Supplier_Pay_Allocations":"Supplier_Settlement"};
+				for each financeModule in financeChecks.keys()
+				{
+					financeRead = standalone.jobs_query("select id from " + financeModule + " where " + financeChecks.get(financeModule) + " = '" + linkedSettlementId + "' limit 1");
+					if(isnull(financeRead.get("data")) || financeRead.get("more_records") == true)
+					{
+						throw "Cannot confirm financial relationships for settlement " + linkedSettlementId;
+					}
+					if(financeRead.get("data").size() > 0) { linkedHasFinance = true; }
+				}
+				if(linkedHasFinance)
+				{
+					throw "Supplier identity changed for Booking Service " + serviceId + "; reconcile linked settlement " + linkedSettlementId + " before recalculating: invoices or payments exist";
+				}
+				safeSupplierRelinks.put(linkedSettlementId,true);
+			}
+			// An empty settlement can be relinked after a CRM supplier-ID change.
+			// A shared Ezus reference must still resolve to one active supplier key.
+			linkedReference = ifnull(linkedSettlement.get(settlementEzusSupplierRefField),"").toString();
+			if(ezusSupplierRef != "" && linkedReference == ezusSupplierRef)
+			{
+				for each sameReferenceService in allServices
+				{
+					sameReferenceStatus = ifnull(sameReferenceService.get(serviceStatusEzusField),"").toString();
+					if(ifnull(sameReferenceService.get(serviceEzusSupplierRefField),"").toString() == ezusSupplierRef && !sameReferenceStatus.equalsIgnoreCase("Cancelled") && !sameReferenceStatus.equalsIgnoreCase("Canceled"))
+					{
+						sameReferenceSupplierId = ifnull(ifnull(sameReferenceService.get(serviceSupplierField),Map()).get("id"),"").toString();
+						if(sameReferenceSupplierId != supplierId) { throw "Ambiguous active suppliers for Ezus reference " + ezusSupplierRef; }
+					}
+				}
+				settlementKeyByEzusReference.put(ezusSupplierRef,settlementTechnicalKey);
+			}
+			if(keyPart == noSupplierKeyPart)
+			{
+				throw "Supplier identity changed; assign a supplier before relinking Booking Service " + serviceId;
+			}
+		}
+	}
 	if(serviceId != "")
 	{
 		serviceIdToSettlementKey.put(serviceId,settlementTechnicalKey);
@@ -408,6 +517,10 @@ for each  settlementTechnicalKey in groupDataByKey.keys()
 	settlementMap = Map();
 	supplierShortCode = "";
 	groupEzusSupplierRef = ifnull(groupData.get("ezus_supplier_reference"),"").toString().trim();
+	if(groupEzusSupplierRef != "" && settlementKeyByEzusReference.containKey(groupEzusSupplierRef) && settlementKeyByEzusReference.get(groupEzusSupplierRef) != settlementTechnicalKey)
+	{
+		throw "Supplier identity changed; reconcile existing settlement before creating another: " + groupEzusSupplierRef;
+	}
 	if(groupEzusSupplierRef != "" && groupEzusSupplierRef.contains("-supnew-"))
 	{
 		supplierShortCode = groupEzusSupplierRef.replaceAll("^.*-supnew-","");

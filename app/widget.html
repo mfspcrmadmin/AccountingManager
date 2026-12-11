@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="./styles/setup.css">
     <link rel="stylesheet" href="./styles/layout.css">
     <link rel="stylesheet" href="./styles/components.css">
+    <link rel="stylesheet" href="./styles/booking-refunds.css">
+    <link rel="stylesheet" href="./styles/closure-workspace.css">
+    <link rel="stylesheet" href="./styles/workflow-recovery.css">
     <link rel="stylesheet" href="./styles/inline-feedback.css">
     <link rel="stylesheet" href="./styles/invoices.css">
     <link rel="stylesheet" href="./styles/irpf-report.css">
@@ -29,6 +32,8 @@
     <script src="./scripts/accounting-notes-save.js"></script>
     <link rel="stylesheet" href="./styles/progressive-table.css">
     <link rel="stylesheet" href="./styles/ui-system.css">
+    <link rel="stylesheet" href="./styles/usability.css">
+    <link rel="stylesheet" href="./styles/loading.css">
 </head>
   <body class="accounting-widget">
     <main class="shell">
@@ -40,10 +45,12 @@
           <button class="tab-button" type="button" data-tab-button="invoices">Invoices</button>
           <button class="tab-button" type="button" data-tab-button="payments">Payments</button>
           <button class="tab-button" type="button" data-tab-button="accounting">Accounting</button>
-          <button class="tab-button" type="button" data-tab-button="setup">Setup</button>
+          <button class="tab-button" type="button" data-tab-button="setup">Settings</button>
         </nav>
         <div class="quick-access" aria-label="Quick access">
-          <button id="booking-actions-toggle" class="button secondary quick-actions-toggle" type="button" aria-label="Quick actions" title="Quick actions" aria-expanded="false" aria-controls="booking-actions-popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg></button>
+          <button id="quick-create-invoice" class="button primary" type="button">Create invoice</button>
+          <button id="quick-create-refund" class="button secondary" type="button">Create refund</button>
+          <div class="quick-actions-group"><button id="booking-actions-toggle" class="button secondary quick-actions-toggle" type="button" aria-label="Quick actions" title="Quick actions" aria-expanded="false" aria-controls="booking-actions-popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></svg></button></div>
         </div>
       </header>
       <details id="pending-operations" class="pending-operations" hidden></details>
@@ -87,6 +94,8 @@
               <button id="booking-actions-sync-project" class="button primary" type="button">Sync project</button>
               <button id="booking-actions-recalculate-settlement" class="button secondary" type="button">Recalculate settlement</button>
             </div>
+            <div id="booking-actions-status" class="booking-actions-status" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+            <section id="booking-operation-recovery" class="workflow-recovery" aria-label="Operation recovery" hidden></section>
           </section>
         </aside>
       </section>
@@ -103,25 +112,29 @@
               </div>
               <p id="booking-closure-accounting-rep" class="booking-closure-accounting-rep" hidden></p>
             </div>
-            <div id="booking-closure-controls" hidden></div>
             <div class="inline-actions booking-closure-window-actions">
               <details class="booking-closure-actions closure-header-menu">
                 <summary aria-label="More trip closure actions" title="More actions">&#8942;</summary>
                 <div class="closure-header-menu-items">
-                  <button class="button secondary" type="button" data-booking-closure-rebuild="all" disabled>Recalculate all settlements</button>
+                  <button class="button secondary" type="button" data-booking-closure-rebuild="all" disabled>Rebuild totals</button>
+                  <button id="booking-closure-refresh" class="button secondary" type="button">Refresh closure</button>
+                  <button class="button secondary closure-block-action" type="button" data-closure-action="open-block" aria-haspopup="dialog" aria-controls="closure-block-popover" aria-expanded="false" hidden>Block closure</button>
                   <button id="booking-closure-open-booking" class="button secondary" type="button" title="Open Booking to review payments and make manual corrections" disabled>Open Booking</button>
                 </div>
               </details>
-              <button id="booking-closure-refresh" class="button secondary icon-button refresh-icon-button" type="button" aria-label="Refresh trip closure" title="Refresh trip closure">&#8635;</button>
               <button id="booking-closure-close" class="widget-popup-close close-supplier-control" type="button" aria-label="Close" title="Close">&times;</button>
             </div>
           </div>
+          <div id="booking-closure-content"></div>
+          <section id="booking-closure-refunds" class="booking-refunds" aria-label="Booking refunds" tabindex="-1"></section>
+          <footer class="cw-footer">
           <div id="booking-closure-billing" class="booking-closure-billing" hidden>
             <span id="booking-closure-invoice-status"></span>
             <button id="booking-closure-invoice-trip" class="button primary" type="button" disabled>Invoice trip</button>
           </div>
+          <div id="booking-closure-controls" hidden></div>
+          </footer>
           <div id="booking-closure-consistency" class="consistency-review" hidden></div>
-          <div id="booking-closure-content"></div>
         </div>
         </div>
       </section>
@@ -160,11 +173,12 @@
       <section id="booking-closure-detail-popup" class="booking-closure-detail-popup" role="dialog" aria-modal="true" aria-labelledby="booking-closure-detail-title" hidden>
         <div class="booking-closure-detail-card">
           <div class="panel-header">
-            <div>
-              <p class="booking-actions-eyebrow">Settlement detail</p>
-              <h2 id="booking-closure-detail-title">Settlement</h2>
-            </div>
+            <p class="booking-actions-eyebrow">Settlement detail</p>
             <button id="booking-closure-detail-close" class="widget-popup-close close-supplier-control" type="button" aria-label="Close" title="Close">&times;</button>
+          </div>
+          <div class="closure-detail-toolbar">
+            <h2 id="booking-closure-detail-title">Settlement</h2>
+            <div id="booking-closure-detail-actions"></div>
           </div>
           <div id="booking-closure-detail-content"></div>
         </div>
@@ -303,8 +317,8 @@
                     <h4 id="prepayment-bank-details-title">Email details</h4>
                     <div class="prepayment-bank-addresses">
                       <label><span>To</span><input type="text" data-prepayments-bank-recipients required value="claudia@madeforspainandportugal.com" autocomplete="off"></label>
-                      <label><span>CC</span><input type="text" data-prepayments-bank-cc value="luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com" autocomplete="off"></label>
-                      <div class="prepayment-bank-subject-field"><span id="prepayment-bank-subject-label">Subject</span><span class="prepayment-bank-subject" role="textbox" aria-readonly="true" aria-labelledby="prepayment-bank-subject-label" tabindex="0" data-prepayments-bank-subject></span></div>
+                      <label><span>CC</span><input type="text" data-prepayments-bank-cc value="luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com" autocomplete="off"></label>
+                      <label class="prepayment-bank-subject-field"><span>Subject</span><input type="text" class="prepayment-bank-subject" data-prepayments-bank-subject required autocomplete="off"></label>
                     </div>
                   </section>
                   <section class="prepayment-bank-preview-section" aria-labelledby="prepayment-bank-preview-title">
@@ -655,6 +669,11 @@
                 <h2>Bookings</h2>
               </div>
               <div class="inline-actions">
+                <div class="booking-view-switch" role="group" aria-label="Booking columns">
+                  <button type="button" data-booking-view="essential" aria-pressed="false">Essential</button>
+                  <button type="button" data-booking-view="complete" aria-pressed="false">Complete</button>
+                </div>
+                <span id="booking-view-feedback" class="workspace-copy" role="status"></span>
                 <button id="booking-won-open" class="button secondary" type="button" aria-expanded="false" aria-controls="booking-won-panel">Daily bookings report</button>
                 <span id="bookings-count" class="badge subtle">0 bookings</span>
               </div>
@@ -725,7 +744,7 @@
                 <input id="bookings-filter-accounting-rep" type="search" placeholder="Accounting rep">
               </label>
               <div class="bookings-load-action">
-                <button id="bookings-load" class="button primary bookings-load-button bookings-load-icon-button" type="button" aria-label="Load bookings" title="Load bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"></circle><path d="m16 16 4.3 4.3"></path></svg></button>
+                <button id="bookings-load" class="button primary bookings-load-button bookings-load-icon-button" type="button" aria-label="Search bookings" title="Search bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"></circle><path d="m16 16 4.3 4.3"></path></svg></button>
               </div>
             </div>
 
@@ -768,12 +787,14 @@
 
         <section id="tab-suppliers" class="tab-panel" data-tab-panel="suppliers">
           <div class="workspace-grid suppliers-workspace">
-            <aside class="suppliers-rail panel">
-              <section id="search-panel" class="search-panel supplier-rail-section compact-search-panel">
-                <div class="supplier-rail-section-heading">
-                  <h1 class="supplier-page-title">Suppliers</h1>
+            <header id="supplier-unified-header" class="suppliers-rail panel supplier-unified-header">
+              <section id="search-panel" class="search-panel supplier-rail-section compact-search-panel" aria-label="Supplier selector">
+                <div id="supplier-navigation-actions" class="supplier-navigation-actions" hidden>
+                  <button id="change-supplier" class="button secondary supplier-change-control" type="button" aria-expanded="false" aria-controls="supplier-search-area" title="Search for another supplier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Change supplier</span></button>
+                  <button id="close-supplier-workspace" class="button secondary supplier-close-sheet" type="button" title="Close supplier" aria-label="Close supplier" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                 </div>
-                <div class="supplier-search-area">
+                <div id="supplier-search-area" class="supplier-search-area">
+
                 <div class="search-bar compact-search-bar supplier-toolbar-search supplier-rail-search">
                   <label class="field search-field supplier-toolbar-field">
                     <input
@@ -782,7 +803,7 @@
                       autocomplete="off"
                       aria-controls="search-results-card"
                       aria-expanded="false"
-                      aria-label="Search supplier"
+                      aria-label="Search or change supplier"
                       placeholder="Search suppliers&hellip;" aria-describedby="supplier-search-feedback"
                     >
                     <datalist id="supplier-options"></datalist>
@@ -798,10 +819,11 @@
                   ><span id="supplier-search-spinner" class="inline-feedback-spinner" role="status" aria-label="Searching suppliers" hidden></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
                 </div>
                 </div>
-                <div id="supplier-search-feedback"></div>
+                <button id="collapse-supplier-search" class="button supplier-search-cancel" type="button" aria-label="Cancel search" title="Cancel search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+                <div id="supplier-search-feedback" role="status" aria-live="polite"></div>
               <section id="search-results-card" class="supplier-rail-section search-results-panel" hidden>
                 <div class="panel-header">
-                  <h2 class="panel-kicker-title">Matching suppliers</h2>
+                  <h2 class="supplier-results-heading">Suppliers</h2>
                   <span id="search-results-count" class="badge subtle">0 matches</span>
                 </div>
 
@@ -823,44 +845,48 @@
                 </div>
               </section>
                 </div>
-                <aside id="supplier-feedback-rail" aria-label="Supplier messages"></aside>
               </section>
+              <div id="supplier-header-identity" class="supplier-summary-title-block" hidden>
+                <div class="supplier-header-title-row">
+                  <h2 id="supplier-header-name">Supplier</h2>
+                  <button id="supplier-header-connection-reference" class="supplier-header-code supplier-reference-copy" type="button" data-supplier-copy="" title="Copy supplier code" aria-label="Copy supplier code" hidden><span data-supplier-code-label></span><svg class="supplier-code-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"/></svg><svg class="supplier-code-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+                  <button id="supplier-accounting-shortcut" class="supplier-accounting-shortcut" type="button" aria-controls="supplier-info-content" title="View accounting account in Financial" hidden></button>
+                </div>
+                <div id="supplier-header-location" class="supplier-header-location" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="supplier-header-location-text"></span></div>
+
+                <div id="supplier-load-status" class="supplier-load-status" role="status" aria-live="polite" hidden>
+                  <span id="supplier-load-message"></span>
+                  <button id="retry-supplier-load" class="button secondary compact-action-button" type="button" hidden>Retry</button>
+                </div>
+              </div>
+              <div id="supplier-header-sync" class="supplier-summary-sync" aria-label="Ezus synchronization" hidden>
+                <div class="supplier-sync-controls">
+                  <details class="supplier-sync-details"><summary id="supplier-header-ezus-status" class="supplier-ezus-status" title="View synchronization details" aria-expanded="false" aria-controls="supplier-sync-details-content"><span data-supplier-ezus-label></span><svg class="supplier-details-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary><div id="supplier-sync-details-content"><dl class="supplier-sync-facts"><div><dt>Ezus API</dt><dd class="supplier-ezus-api-row"><span id="supplier-ezus-api-value">Not provided</span><button id="copy-supplier-ezus-api" class="supplier-reference-copy supplier-ezus-api-copy" type="button" data-supplier-copy="" data-copy-title="Copy Ezus API" data-copy-confirmation="Copied Ezus API" title="Copy Ezus API" aria-label="Copy Ezus API" hidden><svg class="supplier-code-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4"/></svg><svg class="supplier-code-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></dd></div><div><dt>Last sync</dt><dd id="supplier-last-ezus-sync-at">Not synced yet</dd></div><div><dt>Synced by</dt><dd id="supplier-last-ezus-sync-by">Not provided</dd></div></dl><p id="supplier-ezus-sync-result" hidden></p></div></details>
+                  <button id="sync-supplier-with-ezus" class="button secondary button-supplier-sync supplier-sync-action" type="button" aria-busy="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/></svg><span data-supplier-sync-label>Sync from Ezus</span></button>
+                </div>
+              </div>
+              <div id="supplier-header-actions" class="supplier-summary-actions" hidden>
+                <div class="supplier-action-group supplier-action-group-open">
+                  <button id="see-supplier-in-crm" class="button secondary compact-action-button supplier-quick-link" type="button" disabled>Open in CRM <span aria-hidden="true">&#8599;</span></button>
+                  <button id="see-supplier-in-ezus" class="button secondary compact-action-button supplier-quick-link" type="button" disabled>Open in Ezus <span aria-hidden="true">&#8599;</span></button>
+                </div>
+                <div class="supplier-action-group supplier-action-group-create">
+                  <button id="create-invoice-from-supplier" class="button primary compact-action-button" type="button" disabled><span>Create invoice</span></button>
+                  <button id="create-refund-from-supplier" class="button secondary compact-action-button" type="button" disabled>Create refund</button>
+                </div>
+              </div>
               <div id="supplier-info-empty" class="supplier-onboarding">
                 <button id="focus-supplier-search" type="button" hidden>Search suppliers</button>
               </div>
-
-
-            </aside>
+              <aside id="supplier-feedback-rail" aria-label="Supplier messages"></aside>
+            </header>
 
             <section id="supplier-workspace-main" class="supplier-main-stack supplier-main-shell">
-              <section class="context-panel supplier-context-panel supplier-main-section">
-                <div id="supplier-info-content-shell" class="supplier-info-shell" hidden>
-                  <header class="supplier-summary-header">
-                    <div class="supplier-summary-title-block">
-                      <div class="supplier-title-row">
-                        <h2 id="supplier-header-name">-</h2>
-                        <span id="supplier-header-connection-reference" class="supplier-connection-reference" hidden></span>
-                      </div>
-                      <div class="supplier-summary-sync" aria-label="Ezus synchronization status">
-                        <span id="supplier-header-ezus-status" class="supplier-ezus-status"></span>
-                        <span id="supplier-last-ezus-sync-at" class="supplier-last-sync">Not synced yet</span>
-                        <details class="supplier-sync-details"><summary title="View synchronization details">Sync details</summary><div>Synced by <span id="supplier-last-ezus-sync-by">Not provided</span></div></details>
-                        <button id="sync-supplier-with-ezus" class="button button-supplier-sync supplier-sync-action" type="button" hidden disabled>Sync from Ezus</button>
-                      </div>
-                    </div>
-                    <div class="supplier-summary-actions">
-                      <div class="supplier-action-group supplier-action-group-create">
-                        <button id="create-invoice-from-supplier" class="button primary compact-action-button" type="button" disabled>Create invoice</button>
-                        <button id="create-refund-from-supplier" class="button secondary compact-action-button" type="button" disabled>Create refund</button>
-                      </div>
-                      <div class="supplier-action-group supplier-action-group-open">
-                        <button id="see-supplier-in-crm" class="button secondary compact-action-button supplier-quick-link" type="button" hidden disabled>Open in CRM <span aria-hidden="true">↗</span></button>
-                        <button id="see-supplier-in-ezus" class="button secondary compact-action-button supplier-quick-link" type="button" hidden disabled>Open in Ezus <span aria-hidden="true">↗</span></button>
-                      </div>
-                    </div>
-                    <button id="close-supplier-workspace" class="widget-popup-close close-supplier-control" type="button" aria-label="Clear selected supplier" title="Clear selected supplier" hidden disabled>&times;</button>
-                  </header>
-
+              <div id="supplier-loading-skeleton" class="supplier-loading-skeleton" aria-hidden="true" hidden>
+                <div class="supplier-skeleton-stats"><div class="supplier-skeleton-stat"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line value"></span></div><div class="supplier-skeleton-stat"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line value"></span></div><div class="supplier-skeleton-stat"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line value"></span></div><div class="supplier-skeleton-stat"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line value"></span></div></div>
+                <div class="supplier-skeleton-tabs"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line short"></span></div>
+                <div class="supplier-skeleton-cards"><div class="supplier-skeleton-card"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line"></span><span class="supplier-skeleton-line"></span><span class="supplier-skeleton-line short"></span></div><div class="supplier-skeleton-card"><span class="supplier-skeleton-line short"></span><span class="supplier-skeleton-line"></span><span class="supplier-skeleton-line"></span><span class="supplier-skeleton-line short"></span></div></div>
+              </div>
                   <div id="supplier-activity-stats" class="activity-stats-grid supplier-financial-summary" hidden>
                     <article class="activity-stat-card"><span id="supplier-activity-stat-1-label">Total invoices</span><strong id="supplier-activity-stat-1-value">0</strong></article>
                     <article class="activity-stat-card"><span id="supplier-activity-stat-2-label">Total amount</span><strong id="supplier-activity-stat-2-value">EUR 0.00</strong></article>
@@ -868,32 +894,59 @@
                     <article class="activity-stat-card"><span id="supplier-activity-stat-4-label">Pending</span><strong id="supplier-activity-stat-4-value">EUR 0.00</strong></article>
                   </div>
 
+              <section class="context-panel supplier-context-panel supplier-main-section">
+                <div id="supplier-info-content-shell" class="supplier-info-shell" hidden>
+
+
+
+
                   <div id="supplier-info-tabs" class="segmented-control supplier-info-tabs" role="tablist" aria-label="Supplier information sections">
-                    <button id="supplier-info-tab-basic" class="segmented-control-button is-active" type="button" aria-selected="true">Overview</button>
-                    <button id="supplier-info-tab-financial" class="segmented-control-button" type="button" aria-selected="false">Financial</button>
+                    <button id="supplier-info-tab-basic" class="segmented-control-button" type="button" aria-selected="false">Overview</button>
+                    <button id="supplier-info-tab-financial" class="segmented-control-button is-active" type="button" aria-selected="true">Financial</button>
                     <button id="supplier-info-tab-payment" class="segmented-control-button" type="button" aria-selected="false">Payment</button>
                     <button id="supplier-info-tab-address" class="segmented-control-button" type="button" aria-selected="false">Address</button>
                   </div>
 
-                  <div id="supplier-info-content" role="tabpanel" tabindex="0" aria-labelledby="supplier-info-tab-basic"></div>
+                  <div id="supplier-info-content" role="tabpanel" tabindex="0" aria-labelledby="supplier-info-tab-financial"></div>
                   <span id="supplier-copy-feedback" class="supplier-copy-feedback" role="status" aria-live="polite"></span>
                 </div>
               </section>
 
-              <section id="supplier-activity-panel" class="supplier-activity-panel supplier-main-section">
+              <section id="supplier-activity-panel" class="supplier-activity-panel supplier-main-section" hidden>
                 <div class="panel-header">
                   <h2 class="panel-kicker-title">Activity information</h2>
+                  <div class="supplier-export-actions">
+                    <button id="supplier-export-invoices" class="button secondary compact-action-button supplier-export-button" type="button" title="Export invoices" aria-label="Export invoices" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span>Export</span></button>
+                    <button id="supplier-export-payments" class="button secondary compact-action-button supplier-export-button" type="button" title="Export payments" aria-label="Export payments" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span>Export</span></button>
+                  </div>
                   <div class="inline-actions supplier-activity-header-actions">
                     <div class="segmented-control segmented-control-minimal" role="tablist" aria-label="Supplier related activity">
+                      <button id="supplier-related-tab-mfsp" class="segmented-control-button" type="button" aria-selected="false">Allocations</button>
                       <button id="supplier-related-tab-invoices" class="segmented-control-button is-active" type="button" aria-selected="true">Invoices</button>
                       <button id="supplier-related-tab-payments" class="segmented-control-button" type="button" aria-selected="false">Payments</button>
                     </div>
                     <span id="supplier-activity-count" class="badge subtle" hidden>0 invoices</span>
-                    <button id="supplier-export-invoices" class="button secondary compact-action-button" type="button" hidden disabled>Export invoices</button>
-                    <button id="supplier-export-payments" class="button secondary compact-action-button" type="button" hidden disabled>Export payments</button>
                   </div>
                 </div>
 
+                <div id="supplier-mfsp-workspace" class="supplier-mfsp-workspace" hidden>
+                  <div class="supplier-mfsp-controls" data-mfsp-controls>
+                    <label>View<select data-mfsp-view aria-label="Activity view"></select></label>
+                    <label>MFSP<input type="search" data-mfsp-filter="mfsp" placeholder="All MFSPs"></label>
+                    <label>Booking name<input type="search" data-mfsp-filter="booking" placeholder="All bookings"></label>
+                    <label>Search<input type="search" data-mfsp-filter="search" placeholder="Invoice, payment, service…"></label>
+                    <label>From<input type="date" data-mfsp-filter="from"></label>
+                    <label>To<input type="date" data-mfsp-filter="to"></label>
+                    <label>Status<select data-mfsp-filter="status"><option value="">All statuses</option></select></label>
+                    <label>Sort<select data-mfsp-sort><option value="date-desc">Date · newest first</option><option value="date-asc">Date · oldest first</option><option value="mfsp-asc">MFSP · A–Z</option><option value="invoice-asc">Invoice · A–Z</option><option value="amount-desc">Amount · highest first</option><option value="pending-desc">Pending · highest first</option></select></label>
+                    <div class="supplier-mfsp-actions">
+                      <button type="button" class="button secondary" data-mfsp-clear>Clear filters</button>
+                      <button type="button" class="button secondary" data-mfsp-refresh>Refresh</button>
+                      <button type="button" class="button secondary" data-mfsp-export disabled>Export filtered</button>
+                    </div>
+                  </div>
+                  <div data-mfsp-content></div>
+                </div>
                 <div id="supplier-invoices-empty" class="empty-state">
                   Search a supplier to load its related invoices.
                 </div>
@@ -937,6 +990,7 @@
                     <tbody id="supplier-payments-table-body"></tbody>
                   </table>
                 </div>
+                <div id="supplier-history-pagination" role="status" aria-live="polite" hidden></div>
               </section>
 
               <section id="supplier-activity-detail-popup" class="supplier-activity-detail-popup" role="dialog" aria-modal="true" aria-labelledby="supplier-activity-detail-title" hidden>
@@ -959,13 +1013,17 @@
 
           <section id="invoice-create-panel" class="panel embedded-invoice-panel widget-popup-panel invoice-create-popup supplier-invoice-single" role="dialog" aria-modal="true" aria-labelledby="invoice-create-title" hidden=""><div class="panel-header">
               <div>
-                <div class="invoice-create-title-context"><h2 id="invoice-create-title">Create supplier invoice</h2><div id="invoice-create-header-supplier" hidden=""></div></div>
+                <div class="invoice-create-title-context"><h2 id="invoice-create-title">Create supplier invoice</h2><div id="invoice-create-header-supplier" hidden=""></div><div id="invoice-create-supplier-picker" class="invoice-supplier-picker" hidden>
+                  <div class="invoice-supplier-search"><div class="invoice-supplier-input"><input id="invoice-create-supplier-search" type="search" aria-label="Search supplier" aria-controls="invoice-create-supplier-results" aria-expanded="false" placeholder="Supplier name, reference or CIF/NIF" autocomplete="off"><span class="widget-loading-spinner invoice-supplier-input-spinner" aria-hidden="true" hidden></span></div><button id="invoice-create-supplier-search-button" class="button secondary" type="button" aria-label="Search suppliers" title="Search suppliers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><span id="invoice-create-supplier-info" class="invoice-supplier-account-info" hidden></span></div>
+                  
+                  <div id="invoice-create-supplier-results" class="invoice-supplier-results" role="region" aria-label="Supplier search results" hidden></div>
+                </div></div>
               </div>
               <div class="inline-actions">
 
                 <button id="invoice-create-close" class="widget-popup-close close-supplier-control" type="button" aria-label="Close" title="Close">&times;</button>
               </div>
-            </div><form id="invoice-create-form" class="invoice-form invoice-create-form-shell" novalidate=""><div class="supplier-invoice-layout"><aside class="supplier-invoice-context" id="invoice-create-step-settlement"><div class="supplier-invoice-section-heading"><h3>Settlements</h3></div><section id="invoice-create-calculation" class="settlement-calculation" aria-label="Settlement calculation" hidden=""><div class="calculation-line"><button id="invoice-create-calculation-toggle" type="button" class="calculation-toggle" aria-expanded="false" aria-controls="invoice-create-calculation-details"><svg class="calculation-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span id="invoice-create-calculation-summary">Calculation status</span><span id="invoice-create-calculation-count" class="calculation-badge">0</span></button><button id="invoice-create-calculation-refresh" class="button secondary icon-button" type="button" title="Check calculation status" aria-label="Check calculation status"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/></svg></button></div><div class="calculation-check-line"><span id="invoice-create-calculation-checked" role="status"></span><span class="calculation-help"><button type="button" aria-label="About calculation checks" aria-describedby="invoice-create-calculation-help">i</button><span id="invoice-create-calculation-help" role="tooltip"></span></span></div><div id="invoice-create-calculation-details" hidden><div id="invoice-create-calculation-rows" class="settlement-calculation-rows" tabindex="0" role="region" aria-label="Booking calculation status"></div></div><p id="invoice-create-calculation-warning" role="status" hidden=""></p></section><button id="invoice-create-selection-toggle" class="settlement-list-toggle" type="button" title="Hide settlement list" aria-label="Hide settlement list" aria-expanded="true" aria-controls="invoice-create-settlement-selector-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span>Settlement list</span><span data-settlement-toggle-action>Hide list</span></button><div id="invoice-create-settlement-selector-panel" class="settlement-selector-panel invoice-create-settlement-browser">
+            </div><div id="invoice-create-supplier-status" class="invoice-supplier-status" role="status" aria-live="polite" hidden></div><div id="invoice-create-supplier-empty" class="invoice-supplier-empty" role="status" hidden>Choose a supplier to load available settlements.</div><form id="invoice-create-form" class="invoice-form invoice-create-form-shell" novalidate=""><div class="supplier-invoice-layout"><aside class="supplier-invoice-context" id="invoice-create-step-settlement"><div class="supplier-invoice-section-heading"><h3>Settlements</h3></div><section id="invoice-create-calculation" class="settlement-calculation" aria-label="Settlement calculation" hidden=""><div class="calculation-line"><button id="invoice-create-calculation-toggle" type="button" class="calculation-toggle" aria-expanded="false" aria-controls="invoice-create-calculation-details"><svg class="calculation-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span id="invoice-create-calculation-summary">Calculation status</span><span id="invoice-create-calculation-count" class="calculation-badge">0</span></button><button id="invoice-create-calculation-refresh" class="button secondary icon-button" type="button" title="Check calculation status" aria-label="Check calculation status"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/></svg></button></div><div class="calculation-check-line"><span id="invoice-create-calculation-checked" role="status"></span><span class="calculation-help"><button type="button" aria-label="About calculation checks" aria-describedby="invoice-create-calculation-help">i</button><span id="invoice-create-calculation-help" role="tooltip"></span></span></div><div id="invoice-create-calculation-details" hidden><div id="invoice-create-calculation-rows" class="settlement-calculation-rows" tabindex="0" role="region" aria-label="Booking calculation status"></div></div><p id="invoice-create-calculation-warning" role="status" hidden=""></p></section><button id="invoice-create-selection-toggle" class="settlement-list-toggle" type="button" title="Hide settlement list" aria-label="Hide settlement list" aria-expanded="true" aria-controls="invoice-create-settlement-selector-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span>Settlement list</span><span data-settlement-toggle-action>Hide list</span></button><div id="invoice-create-settlement-selector-panel" class="settlement-selector-panel invoice-create-settlement-browser">
                         <div class="table-filter-bar settlement-filter-grid">
                           <label class="field settlement-filter-search-field">
                             <span>Search settlements</span>
@@ -2778,7 +2836,10 @@
     <script src="./scripts/progressive-table.js"></script>
     <script src="./scripts/config.js"></script>
     <script src="./scripts/helpers.js"></script>
+    <script src="./scripts/country-flags.js"></script>
     <script src="./scripts/dom.js"></script>
+    <script src="./scripts/workflow-operation-api.js"></script>
+    <script src="./scripts/workflow-recovery.js"></script>
     <script src="./scripts/crm.js"></script>
     <script src="./scripts/supplier-accounting-info.js"></script>
     <script src="./scripts/inline-feedback.js"></script>
@@ -2798,12 +2859,16 @@
     <script src="./scripts/payment-create.js"></script>
     <script src="./scripts/accounting.js"></script>
     <script src="./scripts/account-create.js"></script>
+    <script src="./scripts/booking-refunds.js"></script>
+    <script src="./scripts/closure-workspace.js"></script>
     <script src="./scripts/bookings.js"></script>
     <script src="./scripts/invoice-name.js"></script>
     <script src="./scripts/invoice-registration.js"></script>
     <script src="./scripts/invoice-edit.js"></script>
     <script src="./scripts/settlement-calculation.js"></script>
+    <script src="./scripts/invoice-supplier-picker.js"></script>
     <script src="./scripts/invoice-create.js"></script>
+    <script src="./scripts/supplier-mfsp.js"></script>
     <script src="./scripts/supplier-activity.js"></script>
     <script src="./scripts/payment-letter-batch.js"></script>
     <script src="./scripts/invoice-request.js"></script>
@@ -2839,6 +2904,8 @@
     <script src="./scripts/consistency-review-ui.js"></script>
     <script src="./scripts/closure-review-dialog.js"></script>
     <script src="./scripts/ui-system.js"></script>
+    <script src="./scripts/usability.js"></script>
+    <script src="./scripts/empty-states.js"></script>
     <script src="./scripts/payment-diagnostics.js"></script>
     <script src="./scripts/payment-allocation-export.js"></script>
     <script src="./scripts/main.js"></script>

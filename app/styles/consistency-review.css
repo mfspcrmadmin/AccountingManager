@@ -71,3 +71,11 @@
 .closure-review-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 24px 20px;scrollbar-gutter:stable}
 .closure-review-dialog>footer{margin:0;padding:16px 24px;border-top:1px solid #dce3e9;background:#f8fafc}
 @media(max-width:600px){.closure-review-dialog>header{padding:16px}.closure-review-body{padding:8px 16px 16px}.closure-review-dialog>footer{padding:12px 16px}}
+
+.closure-review-select-all{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:4px 0 14px;border:1px solid #dce3e9;border-radius:10px;background:#edf2f8;cursor:pointer}
+.closure-review-select-all[hidden]{display:none}
+.closure-review-select-all>input{width:18px;height:18px;margin:0;accent-color:#bd650b;flex-shrink:0}
+.closure-review-select-all>span{display:grid;gap:4px;min-width:0}
+.closure-review-select-all strong{font-size:13px;color:#253448}
+.closure-review-select-all small{font-size:12px;color:#65758a}
+.closure-review-select-all:has(input:checked),.closure-review-select-all:has(input:indeterminate){border-color:#d6b17c;background:#fff8ed}

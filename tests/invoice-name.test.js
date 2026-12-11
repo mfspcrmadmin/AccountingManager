@@ -30,7 +30,49 @@ test('sequence uses the largest matching number across all pages', async () => {
   } };
   assert.equal(await ns.generateInvoiceName(api, context), 'TICK-MFSP123-SUP-01-13');
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].Query, '(Supplier:equals:s1)');
+  assert.equal(calls[0].Query, '((Supplier:equals:s1)and(Name:starts_with:TICK-MFSP123-SUP-01-))');
+  assert.deepEqual(calls.map(call => call.page), [1, 2]);
+  assert.ok(calls.every(call => call.per_page === 200 && call.Query === calls[0].Query));
+});
+
+test('number suggestion reads only its naming series instead of the supplier invoice history', async () => {
+  const unrelated = Array.from({ length: 3000 }, (_, i) => ({ id: 'old-' + i, Name: 'PROF-OTHER-SUP-01-' + i }));
+  const records = unrelated.concat([
+    { id: '1', Name: 'TICK-MFSP123-SUP-01-2', Booking: null, Status: 'Cancelled' },
+    { id: '2', Name: 'TICK-MFSP123-SUP-01-12', Booking: { id: 'historical-other-booking' } },
+    { id: '3', Name: 'TICK-MFSP123-SUP-01-999-edited' }
+  ]);
+  const calls = [];
+  const scopedApi = { async searchRecord(request) {
+    calls.push(request);
+    assert.equal(request.Query, '((Supplier:equals:s1)and(Name:starts_with:TICK-MFSP123-SUP-01-))');
+    return { data: records.filter(record => record.Name.startsWith('TICK-MFSP123-SUP-01-')), info: { more_records: false } };
+  } };
+  assert.equal(await ns.generateInvoiceName(scopedApi, context), 'TICK-MFSP123-SUP-01-13');
+  assert.equal(calls.length, 1);
+});
+
+test('criteria escape punctuation in the series and retain the original numbering format', async () => {
+  const queries = [];
+  const scopedApi = { async searchRecord(request) { queries.push(request.Query); return { data: [] }; } };
+  assert.equal(await ns.generateInvoiceName(scopedApi, { ...context, supplierCode: 'SUP (A),B\\C' }), 'TICK-MFSP123-SUP (A),B\\C-1');
+  assert.equal(queries[0], '((Supplier:equals:s1)and(Name:starts_with:TICK-MFSP123-SUP \\(A\\)\\,B\\\\C-))');
+});
+
+test('Final Invoice with a known MFSP does not search for a sequence or read records', async () => {
+  const noReads = { searchRecord() { assert.fail('Final Invoice has no numeric sequence'); }, getRecord() { assert.fail('known MFSP needs no read'); } };
+  assert.equal(await ns.generateInvoiceName(noReads, { ...context, type: 'Final Invoice' }), 'INV-MFSP123-');
+});
+
+test('partial, repeated and failed sequence reads cannot silently suggest a new number', async () => {
+  const repeated = { async searchRecord() { return { data: [{ id: '1', Name: 'TICK-MFSP123-SUP-01-3' }], info: { more_records: true } }; } };
+  await assert.rejects(ns.generateInvoiceName(repeated, context), /repeated invoice pages/);
+  const partial = { async searchRecord() { return { data: [], info: { more_records: true } }; } };
+  await assert.rejects(ns.generateInvoiceName(partial, context), /incomplete invoice names/);
+  let calls = 0;
+  const failed = { async searchRecord(request) { calls++; assert.ok(request.Query.includes('Name:starts_with:')); throw Error('permission denied'); } };
+  await assert.rejects(ns.generateInvoiceName(failed, context), /permission denied/);
+  assert.equal(calls, 1);
 });
 test('missing MFSP and supplier code are read from the linked booking and supplier', async () => {
   const seen = [];

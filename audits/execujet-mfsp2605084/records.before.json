@@ -1,0 +1,970 @@
+[
+  {
+    "module": "Supplier_Settlements",
+    "id": "616617000167839078",
+    "response": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Owner": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$currency_symbol": "€",
+            "Total_Invoice": 1300,
+            "$field_states": null,
+            "Booking_Status": "Trip Accounting Closure",
+            "Admin_Status": "Paid",
+            "$sharing_permission": "full_access",
+            "Name": "MFSP2605084-SKYVAL",
+            "Last_Activity_Time": "2026-11-19T17:05:06+01:00",
+            "Total_Service_Cost": 0,
+            "Total_Paid": 1300,
+            "Unsubscribed_Mode": null,
+            "$process_flow": false,
+            "Exchange_Rate": 1,
+            "Currency": "EUR",
+            "$locked_for_me": false,
+            "id": "616617000167839078",
+            "Agent": null,
+            "$approval": {
+              "delegate": false,
+              "add_approver": false,
+              "takeover": false,
+              "approve": false,
+              "reject": false,
+              "recall": false,
+              "resubmit": false
+            },
+            "Settlement_Type": "Supplier Services",
+            "Created_Time": "2026-08-07T12:01:30+02:00",
+            "IATA": null,
+            "$wizard_connection_path": null,
+            "$editable": true,
+            "Booking": {
+              "name": "Grieve family",
+              "id": "616617000160464315"
+            },
+            "Last_Service_Date": null,
+            "Created_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$zia_owner_assignment": "owner_recommendation_unavailable",
+            "Gross_Invoice_Amount": 1300,
+            "Agency_Name": null,
+            "$review_process": {
+              "approve": false,
+              "reject": false,
+              "resubmit": false
+            },
+            "MFSP_Reference": "MFSP2605084",
+            "$layout_id": {
+              "display_label": "Standard",
+              "name": "Standard",
+              "id": "616617000159338201"
+            },
+            "Supplier_Name": "ExecuJet Portugal",
+            "Modified_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$review": null,
+            "Unpaid_Invoiced_Amount": 0,
+            "First_Service_Date": null,
+            "Credit_Note_Amount": 0,
+            "Supplier": {
+              "name": "Execujet Porto",
+              "id": "616617000003258615"
+            },
+            "Ezus_Supplier_Reference": "madeforspain-0601-supnew-SKYVAL",
+            "$zia_visions": null,
+            "Modified_Time": "2026-11-19T17:05:06+01:00",
+            "Unsubscribed_Time": null,
+            "Record_Status__s": "Available",
+            "Last_Recalculated_At": "2026-11-19T17:05:04+01:00",
+            "$orchestration": false,
+            "$in_merge": false,
+            "Technical_Key": "616617000160464315:616617000003258615",
+            "Locked__s": false,
+            "Supplier_Key_Source": "CRM Supplier",
+            "Service_Count": 0,
+            "Tag": [],
+            "$approval_state": "approved",
+            "$pathfinder": false
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "2150",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  },
+  {
+    "module": "Supplier_Settlements",
+    "id": "616617000173491589",
+    "response": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Owner": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$currency_symbol": "€",
+            "Total_Invoice": null,
+            "$field_states": null,
+            "Booking_Status": "Trip Accounting Closure",
+            "Admin_Status": "Pending Invoice",
+            "$sharing_permission": "full_access",
+            "Name": "MFSP2605084-EXELISBOA",
+            "Last_Activity_Time": "2026-11-19T17:05:05+01:00",
+            "Total_Service_Cost": 1400,
+            "Total_Paid": null,
+            "Unsubscribed_Mode": null,
+            "$process_flow": false,
+            "Exchange_Rate": 1,
+            "Currency": "EUR",
+            "$locked_for_me": false,
+            "id": "616617000173491589",
+            "Agent": null,
+            "$approval": {
+              "delegate": false,
+              "add_approver": false,
+              "takeover": false,
+              "approve": false,
+              "reject": false,
+              "recall": false,
+              "resubmit": false
+            },
+            "Settlement_Type": "Supplier Services",
+            "Created_Time": "2026-10-02T10:35:23+02:00",
+            "IATA": null,
+            "$wizard_connection_path": null,
+            "$editable": true,
+            "Booking": {
+              "name": "Grieve family",
+              "id": "616617000160464315"
+            },
+            "Last_Service_Date": "2026-08-14",
+            "Created_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$zia_owner_assignment": "owner_recommendation_unavailable",
+            "Gross_Invoice_Amount": null,
+            "Agency_Name": null,
+            "$review_process": {
+              "approve": false,
+              "reject": false,
+              "resubmit": false
+            },
+            "MFSP_Reference": "MFSP2605084",
+            "$layout_id": {
+              "display_label": "Standard",
+              "name": "Standard",
+              "id": "616617000159338201"
+            },
+            "Supplier_Name": "ExecuJet Lisboa",
+            "Modified_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$review": null,
+            "Unpaid_Invoiced_Amount": null,
+            "First_Service_Date": "2026-08-14",
+            "Credit_Note_Amount": null,
+            "Supplier": {
+              "name": "ExecuJet Lisboa",
+              "id": "616617000171439007"
+            },
+            "Ezus_Supplier_Reference": "bf85e714-9e75-4781-9e8e-d8b1c7295344",
+            "$zia_visions": null,
+            "Modified_Time": "2026-11-19T17:05:05+01:00",
+            "Unsubscribed_Time": null,
+            "Record_Status__s": "Available",
+            "Last_Recalculated_At": "2026-11-19T17:05:04+01:00",
+            "$orchestration": false,
+            "$in_merge": false,
+            "Technical_Key": "616617000160464315:616617000171439007",
+            "Locked__s": false,
+            "Supplier_Key_Source": "CRM Supplier",
+            "Service_Count": 4,
+            "Tag": [],
+            "$approval_state": "approved",
+            "$pathfinder": false
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "2193",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  },
+  {
+    "module": "Booking_Services",
+    "id": "616617000167830021",
+    "response": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Delete": false,
+            "FID_Contact_Visibility": null,
+            "Owner": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Ezus_Item_Reference": "a28c83be-9230-11f1-bcec-0adcd380a7cf",
+            "Total_Sales_Price": 720,
+            "Payment_Conditions": "Las facturas serán enviadas por el proveedor dentro de los 15 días posteriores a la realización del servicio.Last Minute(less than 24 hours): 50 € per service - Weekend (Saturday & Sunday)/HOLIDAY SURCHARGE: + 30% per service (Ya incluido) - Recargo nocturno de 22h - 7h + 50% per service (Ya incluido) - Tax Free: 50 Euros per person (Tarifa cargada pero debe cargarse manual) - El servicio de porter y maleta ya viene compulsory por pax.  - Niños menores de 14 años pagan 50€ - Silla de ruedas 50€",
+            "Migration_Number": null,
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000173491589"
+            },
+            "Voucher_Text_9": null,
+            "$field_states": null,
+            "Service_Category": null,
+            "Voucher_Text_6": null,
+            "Voucher_Text_5": null,
+            "NBTM": false,
+            "FID_Contact_Status": null,
+            "Voucher_Text_8": null,
+            "$sharing_permission": "full_access",
+            "Voucher_Text_7": null,
+            "Voucher_Text_2": null,
+            "Final_Purchase_Cost": 550,
+            "Voucher_Text_1": null,
+            "Transfer_Direction": "Unspecified",
+            "Voucher_Text_4": null,
+            "FARE": null,
+            "Voucher_Text_3": null,
+            "Service_Date": "2026-08-14",
+            "Supplier_Request_Email": null,
+            "$process_flow": false,
+            "Status_EZUS": "Confirmed",
+            "Currency": "EUR",
+            "id": "616617000167830021",
+            "Status": null,
+            "Booking_Reference": "MFSP2605084",
+            "$approval": {
+              "delegate": false,
+              "add_approver": false,
+              "takeover": false,
+              "approve": false,
+              "reject": false,
+              "recall": false,
+              "resubmit": false
+            },
+            "Ezus_Step_Reference": "aada98db-5b6a-11f1-bcec-0adcd380a7cf",
+            "Created_Time": "2026-08-07T11:20:04+02:00",
+            "Tariffs": null,
+            "Hotel_Check_Out": null,
+            "Booking_Workdrive_Folder_URL": null,
+            "Booking": {
+              "name": "Grieve family",
+              "id": "616617000160464315"
+            },
+            "Payment_Method": "Credit",
+            "Important_Notes": null,
+            "Out_Scu": null,
+            "Number_of_Pax": 5,
+            "Distribution": null,
+            "Dropoff_Date": null,
+            "Created_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Person": null,
+            "Availability_Case_Created": false,
+            "Unique_PCM": null,
+            "$review_process": {
+              "approve": false,
+              "reject": false,
+              "resubmit": false
+            },
+            "Pickup_Date": null,
+            "WOW_Moment_Booking": [],
+            "Record_Image": null,
+            "Supplier": {
+              "name": "ExecuJet Lisboa",
+              "id": "616617000171439007"
+            },
+            "Ezus_Supplier_Reference": "bf85e714-9e75-4781-9e8e-d8b1c7295344",
+            "Record_Status__s": "Available",
+            "$orchestration": false,
+            "Guests": null,
+            "Layout": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Locked__s": false,
+            "Supplier_Conf": null,
+            "Tag": [],
+            "Reconfirmation_Request": null,
+            "$pathfinder": false,
+            "Subdestination": "Lisboa",
+            "$currency_symbol": "€",
+            "Booking_Status": "Trip Accounting Closure",
+            "Hotel_Check_In": null,
+            "Ezus_Product_Reference": "f4286f2f-a72a-44a8-b03d-87781b03e7ec",
+            "Name": "1/2",
+            "Last_Activity_Time": "2026-11-19T09:07:12+01:00",
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Pax_in_Service": [],
+            "Total_Purchase_Price": 550,
+            "$locked_for_me": false,
+            "Service_Date_Time": "2026-08-14T08:00:00+02:00",
+            "Product_Description": "VIP Arrival Meet & Greet Lisboa Airport",
+            "FID_Contact_Mode": null,
+            "Legacy_TP_Product_Code": null,
+            "Reconfirmation_Method": null,
+            "$wizard_connection_path": null,
+            "$editable": true,
+            "Service_Notes": null,
+            "Requires_Operational_Management": true,
+            "Bedding": null,
+            "$zia_owner_assignment": "owner_recommendation_unavailable",
+            "Purchase_Price": 110,
+            "Destination": "Portugal",
+            "Booking_Owner": {
+              "name": "Andersson Flechas",
+              "id": "616617000125267060"
+            },
+            "Category": "Transport",
+            "Sales_Price": 144,
+            "MFSP_Reference": null,
+            "FID_Contact_Name": null,
+            "$layout_id": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Step": {
+              "name": "ZLIS01 LIS/ARRIVAL-AIRPORT/ME+VAN+SPR",
+              "id": "616617000164494312"
+            },
+            "Cost": null,
+            "Supplier_Name": "ExecuJet Lisboa",
+            "Modified_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$review": null,
+            "Payment_Status": null,
+            "Reconfirmation_Issue": null,
+            "$zia_visions": null,
+            "Modified_Time": "2026-11-19T09:07:12+01:00",
+            "Supplier_Refund_Amount": null,
+            "Unsubscribed_Time": null,
+            "Service": {
+              "name": "EXELISBOA-000007",
+              "id": "616617000177012325"
+            },
+            "Quantity": 5,
+            "Reconfirmation_Status": null,
+            "Subcategory": "Hospitality & Assistance Services",
+            "$in_merge": false,
+            "Connected_PCM": null,
+            "Item_Notes": "Supplier: EXECUJET PORTUGAL\nServicio de Llegada: Recogen a los clientes en el puente de mando o en la entrada a la terminal dependiente de la ubicación del avión, el agente tiene un cartel personalizado con el nombre de los clientes. \nEste aeropuerto NO cuenta con Sala VIP para clase no Business. \n\nDuración total del servicio: En general para los vuelos internacionales que requieren control de pasaportes, los clientes deben llegar al aeropuerto 3 horas antes del vuelo. \nPara vuelos dentro de la zona europea, donde no se exige control de pasaportes, los clientes deben llegar 2 horas antes del vuelo. \n\nDisponible: Todo el año, aplicando tarifa según día y hora.\nWeb: https://www.execujet.com/locations/lisbon-fbo-lppt/\nReservas Lisboa: fbo.lppt@execujet.com\nTeléfono: +351 21 199 72 49\n\nInformación para grupos: Capacidad máxima 20 personas. ",
+            "FID_Contact_Phone": null,
+            "$approval_state": "approved",
+            "Location": null,
+            "Credit_Card_Used": null,
+            "$has_more": {
+              "Connected_PCM": false,
+              "Pax_in_Service": false,
+              "WOW_Moment_Booking": false
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "5442",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  },
+  {
+    "module": "Booking_Services",
+    "id": "616617000167830022",
+    "response": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Delete": false,
+            "FID_Contact_Visibility": null,
+            "Owner": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Ezus_Item_Reference": "6af0c0c2-9232-11f1-bcec-0adcd380a7cf",
+            "Total_Sales_Price": 720,
+            "Payment_Conditions": "Las facturas serán enviadas por el proveedor dentro de los 15 días posteriores a la realización del servicio.Last Minute(less than 24 hours): 50 € per service - Weekend (Saturday & Sunday)/HOLIDAY SURCHARGE: + 30% per service (Ya incluido) - Recargo nocturno de 22h - 7h + 50% per service (Ya incluido) - Tax Free: 50 Euros per person (Tarifa cargada pero debe cargarse manual) - El servicio de porter y maleta ya viene compulsory por pax.  - Niños menores de 14 años pagan 50€ - Silla de ruedas 50€",
+            "Migration_Number": null,
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000173491589"
+            },
+            "Voucher_Text_9": null,
+            "$field_states": null,
+            "Service_Category": null,
+            "Voucher_Text_6": null,
+            "Voucher_Text_5": null,
+            "NBTM": false,
+            "FID_Contact_Status": null,
+            "Voucher_Text_8": null,
+            "$sharing_permission": "full_access",
+            "Voucher_Text_7": null,
+            "Voucher_Text_2": null,
+            "Final_Purchase_Cost": 550,
+            "Voucher_Text_1": null,
+            "Transfer_Direction": "Unspecified",
+            "Voucher_Text_4": null,
+            "FARE": null,
+            "Voucher_Text_3": null,
+            "Service_Date": "2026-08-14",
+            "Supplier_Request_Email": null,
+            "$process_flow": false,
+            "Status_EZUS": "Confirmed",
+            "Currency": "EUR",
+            "id": "616617000167830022",
+            "Status": null,
+            "Booking_Reference": "MFSP2605084",
+            "$approval": {
+              "delegate": false,
+              "add_approver": false,
+              "takeover": false,
+              "approve": false,
+              "reject": false,
+              "recall": false,
+              "resubmit": false
+            },
+            "Ezus_Step_Reference": "beea3491-5b6a-11f1-bcec-0adcd380a7cf",
+            "Created_Time": "2026-08-07T11:20:04+02:00",
+            "Tariffs": null,
+            "Hotel_Check_Out": null,
+            "Booking_Workdrive_Folder_URL": null,
+            "Booking": {
+              "name": "Grieve family",
+              "id": "616617000160464315"
+            },
+            "Payment_Method": "Credit",
+            "Important_Notes": null,
+            "Out_Scu": null,
+            "Number_of_Pax": 5,
+            "Distribution": null,
+            "Dropoff_Date": null,
+            "Created_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Person": null,
+            "Availability_Case_Created": false,
+            "Unique_PCM": null,
+            "$review_process": {
+              "approve": false,
+              "reject": false,
+              "resubmit": false
+            },
+            "Pickup_Date": null,
+            "WOW_Moment_Booking": [],
+            "Record_Image": null,
+            "Supplier": {
+              "name": "ExecuJet Lisboa",
+              "id": "616617000171439007"
+            },
+            "Ezus_Supplier_Reference": "bf85e714-9e75-4781-9e8e-d8b1c7295344",
+            "Record_Status__s": "Available",
+            "$orchestration": false,
+            "Guests": null,
+            "Layout": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Locked__s": false,
+            "Supplier_Conf": null,
+            "Tag": [],
+            "Reconfirmation_Request": null,
+            "$pathfinder": false,
+            "Subdestination": "Lisboa",
+            "$currency_symbol": "€",
+            "Booking_Status": "Trip Accounting Closure",
+            "Hotel_Check_In": null,
+            "Ezus_Product_Reference": "madeforspain-0601-LISCMSKYVALVIPDEP",
+            "Name": "1/5",
+            "Last_Activity_Time": "2026-11-19T09:07:12+01:00",
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Pax_in_Service": [],
+            "Total_Purchase_Price": 550,
+            "$locked_for_me": false,
+            "Service_Date_Time": "2026-08-14T09:05:00+02:00",
+            "Product_Description": "VIP Departure Meet & Greet Lisboa Airport",
+            "FID_Contact_Mode": null,
+            "Legacy_TP_Product_Code": "LISCMSKYVALVIPDEP",
+            "Reconfirmation_Method": null,
+            "$wizard_connection_path": null,
+            "$editable": true,
+            "Service_Notes": null,
+            "Requires_Operational_Management": true,
+            "Bedding": null,
+            "$zia_owner_assignment": "owner_recommendation_unavailable",
+            "Purchase_Price": 110,
+            "Destination": "Portugal",
+            "Booking_Owner": {
+              "name": "Andersson Flechas",
+              "id": "616617000125267060"
+            },
+            "Category": "Transport",
+            "Sales_Price": 144,
+            "MFSP_Reference": null,
+            "FID_Contact_Name": null,
+            "$layout_id": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Step": {
+              "name": "ZLIS01 LIS/ARRIVAL-AIRPORT/ME+VAN+SPR",
+              "id": "616617000164494313"
+            },
+            "Cost": null,
+            "Supplier_Name": "ExecuJet Lisboa",
+            "Modified_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$review": null,
+            "Payment_Status": null,
+            "Reconfirmation_Issue": null,
+            "$zia_visions": null,
+            "Modified_Time": "2026-11-19T09:07:12+01:00",
+            "Supplier_Refund_Amount": null,
+            "Unsubscribed_Time": null,
+            "Service": {
+              "name": "EXELISBOA-000002",
+              "id": "616617000177012320"
+            },
+            "Quantity": 5,
+            "Reconfirmation_Status": null,
+            "Subcategory": "Hospitality & Assistance Services",
+            "$in_merge": false,
+            "Connected_PCM": null,
+            "Item_Notes": "Supplier: EXECUJET PORTUGAL LISBOA\n\nServicio de Salida: Guía VIP por el aeropuerto, los acompañan a facturar el equipaje y acompañamiento en el control de seguridad.\nEste aeropuerto NO cuenta con Sala VIP para clase no Business. \n\nDuración total del servicio:En general para los vuelos internacionales que requieren control de pasaportes, los clientes deben llegar al aeropuerto 3 horas antes del vuelo. \nPara vuelos dentro de la zona europea, donde no se exige control de pasaportes, los clientes deben llegar 2 horas antes del vuelo. \n\nDisponible: Todo el año, aplicando tarifa según día y hora.\nWeb: https://www.execujet.com/locations/lisbon-fbo-lppt/\n\nReservas Lisboa: fbo.lppt@execujet.com\nTeléfono: +351 21 199 72 49\n\nInformación para grupos: Capacidad máxima 20 personas. ",
+            "FID_Contact_Phone": null,
+            "$approval_state": "approved",
+            "Location": null,
+            "Credit_Card_Used": null,
+            "$has_more": {
+              "Connected_PCM": false,
+              "Pax_in_Service": false,
+              "WOW_Moment_Booking": false
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "5390",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  },
+  {
+    "module": "Booking_Services",
+    "id": "616617000179500041",
+    "response": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Delete": false,
+            "FID_Contact_Visibility": null,
+            "Owner": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Ezus_Item_Reference": "4182316d-e3ef-11f1-bcec-0adcd380a7cf",
+            "Total_Sales_Price": 0,
+            "Payment_Conditions": "Las facturas serán enviadas por el proveedor dentro de los 15 días posteriores a la realización del servicio.Last Minute(less than 24 hours): 50 € per service - Weekend (Saturday & Sunday)/HOLIDAY SURCHARGE: + 30% per service (Ya incluido) - Recargo nocturno de 22h - 7h + 50% per service (Ya incluido) - Tax Free: 50 Euros per person (Tarifa cargada pero debe cargarse manual) - El servicio de porter y maleta ya viene compulsory por pax.  - Niños menores de 14 años pagan 50€ - Silla de ruedas 50€",
+            "Migration_Number": null,
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000173491589"
+            },
+            "Voucher_Text_9": null,
+            "$field_states": null,
+            "Service_Category": null,
+            "Voucher_Text_6": null,
+            "Voucher_Text_5": null,
+            "NBTM": false,
+            "FID_Contact_Status": null,
+            "Voucher_Text_8": null,
+            "$sharing_permission": "full_access",
+            "Voucher_Text_7": null,
+            "Voucher_Text_2": null,
+            "Final_Purchase_Cost": 150,
+            "Voucher_Text_1": null,
+            "Transfer_Direction": "Unspecified",
+            "Voucher_Text_4": null,
+            "FARE": null,
+            "Voucher_Text_3": null,
+            "Service_Date": "2026-08-14",
+            "Supplier_Request_Email": null,
+            "$process_flow": false,
+            "Status_EZUS": "Confirmed",
+            "Currency": "EUR",
+            "id": "616617000179500041",
+            "Status": null,
+            "Booking_Reference": "MFSP2605084",
+            "$approval": {
+              "delegate": false,
+              "add_approver": false,
+              "takeover": false,
+              "approve": false,
+              "reject": false,
+              "recall": false,
+              "resubmit": false
+            },
+            "Ezus_Step_Reference": "aada98db-5b6a-11f1-bcec-0adcd380a7cf",
+            "Created_Time": "2026-11-19T09:03:21+01:00",
+            "Tariffs": null,
+            "Hotel_Check_Out": null,
+            "Booking_Workdrive_Folder_URL": null,
+            "Booking": {
+              "name": "Grieve family",
+              "id": "616617000160464315"
+            },
+            "Payment_Method": "Credit",
+            "Important_Notes": null,
+            "Out_Scu": null,
+            "Number_of_Pax": 5,
+            "Distribution": null,
+            "Dropoff_Date": null,
+            "Created_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Person": null,
+            "Availability_Case_Created": false,
+            "Unique_PCM": null,
+            "$review_process": {
+              "approve": false,
+              "reject": false,
+              "resubmit": false
+            },
+            "Pickup_Date": null,
+            "WOW_Moment_Booking": [],
+            "Record_Image": null,
+            "Supplier": {
+              "name": "ExecuJet Lisboa",
+              "id": "616617000171439007"
+            },
+            "Ezus_Supplier_Reference": "bf85e714-9e75-4781-9e8e-d8b1c7295344",
+            "Record_Status__s": "Available",
+            "$orchestration": false,
+            "Guests": null,
+            "Layout": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Locked__s": false,
+            "Supplier_Conf": null,
+            "Tag": [],
+            "Reconfirmation_Request": null,
+            "$pathfinder": false,
+            "Subdestination": "Lisboa",
+            "$currency_symbol": "€",
+            "Booking_Status": "Trip Accounting Closure",
+            "Hotel_Check_In": null,
+            "Ezus_Product_Reference": "madeforspain-0601-LISCMSKYVALBAGPOR",
+            "Name": "1/3",
+            "Last_Activity_Time": "2026-11-19T09:08:56+01:00",
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Pax_in_Service": [],
+            "Total_Purchase_Price": 150,
+            "$locked_for_me": false,
+            "Service_Date_Time": "2026-08-14T08:00:00+02:00",
+            "Product_Description": "Porter per bag Lisboa * Compulsory",
+            "FID_Contact_Mode": null,
+            "Legacy_TP_Product_Code": null,
+            "Reconfirmation_Method": null,
+            "$wizard_connection_path": null,
+            "$editable": true,
+            "Service_Notes": null,
+            "Requires_Operational_Management": true,
+            "Bedding": null,
+            "$zia_owner_assignment": "owner_recommendation_unavailable",
+            "Purchase_Price": 30,
+            "Destination": "Portugal",
+            "Booking_Owner": {
+              "name": "Andersson Flechas",
+              "id": "616617000125267060"
+            },
+            "Category": "Transport",
+            "Sales_Price": 0,
+            "MFSP_Reference": null,
+            "FID_Contact_Name": null,
+            "$layout_id": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Step": {
+              "name": "ZLIS01 LIS/ARRIVAL-AIRPORT/ME+VAN+SPR",
+              "id": "616617000164494312"
+            },
+            "Cost": null,
+            "Supplier_Name": "ExecuJet Lisboa",
+            "Modified_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$review": null,
+            "Payment_Status": null,
+            "Reconfirmation_Issue": null,
+            "$zia_visions": null,
+            "Modified_Time": "2026-11-19T09:08:56+01:00",
+            "Supplier_Refund_Amount": null,
+            "Unsubscribed_Time": null,
+            "Service": null,
+            "Quantity": 5,
+            "Reconfirmation_Status": null,
+            "Subcategory": "Hospitality & Assistance Services",
+            "$in_merge": false,
+            "Connected_PCM": null,
+            "Item_Notes": "Compulsory // NO COTIZADO",
+            "FID_Contact_Phone": null,
+            "$approval_state": "approved",
+            "Location": null,
+            "Credit_Card_Used": null,
+            "$has_more": {
+              "Connected_PCM": false,
+              "Pax_in_Service": false,
+              "WOW_Moment_Booking": false
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "4532",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  },
+  {
+    "module": "Booking_Services",
+    "id": "616617000179500042",
+    "response": {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Delete": false,
+            "FID_Contact_Visibility": null,
+            "Owner": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Ezus_Item_Reference": "811206b6-e3ef-11f1-bcec-0adcd380a7cf",
+            "Total_Sales_Price": 0,
+            "Payment_Conditions": "Las facturas serán enviadas por el proveedor dentro de los 15 días posteriores a la realización del servicio.Last Minute(less than 24 hours): 50 € per service - Weekend (Saturday & Sunday)/HOLIDAY SURCHARGE: + 30% per service (Ya incluido) - Recargo nocturno de 22h - 7h + 50% per service (Ya incluido) - Tax Free: 50 Euros per person (Tarifa cargada pero debe cargarse manual) - El servicio de porter y maleta ya viene compulsory por pax.  - Niños menores de 14 años pagan 50€ - Silla de ruedas 50€",
+            "Migration_Number": null,
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000173491589"
+            },
+            "Voucher_Text_9": null,
+            "$field_states": null,
+            "Service_Category": null,
+            "Voucher_Text_6": null,
+            "Voucher_Text_5": null,
+            "NBTM": false,
+            "FID_Contact_Status": null,
+            "Voucher_Text_8": null,
+            "$sharing_permission": "full_access",
+            "Voucher_Text_7": null,
+            "Voucher_Text_2": null,
+            "Final_Purchase_Cost": 150,
+            "Voucher_Text_1": null,
+            "Transfer_Direction": "Unspecified",
+            "Voucher_Text_4": null,
+            "FARE": null,
+            "Voucher_Text_3": null,
+            "Service_Date": "2026-08-14",
+            "Supplier_Request_Email": null,
+            "$process_flow": false,
+            "Status_EZUS": "Confirmed",
+            "Currency": "EUR",
+            "id": "616617000179500042",
+            "Status": null,
+            "Booking_Reference": "MFSP2605084",
+            "$approval": {
+              "delegate": false,
+              "add_approver": false,
+              "takeover": false,
+              "approve": false,
+              "reject": false,
+              "recall": false,
+              "resubmit": false
+            },
+            "Ezus_Step_Reference": "beea3491-5b6a-11f1-bcec-0adcd380a7cf",
+            "Created_Time": "2026-11-19T09:03:21+01:00",
+            "Tariffs": null,
+            "Hotel_Check_Out": null,
+            "Booking_Workdrive_Folder_URL": null,
+            "Booking": {
+              "name": "Grieve family",
+              "id": "616617000160464315"
+            },
+            "Payment_Method": "Credit",
+            "Important_Notes": null,
+            "Out_Scu": null,
+            "Number_of_Pax": 5,
+            "Distribution": null,
+            "Dropoff_Date": null,
+            "Created_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "Person": null,
+            "Availability_Case_Created": false,
+            "Unique_PCM": null,
+            "$review_process": {
+              "approve": false,
+              "reject": false,
+              "resubmit": false
+            },
+            "Pickup_Date": null,
+            "WOW_Moment_Booking": [],
+            "Record_Image": null,
+            "Supplier": {
+              "name": "ExecuJet Lisboa",
+              "id": "616617000171439007"
+            },
+            "Ezus_Supplier_Reference": "bf85e714-9e75-4781-9e8e-d8b1c7295344",
+            "Record_Status__s": "Available",
+            "$orchestration": false,
+            "Guests": null,
+            "Layout": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Locked__s": false,
+            "Supplier_Conf": null,
+            "Tag": [],
+            "Reconfirmation_Request": null,
+            "$pathfinder": false,
+            "Subdestination": "Lisboa",
+            "$currency_symbol": "€",
+            "Booking_Status": "Trip Accounting Closure",
+            "Hotel_Check_In": null,
+            "Ezus_Product_Reference": "madeforspain-0601-LISCMSKYVALBAGPOR",
+            "Name": "1/6",
+            "Last_Activity_Time": "2026-11-19T09:08:56+01:00",
+            "Unsubscribed_Mode": null,
+            "Exchange_Rate": 1,
+            "Pax_in_Service": [],
+            "Total_Purchase_Price": 150,
+            "$locked_for_me": false,
+            "Service_Date_Time": "2026-08-14T09:05:00+02:00",
+            "Product_Description": "Porter per bag Lisboa * Compulsory",
+            "FID_Contact_Mode": null,
+            "Legacy_TP_Product_Code": null,
+            "Reconfirmation_Method": null,
+            "$wizard_connection_path": null,
+            "$editable": true,
+            "Service_Notes": null,
+            "Requires_Operational_Management": true,
+            "Bedding": null,
+            "$zia_owner_assignment": "owner_recommendation_unavailable",
+            "Purchase_Price": 30,
+            "Destination": "Portugal",
+            "Booking_Owner": {
+              "name": "Andersson Flechas",
+              "id": "616617000125267060"
+            },
+            "Category": "Transport",
+            "Sales_Price": 0,
+            "MFSP_Reference": null,
+            "FID_Contact_Name": null,
+            "$layout_id": {
+              "display_label": "Ezus Standard",
+              "name": "Ezus Standard",
+              "id": "616617000135519390"
+            },
+            "Step": {
+              "name": "ZLIS01 LIS/ARRIVAL-AIRPORT/ME+VAN+SPR",
+              "id": "616617000164494313"
+            },
+            "Cost": null,
+            "Supplier_Name": "ExecuJet Lisboa",
+            "Modified_By": {
+              "name": "Made for Spain and Portugal",
+              "id": "616617000000365001",
+              "email": "crmadmin@madeforspainandportugal.com"
+            },
+            "$review": null,
+            "Payment_Status": null,
+            "Reconfirmation_Issue": null,
+            "$zia_visions": null,
+            "Modified_Time": "2026-11-19T09:08:56+01:00",
+            "Supplier_Refund_Amount": null,
+            "Unsubscribed_Time": null,
+            "Service": null,
+            "Quantity": 5,
+            "Reconfirmation_Status": null,
+            "Subcategory": "Hospitality & Assistance Services",
+            "$in_merge": false,
+            "Connected_PCM": null,
+            "Item_Notes": "Compulsory // NO COTIZADO",
+            "FID_Contact_Phone": null,
+            "$approval_state": "approved",
+            "Location": null,
+            "Credit_Card_Used": null,
+            "$has_more": {
+              "Connected_PCM": false,
+              "Pax_in_Service": false,
+              "WOW_Moment_Booking": false
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-length": "4532",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  }
+]

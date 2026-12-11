@@ -1,0 +1,110 @@
+[
+  {
+    "Invoice_PDF_Hash": "0d0648ec469d451d4a0dd68097d5589f77458ae1a9519069e590d3a37471b781",
+    "Grand_Total": 4746,
+    "Invoice_PDF_Snapshot": "{\"template_version\":\"1\",\"number\":\"FV-2026-000001\",\"date\":\"2026-07-31\",\"currency\":\"EUR\",\"total\":4746.00,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000003239246\",\"name\":\"H Luxury Travel\",\"address\":\"197 Medical Park Road, Suite 202\",\"tax_id\":\"\"},\"mfsp\":\"MFSP148132E\",\"booking_name\":\"James Abroms GR\",\"travel_dates\":\"2026-07-19 - 2026-07-20\",\"lines\":[{\"description\":\"Trip MFSP148132E\",\"total\":4746.00}]}",
+    "Modified_Time": "2026-11-12T16:24:24+01:00",
+    "Invoice_PDF_File_ID": "025d7dcb77f7675fc50fd17349e668b35630f446c9acca1a69837e105a5ef80b499239fc855fe593f41970c2a999e99c",
+    "Invoice_Date": "2026-07-31",
+    "Subject": "FV-2026-000001",
+    "Invoice_PDF_State": "Ready",
+    "Currency": "EUR",
+    "Account_Name": {
+      "name": "H Luxury Travel",
+      "id": "616617000003239246"
+    },
+    "id": "616617000178214122",
+    "Deal_Name__s": {
+      "name": "James Abroms GR",
+      "id": "616617000159058737"
+    },
+    "Invoice_PDF_Attachment_ID": "616617000178191665",
+    "newModel": {
+      "template_version": "2",
+      "number": "FV-2026-000001",
+      "date": "2026-07-31",
+      "currency": "EUR",
+      "total": 4746,
+      "issuer": {
+        "name": "Made for Spain, S.A.",
+        "tax_id": "A82318908",
+        "address": "Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain"
+      },
+      "client": {
+        "id": "616617000003239246",
+        "name": "H Luxury Travel",
+        "address": "197 Medical Park Road, Suite 202",
+        "tax_id": ""
+      },
+      "mfsp": "MFSP148132E",
+      "booking_name": "James Abroms GR",
+      "travel_dates": "2026-07-19 - 2026-07-20",
+      "lines": [
+        {
+          "description": "Trip MFSP148132E",
+          "total": 4746
+        }
+      ],
+      "agent_name": "Kara Saini",
+      "iata": "34574260",
+      "sales_rep": "Márquez",
+      "operations_rep": "López",
+      "guests": "James Abroms GR",
+      "pax": 4
+    }
+  },
+  {
+    "Invoice_PDF_Hash": "534f85937952881eeea17876daf0972cd9fc3daa58f1ec5996c702beb0e8ffc3",
+    "Grand_Total": 3329,
+    "Invoice_PDF_Snapshot": "{\"template_version\":\"1\",\"number\":\"FV-2026-000003\",\"date\":\"2026-07-31\",\"currency\":\"EUR\",\"total\":3329.00,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000003246818\",\"name\":\"Great Escapes Travel\",\"address\":\"340 Wood Street\",\"tax_id\":\"\"},\"mfsp\":\"MFSP149750E\",\"booking_name\":\"Dorto's trip\",\"travel_dates\":\"2026-07-03 - 2026-07-09\",\"lines\":[{\"description\":\"Trip MFSP149750E\",\"total\":3329.00}]}",
+    "Modified_Time": "2026-11-13T13:13:44+01:00",
+    "Invoice_PDF_File_ID": "15a5347e16b030ba21b4ebd5505ee28cb9afa761c3dbcb227a4061a60de618e5e47f7bde1d03aa97190d0e87fd7a94ec",
+    "Invoice_Date": "2026-07-31",
+    "Subject": "FV-2026-000003",
+    "Invoice_PDF_State": "Ready",
+    "Currency": "EUR",
+    "Account_Name": {
+      "name": "Great Escapes Travel",
+      "id": "616617000003246818"
+    },
+    "id": "616617000178367011",
+    "Deal_Name__s": {
+      "name": "Dorto's trip",
+      "id": "616617000158967162"
+    },
+    "Invoice_PDF_Attachment_ID": "616617000178408371",
+    "newModel": {
+      "template_version": "2",
+      "number": "FV-2026-000003",
+      "date": "2026-07-31",
+      "currency": "EUR",
+      "total": 3329,
+      "issuer": {
+        "name": "Made for Spain, S.A.",
+        "tax_id": "A82318908",
+        "address": "Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain"
+      },
+      "client": {
+        "id": "616617000003246818",
+        "name": "Great Escapes Travel",
+        "address": "340 Wood Street",
+        "tax_id": ""
+      },
+      "mfsp": "MFSP149750E",
+      "booking_name": "Dorto's trip",
+      "travel_dates": "2026-07-03 - 2026-07-09",
+      "lines": [
+        {
+          "description": "Trip MFSP149750E",
+          "total": 3329
+        }
+      ],
+      "agent_name": "Chris Schwenk",
+      "iata": "10764456",
+      "sales_rep": "Nieto",
+      "operations_rep": "Nieto",
+      "guests": "Dorto's trip",
+      "pax": 2
+    }
+  }
+]

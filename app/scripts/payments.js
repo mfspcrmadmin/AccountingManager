@@ -21,9 +21,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     return [String(payment && payment.Movement_Type || "").trim(), ns.paymentAccountLabel(payment, loading)].filter(Boolean).join(" | ");
   };
 
-  ns.enrichSupplierPaymentActivity = async function (detail, crm, modules, helpers) {
+  ns.enrichSupplierPaymentActivity = async function (detail, crm, modules, helpers, sharedReads) {
     // Share in-flight reads across allocations, without retaining stale records after reopening.
-    var reads = new Map();
+    var reads = sharedReads || new Map();
     function read(module, id) {
       var key = module + ":" + id;
       if (!reads.has(key)) {

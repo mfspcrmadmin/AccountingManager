@@ -1,0 +1,26 @@
+Como quedamos en la reunión del 15 de octubre, te paso una propuesta orientativa para que la podáis valorar con dirección. La hemos dividido en dos fases, como hablamos: primero dejar la contabilidad funcionando en Odoo y después abordar la integración con Zoho y el REAV, una vez analizado el módulo de Ángela.
+
+Fase 1: contabilidad operativa en Odoo (objetivo: enero)
+
+Configuración de Odoo Contabilidad para 5 usuarios, con sus permisos.
+Contabilidad de régimen general y estructura para las operaciones REAV, con diarios, impuestos y libros de IVA diferenciados, balances y cuentas anuales.
+Migración desde Contasol: os enviamos las plantillas Excel de Odoo, preparamos y revisamos con vosotros los datos de contactos, clientes, proveedores, asientos de apertura y movimientos necesarios, y los cargamos.
+Carga primero en una base de datos de pruebas para que la validéis, y después paso a producción con una nueva revisión.
+Configuración del SII, para que podáis usar 2027 para probar y validar el proceso, como comentaste.
+Formación al equipo de administración.
+Importe orientativo de la Fase 1: entre 5.500 y 7.500 € + IVA. La parte que más pesa es la migración, porque cada carga hay que prepararla, revisarla y validarla dos veces.
+
+Fase 2: integración con Zoho y REAV
+
+Análisis del módulo desarrollado en Zoho: datos que genera, campos necesarios y tratamiento de la fecha de operación frente a la fecha de factura.
+Integración por API de Zoho a Odoo, de forma que Zoho siga con la operativa de viajes y Odoo sea el sistema contable y fiscal de referencia.
+Cálculo de margen e IVA por viaje según el REAV, ya sea con módulos existentes o con desarrollo propio, según lo que muestre el análisis.
+Importe orientativo de la Fase 2: entre 8.000 y 12.000 € + IVA. La horquilla es amplia porque todavía no conocemos el módulo de Zoho. Proponemos empezar por el análisis, y con ese resultado darte un presupuesto cerrado del desarrollo. Si después aceptáis el proyecto, el importe del análisis se descuenta del total.
+
+Licencias de Odoo
+
+Aparte de la implantación está la suscripción de Odoo para los 5 usuarios. El plan concreto depende de las integraciones y módulos de la Fase 2, así que te confirmamos el importe exacto en la propuesta definitiva.
+
+Las fechas son objetivos y no compromisos cerrados, como comentamos en la reunión. Si arrancamos con margen suficiente, enero es viable para la Fase 1. La decisión de acogerse al SII y el criterio fiscal que aplicáis conviene confirmarlos con vuestro asesor. Nosotros nos encargamos de que Odoo quede preparado para ello.
+
+Si te parece, lo repasamos en una videollamada corta la próxima semana con quien necesitéis de dirección y resolvemos dudas antes de cerrar la propuesta. Tienes acceso a mi calendario en la firma del correo.

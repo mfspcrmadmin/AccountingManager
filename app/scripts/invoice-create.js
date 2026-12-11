@@ -20,6 +20,33 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     var INVOICE_TYPES = deps.INVOICE_TYPES;
     var DEFAULT_INVOICE_STATUS = deps.DEFAULT_INVOICE_STATUS;
     var state = deps.state;
+    function getInvoiceSupplier() {
+      return state.invoiceCreation.standalone ? state.invoiceCreation.supplier : state.supplier;
+    }
+    function getInvoiceSupplierId() {
+      var supplier = getInvoiceSupplier();
+      return state.invoiceCreation.standalone ? String(supplier && supplier.id || "") : state.supplierId;
+    }
+    var supplierSelectionGeneration = 0;
+    // Keep successful global creations separate by supplier and invoice/refund mode.
+    var lastCreatedInvoiceTypes = new Map();
+    function rememberCreatedInvoiceType(supplierId, mode, type) {
+      if (state.invoiceCreation.standalone && supplierId && type) {
+        lastCreatedInvoiceTypes.set(String(supplierId) + ':' + mode, type);
+      }
+    }
+    async function restoreCreatedInvoiceType() {
+      var type = lastCreatedInvoiceTypes.get(String(getInvoiceSupplierId()) + ':' + state.invoiceCreation.mode);
+      if (type && getInvoiceCreateTypeOptionsForMode().some(function (option) { return String(option.value) === type; })) {
+        elements.invoiceCreateType.value = type;
+        syncInvoiceCreateModeDefaults();
+        updateInvoiceDateDefault(true);
+        await updateInvoiceNameDefault();
+      }
+    }
+    var invoiceOpener = null;
+    var supplierPicker;
+
     var elements = deps.elements;
     var helpers = deps.helpers;
     var crm = deps.crm;
@@ -38,7 +65,6 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     var getInvoiceCreateTypeOptionsForMode = deps.getInvoiceCreateTypeOptionsForMode;
     var getInvoiceCreateTitleText = deps.getInvoiceCreateTitleText;
     var syncInvoiceCreateModeDefaults = deps.syncInvoiceCreateModeDefaults;
-    var ensureBookingsLoaded = deps.ensureBookingsLoaded;
     var ensureInvoiceCreateFieldMetadataLoaded = deps.ensureInvoiceCreateFieldMetadataLoaded;
     var ensureInvoiceCreateSettlementStatusOptionsLoaded = deps.ensureInvoiceCreateSettlementStatusOptionsLoaded;
     var getDefaultInvoiceCreateSettlementStatusValues = deps.getDefaultInvoiceCreateSettlementStatusValues;
@@ -77,7 +103,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         if (state.invoiceCreation.isOpen && elements.invoiceCreateSettlementTableBody) { renderInvoiceCreateSettlementTable(); }
       },
       onSnapshot: async function (snapshot, isCurrent) {
-        if (!isCurrent() || !state.invoiceCreation.isOpen || String(state.supplierId) !== snapshot.supplierId ||
+        if (!isCurrent() || !state.invoiceCreation.isOpen || String(getInvoiceSupplierId()) !== snapshot.supplierId ||
             state.invoiceCreation.isLoadingSettlements || state.isLoading || submitInProgress) { return; }
         var records = normalizeSettlements(snapshot.settlements);
         var old = state.invoiceCreation.settlements || [];
@@ -127,7 +153,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         'Last checked: ' + (calculationView.checkedAt ? new Date(calculationView.checkedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'Not checked');
       host.querySelector('#invoice-create-calculation-help').textContent =
         (calculationView.checkedAt ? 'Last checked: ' + new Date(calculationView.checkedAt).toLocaleString() + '. ' : '') +
-        'Checks bookings of selected settlements every 30 seconds (read-only). This panel starts a recalculation only when you click Recover calculation. Scheduled CRM jobs run independently. An empty queue does not guarantee that all source data is current.';
+        'Checks selected bookings once, then every 30 seconds while calculations are queued or running. Automatic checks pause when this browser tab is hidden. Use Refresh to check again after completion or an error. Recalculations start only when you click Recover calculation; scheduled CRM jobs run independently. An empty queue does not guarantee that all source data is current.';
       elements.invoiceCreateCalculationRefresh.classList.toggle('is-checking', calculationView.loading);
       elements.invoiceCreateCalculationRefresh.setAttribute('aria-busy', String(calculationView.loading));
       var selectedPending = rows.some(function (row) { return selectedBookings.indexOf(row.bookingId) !== -1 && (row.status !== "idle" || row.bookingId === calculationRetrying); });
@@ -168,8 +194,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       var settlement = state.invoiceCreation.selectedSettlement;
       return invoiceNameDefault.update({
         type: isInvoiceCreateRefundMode() ? "Credit Note" : elements.invoiceCreateType.value,
-        supplierId: state.supplierId,
-        supplierCode: helpers.getCandidateValue(state.supplier, FIELD_CANDIDATES.supplier.connectionReference) || "",
+        supplierId: getInvoiceSupplierId(),
+        supplierCode: helpers.getCandidateValue(getInvoiceSupplier(), FIELD_CANDIDATES.supplier.connectionReference) || "",
         bookingId: helpers.getLookupId(settlement && settlement.Booking),
         mfsp: getInvoiceCreateSettlementMfsp(settlement)
       });
@@ -206,7 +232,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       refresh: async function (invoiceId) {
         invalidateInvoiceCreateSettlementCache();
         await refreshInvoicesAfterCreate(invoiceId);
-        if (!(state.supplierInvoices || []).some(function (invoice) { return String(invoice.id) === String(invoiceId); })) {
+        if (!state.invoiceCreation.standalone && state.supplierActivityLoaded && state.supplierActivityLoaded.invoices && !(state.supplierInvoices || []).some(function (invoice) { return String(invoice.id) === String(invoiceId); })) {
           throw new Error("The invoice was registered, but the supplier view could not load it. Resume to refresh the same invoice.");
         }
         await reloadInvoiceCreateSettlements({ forceReload: true, throwOnError: true });
@@ -240,7 +266,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         keep.addEventListener("click", function () { confirmBox.hidden = true; discard.focus(); });
         confirm.addEventListener("click", async function () {
           if (submitInProgress || state.isLoading) return;
-          var supplierId = String(state.supplierId);
+          var supplierId = String(getInvoiceSupplierId());
           submitInProgress = true;
           try {
             setInvoiceCreateLoading(true, "Discarding invoice registration and updating balances...");
@@ -261,7 +287,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
       var pending;
       var recoveryError;
-      try { pending = !isInvoiceCreateRefundMode() && state.supplierId && registration.pending(state.supplierId); }
+      try { pending = !isInvoiceCreateRefundMode() && getInvoiceSupplierId() && registration.pending(getInvoiceSupplierId()); }
       catch (error) { recoveryError = error.message; renderer.showError(error.message); }
       registrationRecovery.hidden = !pending && !recoveryError;
       if (recoveryError) {
@@ -297,8 +323,57 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
     }
 
+    function showInvoiceCreatedDialog(supplier, mode, warning) {
+      if (!state.invoiceCreation.standalone || !supplier || !global.document) { return; }
+      var doc = global.document;
+      var opener = invoiceOpener;
+      var refund = mode === INVOICE_CREATE_MODES.refund;
+      var label = refund ? "refund" : "invoice";
+      var dialog = doc.createElement("dialog");
+      dialog.className = "invoice-created-dialog";
+      dialog.setAttribute("aria-labelledby", "invoice-created-title");
+      dialog.setAttribute("aria-describedby", "invoice-created-description");
+      dialog.innerHTML = '<div class="invoice-created-icon" aria-hidden="true">&#10003;</div>' +
+        '<p class="invoice-created-eyebrow">CREATION COMPLETE</p>' +
+        '<h2 id="invoice-created-title">' + (refund ? 'Refund' : 'Invoice') + ' created</h2>' +
+        '<p id="invoice-created-description"></p><p class="invoice-created-warning"></p>' +
+        '<div class="invoice-created-actions"><button type="button" class="button primary">Create another ' + label + '</button>' +
+        '<button type="button" class="button secondary">Close</button></div>';
+      dialog.querySelector('#invoice-created-description').textContent = 'Continue with a new ' + label + ' for ' +
+        (supplier.Vendor_Name || supplier.Name || helpers.getLookupName(supplier) || 'this supplier') + '.';
+      var warningNode = dialog.querySelector('.invoice-created-warning');
+      warningNode.textContent = warning || '';
+      warningNode.hidden = !warning;
+      var buttons = dialog.querySelectorAll('button');
+      buttons[0].addEventListener('click', async function () {
+        dialog.close();
+        try {
+          await openCreateInvoicePanel(mode, { standalone: true, supplier: supplier });
+          invoiceOpener = opener;
+        } catch (error) {
+          renderer.showError(error.message || 'Could not prepare the new ' + label + '.');
+        }
+      });
+      buttons[1].addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('close', function () {
+        dialog.remove();
+        if (!state.invoiceCreation.isOpen && opener && opener.isConnected) { opener.focus({ preventScroll: true }); }
+      }, { once: true });
+      doc.body.appendChild(dialog);
+      dialog.showModal();
+      buttons[0].focus();
+    }
+
     async function registerSupplierInvoice(payload, allocations, confirmedExcess, file) {
-      var supplierId = String(state.supplierId);
+      var supplierId = String(getInvoiceSupplierId());
+      var completedType = getInvoiceCreateSelectedTypeValue();
+      if (!payload) {
+        var pendingRegistration = registration.pending(supplierId);
+        if (pendingRegistration) {
+          var pendingInvoice = JSON.parse(pendingRegistration.requestJson).invoice;
+          completedType = pendingInvoice[getResolvedInvoiceCreateFieldApi('invoiceType')] || pendingInvoice.Invoice_Type || completedType;
+        }
+      }
       var result = await registration.run(supplierId, payload ? {
         supplier_id: supplierId,
         invoice: payload,
@@ -312,9 +387,13 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         renderAll();
         return;
       }
+      var completedSupplier = getInvoiceSupplier();
+      var completedMode = state.invoiceCreation.mode;
+      if (result.phase !== "discarded") { rememberCreatedInvoiceType(supplierId, completedMode, completedType); }
       resetInvoiceCreateFormAfterCreate();
       state.invoiceCreation.isOpen = false;
       renderAll();
+      if (result.phase !== "discarded") { showInvoiceCreatedDialog(completedSupplier, completedMode, (result.warnings || []).join(" ")); }
       renderer.showNotice((result.phase === "discarded" ? "Registration discarded. The cancelled invoice is kept for reference." : "Invoice " + result.invoice_id + " registered. No payment was created.") +
         ((result.warnings || []).length ? " " + result.warnings.join(" ") : ""), { tone: "success" });
     }
@@ -412,6 +491,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
     function getInvoiceCreateSettlementMfsp(settlement) {
       var bookingId = helpers.getLookupId(settlement && settlement.Booking);
+      var booking = (state.invoiceCreation.bookingsById || {})[bookingId];
+      if (booking) { return booking.MFSP_Reference || ""; }
       return bookingId && state.indexes && state.indexes.mfspByBookingId ? state.indexes.mfspByBookingId[bookingId] || "" : "";
     }
 
@@ -501,7 +582,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     function renderInvoiceCreateContext() {
       return;
 
-      var supplier = state.supplier;
+      var supplier = getInvoiceSupplier();
       var selectedSettlement = state.invoiceCreation.selectedSettlement;
       var supplierName = supplier
         ? (helpers.getLookupName(supplier) || supplier.Vendor_Name || supplier.Name)
@@ -589,11 +670,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
     async function selectInvoiceCreateSettlement(settlement) {
       var generation = ++serviceSelectionGeneration;
-      var supplierId = state.supplierId;
+      var supplierId = getInvoiceSupplierId();
       var settlementId = settlement && settlement.id;
       function isCurrent() {
         return generation === serviceSelectionGeneration && state.invoiceCreation.isOpen &&
-          state.supplierId === supplierId && state.invoiceCreation.selectedSettlement &&
+          getInvoiceSupplierId() === supplierId && state.invoiceCreation.selectedSettlement &&
           String(state.invoiceCreation.selectedSettlement.id) === String(settlementId);
       }
       state.invoiceCreation.selectedSettlement = settlement || null;
@@ -663,7 +744,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       var settlements = getFilteredInvoiceCreateSettlements();
       var emptyMessage = "No settlements match these filters.";
       if (!(state.invoiceCreation.settlements || []).length) {
-        emptyMessage = calculationView.loading ? "Checking settlement availability…" : calculationView.error ? "Calculation status could not be verified." :
+        emptyMessage = state.invoiceCreation.settlementLoadError ? 'Could not load settlements. ' + state.invoiceCreation.settlementLoadError : calculationView.loading ? "Checking settlement availability…" : calculationView.error ? "Calculation status could not be verified." :
           (calculationView.rows || []).some(function (row) { return row.status === "failed"; }) ? "Calculation failed. Open calculation details to retry." :
           (calculationView.rows || []).some(function (row) { return row.status !== "idle"; }) ? "Settlements are pending calculation. This list updates automatically." : "No settlements available for this supplier.";
       }
@@ -753,11 +834,21 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function refreshInvoiceCreateActionState() {
+      if (supplierPicker) { supplierPicker.setDisabled(Boolean(state.isLoading || submitInProgress)); }
       var currentStep = getInvoiceCreateStep();
       var selectedSettlement = state.invoiceCreation.selectedSettlement;
       var selectedSettlements = getSelectedInvoiceCreateSettlements();
       var hasSettlements = !!state.invoiceCreation.settlements.length;
-      var hasSupplierContext = !!state.supplierId;
+      var hasSupplierContext = !!getInvoiceSupplierId() && !state.invoiceCreation.isLoadingSupplier && !state.invoiceCreation.supplierSearchEditing;
+      if (elements.invoiceCreateSupplierInfo && ns.supplierAccountingInfo) {
+        var info = elements.invoiceCreateSupplierInfo;
+        var supplierInfoId = state.invoiceCreation.standalone && hasSupplierContext ? String(getInvoiceSupplierId()) : '';
+        info.hidden = !supplierInfoId;
+        if (info.dataset.supplier !== supplierInfoId) {
+          info.dataset.supplier = supplierInfoId;
+          info.innerHTML = ns.supplierAccountingInfo.infoHtml(supplierInfoId);
+        }
+      }
       var hasStatusOptions = !!state.invoiceCreation.settlementStatusOptions.length;
       var canRefreshSettlements = hasSupplierContext && !state.invoiceCreation.isLoadingSettlements;
       var isFinalStep = currentStep === INVOICE_CREATE_STEPS.amounts;
@@ -794,7 +885,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       if (elements.invoiceCreateSubmit) {
         elements.invoiceCreateSubmit.hidden = false;
         // Validation is handled in onCreateInvoiceSubmit and renders inline feedback.
-        elements.invoiceCreateSubmit.disabled = state.isLoading || submitInProgress;
+        elements.invoiceCreateSubmit.disabled = state.isLoading || submitInProgress || !hasSupplierContext;
+      }
+      if (elements.invoiceCreateForm && elements.invoiceCreateForm.querySelector) {
+        var layout = elements.invoiceCreateForm.querySelector('.supplier-invoice-layout');
+        if (layout) { layout.inert = Boolean(state.invoiceCreation.standalone && !hasSupplierContext); }
       }
       elements.invoiceCreateClose.disabled = state.isLoading;
       elements.invoiceCreateCancel.disabled = state.isLoading;
@@ -1203,7 +1298,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     function validateInvoiceCreateSettlementStep() {
       var recordLabel = getInvoiceCreateRecordLabel();
 
-      if (!state.supplier || !getSelectedInvoiceCreateSettlements().length) {
+      if (!getInvoiceSupplier() || !getSelectedInvoiceCreateSettlements().length) {
         showInvoiceCreateValidationError("Select at least one supplier settlement before continuing.", {
           settlement: "Choose the settlements you want to use for this " + recordLabel + "."
         });
@@ -1427,8 +1522,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
       if (
         !irpfRate ||
-        !state.supplier ||
-        isSupplierSelfEmployed(state.supplier) ||
+        !getInvoiceSupplier() ||
+        isSupplierSelfEmployed(getInvoiceSupplier()) ||
         isIrpfSelfEmploymentPromptOpen
       ) {
         return;
@@ -1445,14 +1540,14 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         }
 
         setInvoiceCreateLoading(true, "Updating vendor self-employment status...");
-        await updateSupplierSelfEmployedStatus(state.supplierId, true);
+        await updateSupplierSelfEmployedStatus(getInvoiceSupplierId(), true);
         renderAll();
         renderer.showNotice("Vendor marked as self-employed. IRPF has been kept.", { tone: "success" });
       } catch (error) {
         elements.invoiceCreateIrpfPercent.value = "0";
         clearInvoiceCreateIrpfReviewCheck();
         updateInvoiceCreateComputedAmounts(state.invoiceCreation.lastEditedAmountMode || "gross");
-        debugError("confirmInvoiceCreateIrpfSelfEmployment failed", error, { supplierId: state.supplierId });
+        debugError("confirmInvoiceCreateIrpfSelfEmployment failed", error, { supplierId: getInvoiceSupplierId() });
         renderer.showError("The vendor could not be marked as self-employed. IRPF was reset to 0.");
       } finally {
         isIrpfSelfEmploymentPromptOpen = false;
@@ -1557,10 +1652,10 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         elements.invoiceCreateTitle.textContent = getInvoiceCreateTitleText();
       }
       if (elements.invoiceCreateHeaderSupplier) {
-        var supplier = state.supplier, supplierId = supplier && String(supplier.id || "");
+        var supplier = getInvoiceSupplier(), supplierId = supplier && String(supplier.id || "");
         var supplierName = supplier && (supplier.Vendor_Name || supplier.Name || helpers.getLookupName(supplier)) || "";
         var header = elements.invoiceCreateHeaderSupplier, signature = JSON.stringify([supplierId, supplierName]);
-        header.hidden = !supplierId;
+        header.hidden = !supplierId || state.invoiceCreation.standalone;
         if (header.dataset.supplier !== signature) {
           header.dataset.supplier = signature;
           header.innerHTML = supplierId ? '<span>' + helpers.escapeHtml(supplierName) + '</span>' + (ns.supplierAccountingInfo ? ns.supplierAccountingInfo.infoHtml(supplierId) : '') : '';
@@ -1606,7 +1701,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       if (elements.invoiceCreateModeBadge) {
         elements.invoiceCreateModeBadge.textContent = settlementSelected
           ? (isRefundMode ? "Refund mode | settlement selected" : "Invoice mode | settlement selected")
-          : state.supplierId
+          : getInvoiceSupplierId()
             ? (isRefundMode ? "Refund mode | supplier ready" : "Invoice mode | supplier ready")
             : "Supplier context required";
       }
@@ -1729,6 +1824,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function closeCreateInvoicePanel() {
+      supplierSelectionGeneration++;
+      state.invoiceCreation.isLoadingSupplier = false;
+      if (supplierPicker) { supplierPicker.reset(null); }
       if (calculationMonitor) { calculationMonitor.stop(); }
       settlementLoadGeneration++;
       state.invoiceCreation.isOpen = false;
@@ -1739,21 +1837,73 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       clearInvoiceCreateValidationState();
       renderer.showError("");
       renderAll();
+      if (invoiceOpener && invoiceOpener.isConnected) { invoiceOpener.focus({ preventScroll: true }); }
     }
 
-    async function openCreateInvoicePanel(mode) {
+    async function selectInvoiceSupplier(candidate) {
+      if (!state.invoiceCreation.standalone || submitInProgress || state.isLoading) { return; }
+      var token = ++supplierSelectionGeneration;
+      state.invoiceCreation.isLoadingSupplier = true;
+      state.invoiceCreation.supplier = null;
+      state.invoiceCreation.bookingsById = {};
+      resetInvoiceCreateSettlementState();
+      elements.invoiceCreateType.value = '';
+      resetInvoiceCreateFormAfterCreate();
+      renderAll();
+      try {
+        var supplier = await crm.getRecord(MODULES.suppliers, String(candidate.id));
+        if (token !== supplierSelectionGeneration || !state.invoiceCreation.isOpen) { return; }
+        if (!supplier || String(supplier.id) !== String(candidate.id)) { throw new Error('Supplier could not be loaded. Search and try again.'); }
+        state.invoiceCreation.supplier = supplier;
+        applyInvoiceCreateSupplierTaxDefaults(supplier);
+        syncInvoiceCreateModeDefaults();
+        var preparation = await Promise.allSettled([
+          ensureInvoiceCreateFieldMetadataLoaded(),
+          ensureInvoiceCreateSettlementStatusOptionsLoaded(),
+          reloadInvoiceCreateSettlements({ forceReload: true, throwOnError: true })
+        ]);
+        var failedPreparation = preparation.find(function (result) { return result.status === 'rejected'; });
+        if (failedPreparation) { throw failedPreparation.reason; }
+        if (token !== supplierSelectionGeneration || !state.invoiceCreation.isOpen) { return; }
+        await restoreCreatedInvoiceType();
+      } finally {
+        if (token === supplierSelectionGeneration && state.invoiceCreation.isOpen) {
+          state.invoiceCreation.isLoadingSupplier = false;
+          renderAll();
+        }
+      }
+    }
+
+    async function openCreateInvoicePanel(mode, options) {
       var backgroundTasks;
       var nextMode = mode === INVOICE_CREATE_MODES.refund
         ? INVOICE_CREATE_MODES.refund
         : INVOICE_CREATE_MODES.invoice;
 
-      if (!state.supplierId || !state.supplier) {
+      if (state.invoiceCreation.isOpen || submitInProgress || state.isLoading) { return; }
+      state.invoiceCreation.standalone = Boolean(options && options.standalone);
+      state.invoiceCreation.supplier = null;
+      state.invoiceCreation.supplierSearchEditing = false;
+      state.invoiceCreation.isLoadingSupplier = false;
+      supplierSelectionGeneration++;
+      invoiceOpener = global.document && global.document.activeElement;
+      if (global.document && global.document.body && elements.invoiceCreatePanel.parentElement !== global.document.body) {
+        global.document.body.appendChild(elements.invoiceCreatePanel);
+      }
+      if (!state.invoiceCreation.standalone && (!getInvoiceSupplierId() || !getInvoiceSupplier())) {
         renderer.showError("Load a supplier first.");
         return;
       }
 
       state.invoiceCreation.isOpen = true;
       state.invoiceCreation.mode = nextMode;
+      if (elements.invoiceCreateSupplierPicker) { elements.invoiceCreateSupplierPicker.hidden = !state.invoiceCreation.standalone; }
+      if (state.invoiceCreation.standalone) {
+        resetInvoiceCreateSettlementState();
+        elements.invoiceCreateType.value = '';
+        state.invoiceCreation.bookingsById = {};
+        if (supplierPicker) { supplierPicker.reset(null); }
+      }
       setInvoiceCreateStep(INVOICE_CREATE_STEPS.settlement);
       resetInvoiceCreateFormAfterCreate();
       clearInvoiceCreateValidationState();
@@ -1761,31 +1911,33 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       renderer.showError("");
       elements.invoiceCreateDate.value = "";
       invoiceDateDefaultType = undefined;
-      applyInvoiceCreateSupplierTaxDefaults();
+      applyInvoiceCreateSupplierTaxDefaults(getInvoiceSupplier());
       syncInvoiceCreateModeDefaults();
       renderAll();
 
+      if (state.invoiceCreation.standalone) {
+        if (options && options.supplier) {
+          await selectInvoiceSupplier(options.supplier);
+          if (supplierPicker) { supplierPicker.reset(getInvoiceSupplier()); }
+          if (elements.invoiceCreateNext) { elements.invoiceCreateNext.focus(); }
+        } else if (supplierPicker) { supplierPicker.focus(); }
+        return;
+      }
+
       try {
         backgroundTasks = [
-          ensureBookingsLoaded().then(function () {
-            renderAll();
-          }).catch(function (error) {
-            debugError("openCreateInvoicePanel ensureBookingsLoaded failed", error, {
-              supplierId: state.supplierId
-            });
-          }),
           ensureInvoiceCreateFieldMetadataLoaded().then(function () {
             renderAll();
           }).catch(function (error) {
             debugError("openCreateInvoicePanel ensureInvoiceCreateFieldMetadataLoaded failed", error, {
-              supplierId: state.supplierId
+              supplierId: getInvoiceSupplierId()
             });
           }),
           ensureInvoiceCreateSettlementStatusOptionsLoaded().then(function () {
             renderAll();
           }).catch(function (error) {
             debugError("openCreateInvoicePanel ensureInvoiceCreateSettlementStatusOptionsLoaded failed", error, {
-              supplierId: state.supplierId
+              supplierId: getInvoiceSupplierId()
             });
           })
         ];
@@ -1796,7 +1948,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         renderAll();
       } catch (error) {
         debugError("openCreateInvoicePanel failed", error, {
-          supplierId: state.supplierId,
+          supplierId: getInvoiceSupplierId(),
           mode: nextMode
         });
         renderer.showError(error.message || "Could not prepare the invoice form.");
@@ -1804,6 +1956,19 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     async function refreshInvoicesAfterCreate(createdInvoiceId) {
+      if (state.invoiceCreation && (state.invoiceCreation.standalone || !(state.supplierActivityRequested && state.supplierActivityRequested.invoices || state.supplierActivityLoaded && state.supplierActivityLoaded.invoices))) {
+        var invoice = await crm.getRecord(MODULES.invoices, String(createdInvoiceId));
+        if (!invoice || String(invoice.id) !== String(createdInvoiceId) || helpers.getLookupId(invoice.Supplier) !== getInvoiceSupplierId()) {
+          throw new Error('The saved invoice could not be verified. Resume to check the same invoice.');
+        }
+        state.loaded.invoices = false;
+        state.loaded.settlements = false;
+        state.views.invoices.hasLoaded = false;
+        // The supplier workspace retains its selection; refresh its history
+        // only if it is later opened, never as part of this quick flow.
+        if (deps.invalidateSupplierActivity) { deps.invalidateSupplierActivity(getInvoiceSupplierId()); }
+        return;
+      }
       var shouldReloadInvoicesView = state.currentTab === "invoices" && state.views.invoices.hasLoaded;
 
       state.loaded.invoices = false;
@@ -1829,12 +1994,24 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
     function renderInvoiceCreatePanel() {
       elements.invoiceCreatePanel.hidden = !state.invoiceCreation.isOpen;
+      var awaitingSupplier = state.invoiceCreation.standalone && (!getInvoiceSupplier() || state.invoiceCreation.isLoadingSupplier);
+      elements.invoiceCreateForm.hidden = Boolean(awaitingSupplier);
+      if (elements.invoiceCreateSupplierEmpty) { elements.invoiceCreateSupplierEmpty.hidden = !awaitingSupplier; }
+      elements.invoiceCreatePanel.classList.toggle('is-awaiting-supplier', Boolean(awaitingSupplier));
       elements.invoiceCreatePanel.classList.remove("is-settlement-step");
       if (!state.invoiceCreation.isOpen) {
         if (calculationMonitor) { calculationMonitor.stop(); }
+        if (invoiceOpener && invoiceOpener.isConnected && global.document && elements.invoiceCreatePanel.contains(global.document.activeElement)) {
+          invoiceOpener.focus({ preventScroll: true });
+        }
+        if (deps.onPanelClosed) { deps.onPanelClosed(); }
         return;
       }
-      if (calculationMonitor) { calculationMonitor.start(String(state.supplierId || ""), getSelectedInvoiceCreateSettlements().map(function (record) { return helpers.getLookupId(record.Booking); })); }
+      if (calculationMonitor) {
+        var monitorBookings = getSelectedInvoiceCreateSettlements().map(function (record) { return helpers.getLookupId(record.Booking); }).filter(Boolean);
+        if (monitorBookings.length) { calculationMonitor.start(String(getInvoiceSupplierId() || ""), monitorBookings); }
+        else { calculationMonitor.stop(); }
+      }
       renderCalculationStatus();
       renderInvoiceCreateModeState();
       updateInvoiceNameDefault();
@@ -1875,9 +2052,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       state.invoiceCreation.settlementStatusValues = getDefaultInvoiceCreateSettlementStatusValues();
       state.invoiceCreation.settlementStatusDropdownOpen = false;
       state.invoiceCreation.loadedSupplierId = "";
+      state.invoiceCreation.bookingsById = {};
       state.invoiceCreation.hasLoadedSettlements = false;
       state.invoiceCreation.settlementMfspFilter = "";
       state.invoiceCreation.isLoadingSettlements = false;
+      state.invoiceCreation.settlementLoadError = '';
       state.invoiceCreation.settlementDropdownOpen = true;
       state.invoiceCreation.services = [];
       elements.invoiceCreateSettlementSearch.value = "";
@@ -1945,19 +2124,19 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     async function reloadInvoiceCreateSettlements(options) {
-      var supplierAtStart = String(state.supplierId || "");
+      var supplierAtStart = String(getInvoiceSupplierId() || "");
       var loadToken = ++settlementLoadGeneration;
       var preserveSearch = Boolean(options && options.preserveSearch);
       var forceReload = Boolean(options && options.forceReload);
       var canReuseLoadedSettlements;
 
-      if (!state.supplierId) {
+      if (!getInvoiceSupplierId()) {
         return;
       }
 
       canReuseLoadedSettlements =
         !forceReload &&
-        state.invoiceCreation.loadedSupplierId === state.supplierId &&
+        state.invoiceCreation.loadedSupplierId === getInvoiceSupplierId() &&
         state.invoiceCreation.hasLoadedSettlements &&
         !state.invoiceCreation.isLoadingSettlements &&
         Array.isArray(state.invoiceCreation.settlements);
@@ -1979,6 +2158,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
 
       setInvoiceCreateLoading(true, "Loading settlements...");
+      state.invoiceCreation.settlementLoadError = '';
       renderer.showError("");
       state.invoiceCreation.isLoadingSettlements = true;
       state.invoiceCreation.settlements = [];
@@ -1988,7 +2168,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       state.invoiceCreation.services = [];
       state.invoiceCreation.settlementDropdownOpen = true;
       state.invoiceCreation.settlementStatusDropdownOpen = false;
-      state.invoiceCreation.loadedSupplierId = state.supplierId;
+      state.invoiceCreation.loadedSupplierId = getInvoiceSupplierId();
       state.invoiceCreation.settlementMfspFilter = "";
 
       if (!preserveSearch) {
@@ -2000,7 +2180,21 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
       try {
         var loadedSettlements = await loadSettlementsForSupplier(supplierAtStart);
-        if (loadToken !== settlementLoadGeneration || String(state.supplierId) !== supplierAtStart) { return; }
+        if (loadToken === settlementLoadGeneration && String(getInvoiceSupplierId()) === supplierAtStart) {
+          var bookingIds = helpers.uniqueNonEmpty(loadedSettlements.map(function (row) { return helpers.getLookupId(row.Booking); }));
+          var bookingIndex = {};
+          // Widget QUERY contexts can use the older COQL limit of 50 IN
+          // values, even when newer REST APIs allow 100. Keep every booking.
+          for (var offset = 0; offset < bookingIds.length; offset += 50) {
+            if (loadToken !== settlementLoadGeneration || String(getInvoiceSupplierId()) !== supplierAtStart) { return; }
+            var ids = bookingIds.slice(offset, offset + 50).map(function (id) { return "'" + escapeCoqlValue(id) + "'"; }).join(',');
+            var bookings = await crm.coql('select id,MFSP_Reference,Deal_Name from ' + MODULES.bookings + ' where id in (' + ids + ') limit 0,200', { strict: true });
+            bookings.forEach(function (booking) { bookingIndex[String(booking.id)] = booking; });
+          }
+          if (loadToken !== settlementLoadGeneration || String(getInvoiceSupplierId()) !== supplierAtStart) { return; }
+          state.invoiceCreation.bookingsById = bookingIndex;
+        }
+        if (loadToken !== settlementLoadGeneration || String(getInvoiceSupplierId()) !== supplierAtStart) { return; }
         state.invoiceCreation.settlements = loadedSettlements;
         state.invoiceCreation.isLoadingSettlements = false;
         state.invoiceCreation.hasLoadedSettlements = true;
@@ -2011,16 +2205,17 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           renderer.showNotice("");
         }
       } catch (error) {
-        if (loadToken !== settlementLoadGeneration || String(state.supplierId) !== supplierAtStart) { return; }
+        if (loadToken !== settlementLoadGeneration || String(getInvoiceSupplierId()) !== supplierAtStart) { return; }
         resetInvoiceCreateSettlementState();
+        state.invoiceCreation.settlementLoadError = error.message || 'Please retry.';
         state.invoiceCreation.isLoadingSettlements = false;
         debugError("reloadInvoiceCreateSettlements failed", error, {
-          supplierId: state.supplierId
+          supplierId: getInvoiceSupplierId()
         });
         renderer.showError(error.message || "Could not load supplier settlements.");
         if (options && options.throwOnError) { throw error; }
       } finally {
-        if (String(state.supplierId) === supplierAtStart && (loadToken === settlementLoadGeneration || !state.invoiceCreation.isLoadingSettlements)) {
+        if (String(getInvoiceSupplierId()) === supplierAtStart && (loadToken === settlementLoadGeneration || !state.invoiceCreation.isLoadingSettlements)) {
           state.invoiceCreation.isLoadingSettlements = false;
           setInvoiceCreateLoading(false);
         }
@@ -2115,8 +2310,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         payload[INVOICE_LINE_FIELDS.settlementLookup] = { id: settlementId };
       }
 
-      if (state.supplierId) {
-        payload[INVOICE_LINE_FIELDS.supplierLookup] = { id: state.supplierId };
+      if (getInvoiceSupplierId()) {
+        payload[INVOICE_LINE_FIELDS.supplierLookup] = { id: getInvoiceSupplierId() };
       }
 
       if (bookingId) {
@@ -2205,7 +2400,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       var functionArgs = {
         invoiceId: invoiceId,
         settlementId: settlementId || "",
-        supplierId: state.supplierId || ""
+        supplierId: getInvoiceSupplierId() || ""
       };
       var failureMessage = "";
 
@@ -2295,7 +2490,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       elements.invoiceCreateVatPercent.dataset.userTouched = "";
       elements.invoiceCreateIrpfPercent.dataset.userTouched = "";
       state.invoiceCreation.lastEditedAmountMode = "gross";
-      applyInvoiceCreateSupplierTaxDefaults();
+      applyInvoiceCreateSupplierTaxDefaults(getInvoiceSupplier());
       updateInvoiceCreateComputedAmounts("gross");
       syncInvoiceCreateModeDefaults();
       setDefaultInvoiceCreateStatus();
@@ -2340,18 +2535,23 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
     async function onCreateInvoiceSubmit(event) {
       event.preventDefault();
+      if (state.invoiceCreation.standalone && (!getInvoiceSupplierId() || state.invoiceCreation.isLoadingSupplier || state.invoiceCreation.supplierSearchEditing)) {
+        renderer.showError('Select a supplier before creating the invoice or refund.');
+        if (supplierPicker) { supplierPicker.focus(); }
+        return;
+      }
       if (submitInProgress || state.isLoading) { return; }
       submitInProgress = true;
       try {
         setInvoiceCreateLoading(true, "Checking invoice...");
-        if (!isInvoiceCreateRefundMode() && state.supplierId && registration.pending(state.supplierId)) {
+        if (!isInvoiceCreateRefundMode() && getInvoiceSupplierId() && registration.pending(getInvoiceSupplierId())) {
           await registerSupplierInvoice(null);
           return;
         }
         await performInvoiceCreateSubmit(event);
       } catch (error) {
         var pending;
-        try { pending = state.supplierId && registration.pending(state.supplierId); } catch (_) { /* Keep the unreadable journal. */ }
+        try { pending = getInvoiceSupplierId() && registration.pending(getInvoiceSupplierId()); } catch (_) { /* Keep the unreadable journal. */ }
         renderer.showError((pending && pending.invoiceId ? "Invoice " + pending.invoiceId + " was created. " : "") +
           error.message + (pending ? " Use Resume invoice registration to check or complete the same invoice." : ""));
       } finally {
@@ -2381,7 +2581,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       var settlementCapacityValidation;
       var capacityMessages = [];
       var confirmedExcess = [];
-      var supplierIdAtSubmit = state.supplierId;
+      var supplierIdAtSubmit = getInvoiceSupplierId();
       var taxReviewValidationMessage;
       var validationFieldErrors;
       var additionalVatEnabled = Boolean(elements.invoiceCreateAdditionalVatEnabled && elements.invoiceCreateAdditionalVatEnabled.checked);
@@ -2417,7 +2617,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       renderer.showError("");
       clearInvoiceCreateValidationState();
 
-      if (!state.supplier || !getSelectedInvoiceCreateSettlements().length) {
+      if (!getInvoiceSupplier() || !getSelectedInvoiceCreateSettlements().length) {
         showInvoiceCreateValidationError("Select at least one supplier settlement before creating the " + recordLabel + ".", {
           settlement: "Choose the settlements you want to use for this " + recordLabel + "."
         });
@@ -2453,7 +2653,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         return;
       }
 
-      if ((getInvoiceCreateNumberValue(elements.invoiceCreateIrpfPercent.value) > 0 || additionalVatValues.irpfAmount > 0) && !isSupplierSelfEmployed(state.supplier)) {
+      if ((getInvoiceCreateNumberValue(elements.invoiceCreateIrpfPercent.value) > 0 || additionalVatValues.irpfAmount > 0) && !isSupplierSelfEmployed(getInvoiceSupplier())) {
         showInvoiceCreateValidationError("Confirm whether the vendor should be marked as self-employed before creating the " + recordLabel + ".", {
           irpfReviewed: "Confirm the self-employment prompt or reset IRPF to 0."
         });
@@ -2471,11 +2671,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
         try {
           setInvoiceCreateLoading(true, "Updating supplier self-employment...");
-          await updateSupplierSelfEmployedStatus(state.supplierId, true);
+          await updateSupplierSelfEmployedStatus(getInvoiceSupplierId(), true);
           renderAll();
         } catch (selfEmployedError) {
           debugError("updateSupplierSelfEmployedStatus failed", selfEmployedError, {
-            supplierId: state.supplierId
+            supplierId: getInvoiceSupplierId()
           });
           showInvoiceCreateValidationError("The supplier could not be marked as self-employed.", {
             irpfReviewed: "Try again or remove IRPF before creating the " + recordLabel + "."
@@ -2615,10 +2815,10 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
       renderAll();
 
-      supplierName = state.supplier.Vendor_Name || state.supplier.Name || helpers.getLookupName(state.supplier);
-      supplierCode = helpers.getCandidateValue(state.supplier, FIELD_CANDIDATES.supplier.connectionReference) || "";
+      supplierName = getInvoiceSupplier().Vendor_Name || getInvoiceSupplier().Name || helpers.getLookupName(getInvoiceSupplier());
+      supplierCode = helpers.getCandidateValue(getInvoiceSupplier(), FIELD_CANDIDATES.supplier.connectionReference) || "";
       bookingId = helpers.getLookupId(state.invoiceCreation.selectedSettlement.Booking);
-      if (isRefundMode && invoiceNumberValue && !await validateInvoiceCreateNumberUniqueness(state.supplierId, invoiceNumberValue)) {
+      if (isRefundMode && invoiceNumberValue && !await validateInvoiceCreateNumberUniqueness(getInvoiceSupplierId(), invoiceNumberValue)) {
         elements.invoiceCreateNumber.setCustomValidity(
           (isRefundMode ? "Refund reference" : "Invoice number") + " must be unique for the selected supplier."
         );
@@ -2628,7 +2828,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         return;
       }
 
-      payload.Supplier = { id: state.supplierId };
+      payload.Supplier = { id: getInvoiceSupplierId() };
       payload.Supplier_Name = supplierName;
       payload.Supplier_Code = supplierCode;
       payload[getResolvedInvoiceCreateFieldApi("settlementLookup", "Supplier_Settlement")] = { id: state.invoiceCreation.selectedSettlement.id };
@@ -2648,8 +2848,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       payload[getResolvedInvoiceCreateFieldApi("reimbursableExpense", "Reimbursable_Expense")] = computedAmounts.reimbursableExpense;
       payload[getResolvedInvoiceCreateFieldApi("invoiceTotal", "Invoice_Total")] = computedAmounts.invoiceTotal;
       payload[getResolvedInvoiceCreateFieldApi("totalPayableAmount", "Total_Payable_Amount")] = computedAmounts.totalPayableAmount;
-      vendorEzusSupplierReference = String(helpers.getCandidateValue(state.supplier, FIELD_CANDIDATES.supplier.ezusReference) || "").trim();
-      vendorAccountingReference = String(helpers.getCandidateValue(state.supplier, FIELD_CANDIDATES.supplier.accounting) || "").trim();
+      vendorEzusSupplierReference = String(helpers.getCandidateValue(getInvoiceSupplier(), FIELD_CANDIDATES.supplier.ezusReference) || "").trim();
+      vendorAccountingReference = String(helpers.getCandidateValue(getInvoiceSupplier(), FIELD_CANDIDATES.supplier.accounting) || "").trim();
 
       if (vendorEzusSupplierReference || state.invoiceCreation.selectedSettlement.Ezus_Supplier_Reference) {
         payload[getResolvedInvoiceCreateFieldApi("ezusReference", "Ezus_Supplier_Reference")] = vendorEzusSupplierReference || state.invoiceCreation.selectedSettlement.Ezus_Supplier_Reference;
@@ -2679,7 +2879,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       setInvoiceCreateLoading(true, isRefundMode ? "Creating refund..." : "Creating invoice...");
 
       if (!isRefundMode) {
-        if (state.supplierId !== supplierIdAtSubmit) { throw new Error("The supplier changed. Reopen the invoice form before saving."); }
+        if (getInvoiceSupplierId() !== supplierIdAtSubmit) { throw new Error("The supplier changed. Reopen the invoice form before saving."); }
         await registerSupplierInvoice(payload, settlementAllocations, confirmedExcess, selectedDocumentFile);
         return;
       }
@@ -2754,6 +2954,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         }
 
         await refreshInvoicesAfterCreate(createdId);
+        var completedSupplier = getInvoiceSupplier();
+        var completedMode = state.invoiceCreation.mode;
+        rememberCreatedInvoiceType(getInvoiceSupplierId(), completedMode, getInvoiceCreateSelectedTypeValue());
         resetInvoiceCreateFormAfterCreate();
         await reloadInvoiceCreateSettlements();
         state.invoiceCreation.isOpen = false;
@@ -2778,6 +2981,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           tone: "success"
         });
         preserveNoticeOnExit = true;
+        showInvoiceCreatedDialog(completedSupplier, completedMode, [attachmentErrorMessage, settlementUpdateMessage, invoiceSettlementAllocationMessage].filter(Boolean).join(" "));
         if (attachmentErrorMessage) {
           renderer.showError(attachmentErrorMessage);
         }
@@ -2816,7 +3020,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         renderAll();
       } catch (error) {
         debugError("onInvoiceCreateSettlementRefreshClick failed", error, {
-          supplierId: state.supplierId
+          supplierId: getInvoiceSupplierId()
         });
         renderer.showError(error.message || "Could not refresh settlements.");
       }
@@ -3071,7 +3275,19 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       global.document.addEventListener("click", onDocumentClickCloseInvoiceCreateSettlementStatusDropdown);
     }
 
+    if (ns.createInvoiceSupplierPicker && elements.invoiceCreateSupplierPicker) {
+      supplierPicker = ns.createInvoiceSupplierPicker({
+        host: elements.invoiceCreateSupplierPicker,
+        search: function (query) { return deps.searchSuppliers(query); },
+        onSelect: selectInvoiceSupplier,
+        getSelected: getInvoiceSupplier,
+        isBusy: function () { return submitInProgress || state.isLoading || state.invoiceCreation.isLoadingSupplier; },
+        onEditing: function (editing) { state.invoiceCreation.supplierSearchEditing = editing; refreshInvoiceCreateActionState(); }
+      });
+    }
+
     return {
+      selectSupplier: selectInvoiceSupplier,
       bindEvents: bindEvents,
       refreshActionState: refreshInvoiceCreateActionState,
       openPanel: openCreateInvoicePanel,

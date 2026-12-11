@@ -1,0 +1,143 @@
+.booking-closure-popup { padding: 16px; }
+.booking-closure-popup .booking-closure-frame { width: calc(100vw - 32px); max-width: none; }
+.booking-closure-frame > .booking-closure-card { height: calc(100dvh - 32px); max-height: none; padding: 0; overflow: hidden; }
+.booking-closure-card > .booking-closure-header { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0; padding: 14px 20px; flex: 0 0 auto; }
+.booking-closure-header .booking-actions-eyebrow { display: none; }
+.booking-closure-header h2 { font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.booking-closure-header .booking-closure-accounting-rep { margin-top: 3px; }
+.booking-closure-header .closure-header-menu-items { right: 0; z-index: 20; }
+.booking-closure-card > #booking-closure-content { flex: 1 1 0; min-height: 0; overflow: hidden; display: block; }
+.cw-layout { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 420px); }
+.cw-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.cw-tabs { display: flex; flex: 0 0 auto; gap: 4px; padding: 0 16px; border-bottom: 1px solid #dfe6ed; background: #fff; }
+.cw-tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 13px 10px 11px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #64748b; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.cw-tabs button[aria-selected="true"] { color: #174e82; border-bottom-color: #2563a6; }
+.cw-tabs button span { font-size: 11px; line-height: 1.5; padding: 1px 6px; border-radius: 12px; background: #eef2f6; color: #475569; }
+.cw-tabs button:focus-visible, .cw-pending-link:focus-visible { outline: 2px solid #315bce; outline-offset: -3px; border-radius: 4px; }
+.cw-panels { flex: 1; min-height: 0; position: relative; }
+.cw-panel { box-sizing: border-box; height: 100%; min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; scrollbar-gutter: stable; }
+.cw-panel[hidden] { display: none !important; }
+.cw-panel:focus-visible { outline: 2px solid #315bce; outline-offset: -2px; }
+.cw-aside { min-height: 0; min-width: 0; padding: 12px; overflow-y: auto; overscroll-behavior: contain; border-left: 1px solid #dfe6ed; background: #f8fafc; scrollbar-gutter: stable; }
+.cw-aside section + section { margin-top: 10px; }
+.cw-aside h3 { margin: 0 0 8px; color: #334155; font-size: 12px; font-weight: 700; }
+.cw-financial-block { padding: 12px; border: 1px solid #dfe6ed; border-radius: 8px; background: #fff; }
+.cw-financial-block.cw-result { background: #eff6ff; border-color: #cdddf3; }
+.cw-financial-block.cw-result h3 { color: #1e40af; }
+.cw-aside :is(.cw-tasks,.cw-review,.cw-completed) { padding: 10px 4px 0; border-top: 1px solid #dfe6ed; }
+.cw-aside dl { margin: 0; }
+.cw-money-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, .95fr); gap: 10px; align-items: baseline; margin: 7px 0; font-size: 12px; }
+.cw-money-row dt { color: #64748b; }
+.cw-money-row dd { margin: 0; text-align: right; color: #172f46; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cw-money-row dd small { display: block; max-width: 180px; margin-top: 4px; color: #8a570e; font-size: 11px; font-weight: 400; line-height: 1.5; }
+.cw-money-row.cw-primary-amount { display: block; margin: 0 0 10px; }
+.cw-primary-amount dt { margin-bottom: 4px; }
+.cw-primary-amount dd { font-size: 21px; line-height: 1.3; text-align: left; }
+.cw-result .cw-primary-amount dd { font-size: 26px; color: #1e40af; }
+.cw-primary-amount dd small { max-width: none; margin-top: 5px; }
+.cw-money-row.is-zero-balance dd { color: #16a34a; }
+.cw-money-row.is-outstanding-balance dd { color: #dc2626; }
+.cw-expense-reviewed dd small { color: #176444; }
+.cw-expense-pending dd small { color: #985007; }
+.cw-aside details { margin-top: 12px; }
+.cw-aside summary { color: #315b91; font-size: 12px; cursor: pointer; }
+.cw-provisional { display: inline-block; margin-bottom: 3px; padding: 3px 7px; background: #fff4d8; border-radius: 5px; color: #89550b; font-size: 11px; }
+.cw-pending-link { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 0; border: 0; background: transparent; color: #315b91; font: inherit; text-align: left; cursor: pointer; font-size: 12px; }
+.cw-pending-link:hover span { text-decoration: underline; }
+.cw-pending-link strong { white-space: nowrap; }
+.cw-muted { color: #64748b; font-size: 12px; line-height: 1.5; }
+.cw-review > strong { display: block; color: #334155; font-size: 14px; }
+.cw-review progress { width: 100%; height: 6px; margin-top: 10px; accent-color: #248a72; }
+.cw-completed > strong { color: #176444; font-size: 13px; }
+.cw-completed p { font-size: 12px; line-height: 1.5; color: #53636e; }
+.cw-filters { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 0 0 12px; background: #fff; }
+.cw-filters .booking-closure-legend { flex: 1 1 400px; margin: 0; gap: 6px; }
+.cw-review-switch { display: inline-flex; flex: 0 0 auto; margin-left: auto; padding: 3px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f1f5f9; }
+.cw-review-switch button { padding: 6px 9px; border: 0; border-radius: 5px; background: transparent; color: #64748b; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.cw-review-switch button[aria-pressed="true"] { background: #fff; color: #174e82; box-shadow: 0 1px 3px #172f4626; font-weight: 600; }
+.cw-review-switch button:focus-visible { outline: 2px solid #315bce; outline-offset: 1px; }
+.cw-review-label { display: block; margin-top: 4px; font-size: 11px; }
+.cw-panel .cw-review-cell { text-align: center !important; }
+.cw-filters .booking-closure-legend button { font-size: 11px; padding: 6px 9px; }
+.cw-filters .booking-closure-legend button.is-active { outline: 1px solid currentColor; outline-offset: 1px; }
+.cw-panel .booking-closure-table-wrap { height: auto; max-height: none; overflow: visible; border-radius: 8px; }
+.cw-panel .booking-closure-table-wrap .results-table { width: 100% !important; min-width: 0; table-layout: fixed; }
+.cw-panel .booking-closure-table-wrap .results-table :is(th,td) { white-space: normal; overflow-wrap: anywhere; padding: 10px 8px; font-size: 12px; text-align: right; }
+.cw-panel .booking-closure-table-wrap .results-table th:first-child { width: 29%; }
+.cw-panel .booking-closure-table-wrap .results-table :is(th,td):first-child { text-align: center; }
+.cw-panel .booking-closure-table-wrap .results-table th:last-child { width: 16%; }
+.cw-panel .booking-closure-table-wrap thead th { position: sticky; top: 0; z-index: 2; background: #f8fafc; }
+.cw-panel .booking-closure-row { cursor: pointer; }
+.cw-panel .booking-closure-row .is-loss { color: #985007; }
+.cw-panel .booking-closure-settlement-cell > br { display: none; }
+.cw-panel .booking-closure-settlement-cell > strong { display: block; margin-bottom: 3px; }
+.cw-open-settlement { display: block; margin: 0 auto 3px; padding: 0; border: 0; background: transparent; color: #172f46; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
+.cw-open-settlement:hover { color: #2563a6; text-decoration: underline; }
+.cw-open-settlement:focus-visible { outline: 2px solid #315bce; outline-offset: 3px; }
+.cw-panel .closure-settlement-line { display: flex; justify-content: center; align-items: center; gap: 4px; width: auto; max-width: 100%; margin: 2px 0 0; font-size: 10px; text-align: center; }
+.cw-panel .closure-settlement-line + br + .table-inline-secondary { display: block; margin-top: 2px; font-size: 10px; }
+.cw-panel .closure-review-control { font-size: 11px; max-width: 100%; border-radius: 6px; padding: 5px 7px; }
+.cw-financial-status { display: block; margin-top: 4px; font-size: 10px; line-height: 1.4; color: #64748b; }
+.cw-financial-status.is-ok { color: #166534; }
+.cw-financial-status.is-pending { color: #92400e; }
+.cw-financial-status.is-alert { color: #b91c1c; }
+.cw-panel .booking-refunds { margin: 0; padding: 0; border: 0; scroll-margin: 0; }
+.cw-panel .refunds-table-wrap { max-height: none; overflow: visible; }
+.cw-panel .refunds-table-wrap table { table-layout: fixed; }
+.cw-panel .refunds-table-wrap :is(td,th) { white-space: normal; overflow-wrap: anywhere; }
+.cw-panel .refunds-table-wrap th { position: sticky; top: 0; z-index: 2; }
+.cw-history h3 { margin-top: 0; font-size: 16px; }
+.cw-history article { border-left: 2px solid #dfe6ed; padding: 0 0 12px 14px; margin: 16px 0; }
+.cw-history :is(p,small) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+.cw-history small { display: block; color: #64748b; }
+.cw-blocking-message { padding: 12px; color: #a1302c; background: #fff0ef; border-radius: 6px; }
+.cw-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-top: 1px solid #dfe6ed; background: #fff; }
+.cw-footer #booking-closure-billing { display: flex; flex: 1; align-items: center; gap: 14px; padding: 0; margin: 0; border: 0; min-width: 0; }
+.cw-footer #booking-closure-invoice-status { flex: 1; font-size: 12px; line-height: 1.5; color: #53636e; }
+.cw-footer .booking-closure-workflow { padding: 0; margin: 0; border: 0; background: none; }
+.cw-footer :is(.closure-progress,.closure-workflow-audit) { display: none; }
+.cw-footer .closure-workflow-row { display: block; }
+.cw-footer .closure-workflow-actions { flex-wrap: nowrap; }
+.cw-footer .closure-block-popover { top: auto; bottom: calc(100% + 10px); }
+.cw-footer .booking-closure-error { max-width: 380px; }
+.booking-closure-card[data-cw-completed="false"] .cw-footer #booking-closure-invoice-trip { display: none; }
+.cw-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.cw-detail-actions .button { font-size: 12px; }
+@media (max-width: 600px) { .cw-footer .closure-workflow-actions { flex-wrap: wrap; } }
+@media (max-width: 1050px) { .cw-layout { grid-template-columns: minmax(0, 1fr) 260px; } .cw-aside { padding: 12px; } .cw-tabs { padding: 0 8px; gap: 0; } .cw-tabs button { padding-left: 7px; padding-right: 7px; font-size: 12px; } .cw-panel { padding: 12px; } .cw-filters { top: -12px; } }
+@media (max-width: 700px) { .booking-closure-popup { padding: 8px; } .booking-closure-popup .booking-closure-frame { width: calc(100vw - 16px); } .booking-closure-frame > .booking-closure-card { height: calc(100dvh - 16px); } .cw-layout { grid-template-columns: minmax(0, 1fr) 190px; } .cw-aside { padding: 10px; } .cw-tabs { overflow-x: auto; } .cw-tabs button { flex-shrink: 0; } .cw-panel { padding: 8px; } .cw-money-row { grid-template-columns: 1fr; gap: 2px; } .cw-money-row dd { text-align: left; } .cw-footer { padding: 10px; flex-wrap: wrap; gap: 8px; } .cw-footer #booking-closure-billing { flex-basis: 100%; } .cw-panel .booking-closure-table-wrap .results-table { min-width: 560px; } .cw-panel[data-cw-panel="settlements"] { overflow: auto; } .booking-closure-header h2 { font-size: 15px; } }
+@media (max-width: 480px) { .cw-layout { grid-template-columns: minmax(0, 1fr) 160px; } .cw-aside { padding: 6px; } .cw-financial-block { padding: 8px; } .cw-primary-amount dd { font-size: 18px; } .cw-result .cw-primary-amount dd { font-size: 21px; } }
+
+.cw-panel .booking-closure-table-wrap .results-table td.cw-supplier-actions { position: relative; padding-left: 50px; padding-right: 50px; }
+.cw-row-actions { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); text-align: left; }
+.cw-row-actions .booking-closure-actions summary { min-width: 26px; }
+.accounting-widget .booking-closure-actions[open] > .cw-action-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+.cw-money-row.cw-customer-balance { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e4e7ec; }
+.cw-customer-balance dt { margin-bottom: 5px; }
+.cw-customer-balance dd { font-size: 26px; line-height: 1.3; text-align: left; }
+
+/* Supplier cost comparison and compact outstanding balance. */
+.cw-cost-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.cw-cost-heading h3 { margin: 3px 0 0; }
+.cw-payment-match { display: grid; justify-items: end; gap: 2px; padding-left: 12px; border-left: 1px solid #e2e8f0; text-align: right; }
+.cw-payment-match > span:first-child { color: #64748b; font-size: 10px; }
+.cw-payment-match strong { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.cw-payment-match.is-matched strong { color: #16a34a; }
+.cw-payment-match.is-different strong { color: #dc2626; }
+.cw-payment-match.is-pending strong, .cw-payment-match small { color: #92610c; }
+.cw-payment-match small { font-size: 9px; }
+.cw-payment-description { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cw-aside dl.cw-payment-comparison { padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; }
+.cw-payment-comparison .cw-comparison-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; margin: 9px 0; }
+.cw-comparison-amount dt { color: #475569; font-size: 11px; }
+.cw-comparison-amount dd { font-size: 20px; font-weight: 600; line-height: 1.3; text-align: right; letter-spacing: -.025em; }
+@media (max-width: 700px) { .cw-payment-comparison .cw-comparison-amount { grid-template-columns: 1fr; gap: 3px; } .cw-cost-heading { gap: 5px; } .cw-payment-match { padding-left: 6px; } .cw-payment-match strong { font-size: 14px; } }
+@media (max-width: 480px) { .cw-comparison-amount dd { font-size: 18px; } }

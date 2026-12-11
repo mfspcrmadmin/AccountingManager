@@ -25,6 +25,7 @@ var ns = global.AccountingManagerApp;
     var saved = event.detail;
     function update(record) { if (record && String(record.id) === saved.id) { record.Cuenta_Contable = saved.account || null; } }
     update(state.supplier);
+    update(state.invoiceCreation.supplier);
     (state.recentSuppliers || []).forEach(update);
     Object.keys(state.supplierIndex || {}).forEach(function (key) { update(state.supplierIndex[key]); });
     renderAll();
@@ -227,7 +228,10 @@ var ns = global.AccountingManagerApp;
     "Total_Refund_Amount",
     "Total_Requested_Amount",
     "Final_Commission",
-    "Accounting_Rep"
+    "Accounting_Rep",
+    "Accounting_Rep.first_name",
+    "Accounting_Rep.last_name",
+    "Account_Name.Account_Name"
   ];
   var BOOKING_BROWSER_PAGE_FIELDS = [
     "id",
@@ -241,7 +245,10 @@ var ns = global.AccountingManagerApp;
     "IATA_Code",
     "Stage",
     "Travellers_Number",
-    "Accounting_Rep"
+    "Accounting_Rep",
+    "Accounting_Rep.first_name",
+    "Accounting_Rep.last_name",
+    "Account_Name.Account_Name"
   ];
   var SETTLEMENT_FIELDS = [
     "id",
@@ -273,6 +280,7 @@ var ns = global.AccountingManagerApp;
     "FID In Review",
     "Review Done",
     "On Tour",
+    "24h Review",
     "Trip Accounting Closure",
     "Cancelled",
     "Cancelled W/Charges",
@@ -556,6 +564,15 @@ var ns = global.AccountingManagerApp;
   var canUseBookingSearchFallback = remoteDataModule.canUseBookingSearchFallback;
   var loadBookingSearchFallbackPage = remoteDataModule.loadBookingSearchFallbackPage;
   var bookingsModule = ns.createBookingsModule({
+    recordClosureHistory: async function (booking, previousStatus, nextStatus) {
+      var email = await getCurrentUserEmail();
+      if (!email) throw new Error('Current user could not be verified for the closure history.');
+      var note = { Parent_Id: String(booking.id), '$se_module': MODULES.bookings, Note_Title: 'Trip closure status changed',
+        Note_Content: previousStatus + ' → ' + nextStatus + '\nChanged by: ' + email + '\nRecorded at: ' + new Date().toISOString() };
+      var response = await crm.insertRecord('Notes', note);
+      if (!response || !response.data || response.data.length !== 1 || response.data[0].code !== 'SUCCESS') throw new Error('Closure history note was not confirmed.');
+      return Object.assign({}, note, { id: response.data[0].details && response.data[0].details.id, Created_By: { name: email }, Created_Time: new Date().toISOString() });
+    },
     reviewClosure: function (load) { return closureReviewDialog.review(load); },
     verifyClosureReview: function (load, evidence) { return closureReviewDialog.verify(load, evidence); },
     onClosureRendered: function () { if (closureConsistency) closureConsistency.place(); },
@@ -563,6 +580,7 @@ var ns = global.AccountingManagerApp;
     MODULES: MODULES,
     FIELD_CANDIDATES: FIELD_CANDIDATES,
     BOOKING_STAGE_FILTER_OPTIONS: BOOKING_STAGE_FILTER_OPTIONS,
+    getModuleFields: getModuleFields,
     BOOKING_BROWSER_PAGE_FIELDS: BOOKING_BROWSER_PAGE_FIELDS,
     SYNC_PROJECT_FROM_EZUS_FUNCTION: SYNC_PROJECT_FROM_EZUS_FUNCTION,
     RECALCULATE_SUPPLIER_SETTLEMENTS_FOR_BOOKING_FUNCTION: RECALCULATE_SUPPLIER_SETTLEMENTS_FOR_BOOKING_FUNCTION,
@@ -622,7 +640,23 @@ var ns = global.AccountingManagerApp;
   var onBookingClosureSettlementClick = bookingsModule.onClosureSettlementClick;
   var loadBookingsBrowserData = bookingsModule.loadBrowserData;
   var buildBookingsView = bookingsModule.buildView;
+  var supplierMfspWorkspace = ns.createSupplierMfspWorkspace({
+    getRecord: function (module, recordId) { return crm.getRecord(module, recordId); },
+    state: state, elements: elements, helpers: helpers, document: document,
+    root: document.getElementById('supplier-mfsp-workspace'),
+    fetchPage: function (module, fields, query) { return loadCoqlPage(module, fields, query); },
+    debugError: debugError,
+    openDetail: function (type, recordId) { return openSupplierActivityDetail(type, recordId); },
+    openLetter: function (paymentId) { return supplierActivityModule.openSupplierPaymentLetterPreview(paymentId); },
+    exportRows: function (headers, rows, tab) {
+      var xml = buildSpreadsheetWorkbookXml('Supplier activity', headers, rows.map(function (row) {
+        return row.map(function (value) { return { value: value, type: 'String' }; });
+      }));
+      downloadFileFromText(sanitizeDownloadFileName((state.supplier.Vendor_Name || 'supplier') + '-' + tab) + '.xls', 'application/vnd.ms-excel;charset=utf-8', xml);
+    }
+  });
   var supplierActivityModule = ns.createSupplierActivityModule({
+    mfspWorkspace: supplierMfspWorkspace,
     document: document,
     loadPaymentLetterAllocations: function (paymentId, supplierId) {
       return loadRecordsByCoql(MODULES.payAllocations, PAY_ALLOCATION_FIELDS, {
@@ -704,6 +738,8 @@ var ns = global.AccountingManagerApp;
     onInvoiceRequested: bookingsModule.onInvoiceRequested
   });
   var refreshSupplierRelatedActivity = supplierActivityModule.refreshSupplierRelatedActivity;
+  var refreshSupplierPayments = supplierActivityModule.refreshSupplierPayments;
+  var refreshSupplierInvoices = supplierActivityModule.refreshSupplierInvoices;
   var onSelectedPaymentSendLetterClick = supplierActivityModule.onSelectedPaymentSendLetterClick;
   var onSupplierInvoicesExportClick = supplierActivityModule.onSupplierInvoicesExportClick;
   var onSupplierPaymentsExportClick = supplierActivityModule.onSupplierPaymentsExportClick;
@@ -835,8 +871,8 @@ var ns = global.AccountingManagerApp;
     ensureSupplierDefaultPaymentAccountAssigned: ensureSupplierDefaultPaymentAccountAssigned,
     refreshInvoicesTabData: refreshInvoicesTabData,
     refreshPaymentsTabData: refreshPaymentsTabData,
-    loadInvoicesForSupplier: loadInvoicesForSupplier,
-    loadPaymentsForSupplier: loadPaymentsForSupplier,
+    refreshSupplierPayments: refreshSupplierPayments,
+    refreshSupplierInvoices: refreshSupplierInvoices,
     resetPaymentRelationshipIndexes: resetPaymentRelationshipIndexes,
     assertCrmMutationSucceeded: assertCrmMutationSucceeded,
     getFunctionOutputObject: getFunctionOutputObject,
@@ -962,7 +998,6 @@ var ns = global.AccountingManagerApp;
     getInvoiceCreateTypeOptionsForMode: getInvoiceCreateTypeOptionsForMode,
     getInvoiceCreateTitleText: getInvoiceCreateTitleText,
     syncInvoiceCreateModeDefaults: syncInvoiceCreateModeDefaults,
-    ensureBookingsLoaded: ensureBookingsLoaded,
     ensureInvoiceCreateFieldMetadataLoaded: ensureInvoiceCreateFieldMetadataLoaded,
     ensureInvoiceCreateSettlementStatusOptionsLoaded: ensureInvoiceCreateSettlementStatusOptionsLoaded,
     getDefaultInvoiceCreateSettlementStatusValues: getDefaultInvoiceCreateSettlementStatusValues,
@@ -992,6 +1027,20 @@ var ns = global.AccountingManagerApp;
     onInvoiceCreateDocumentFilePreviewClick: onInvoiceCreateDocumentFilePreviewClick,
     refreshInvoicesTabData: refreshInvoicesTabData,
     refreshSupplierRelatedActivity: refreshSupplierRelatedActivity,
+    searchSuppliers: function (query) { return supplierWorkspaceModule.searchSuppliers(query); },
+    invalidateSupplierActivity: function (supplierId) {
+      if (String(state.supplierId) === String(supplierId)) { state.supplierActivityNeedsRefresh = true; }
+    },
+    onPanelClosed: function () {
+      if (!state.supplierActivityNeedsRefresh || state.currentTab !== 'suppliers' || !state.supplier) { return; }
+      state.supplierActivityNeedsRefresh = false;
+      var workspace = state.supplierActivityRequests;
+      Promise.resolve().then(function () { return refreshSupplierRelatedActivity(); }).catch(function (error) {
+        debugError('Could not refresh supplier activity', error);
+      }).finally(function () {
+        if (state.supplierActivityRequests === workspace) { renderAll(); }
+      });
+    },
     getFunctionResponseResult: getFunctionResponseResult,
     getInvoiceLinePermissionHelpMessage: getInvoiceLinePermissionHelpMessage,
     getInvoiceCreateNumberValue: getInvoiceCreateNumberValue,
@@ -1018,6 +1067,7 @@ var ns = global.AccountingManagerApp;
   var resetInvoiceCreateFormAfterCreate = invoiceCreateModule.resetFormAfterCreate;
   var renderInvoiceCreateSettlementSummary = invoiceCreateModule.renderSettlementSummary;
   var supplierWorkspaceModule = ns.createSupplierWorkspaceModule({
+    onSupplierActivityReady: function () { return supplierMfspWorkspace.render(); },
     MODULES: MODULES,
     FIELD_CANDIDATES: FIELD_CANDIDATES,
     state: state,
@@ -1028,8 +1078,6 @@ var ns = global.AccountingManagerApp;
     renderAll: renderAll,
     debugError: debugError,
     closeCreateInvoicePanel: closeCreateInvoicePanel,
-    loadInvoicesForSupplier: loadInvoicesForSupplier,
-    loadPaymentsForSupplier: loadPaymentsForSupplier,
     resetInvoiceCreateSettlementState: resetInvoiceCreateSettlementState,
     resetInvoiceCreateFormAfterCreate: resetInvoiceCreateFormAfterCreate,
     applyInvoiceCreateSupplierTaxDefaults: applyInvoiceCreateSupplierTaxDefaults,
@@ -1168,6 +1216,12 @@ var ns = global.AccountingManagerApp;
     if (elements.bookingClosurePopup) {
       elements.bookingClosurePopup.addEventListener("click", bookingsModule.onClosureRebuildClick);
       elements.bookingClosurePopup.addEventListener("click", function (event) {
+        var block = event.target.closest('.closure-header-menu [data-closure-action="open-block"]');
+        if (!block) return;
+        block.closest('details').open = false;
+        bookingsModule.onClosureStatusClick(event);
+      });
+      elements.bookingClosurePopup.addEventListener("click", function (event) {
         if (event.target === elements.bookingClosurePopup) {
           closeBookingClosure();
         }
@@ -1175,13 +1229,19 @@ var ns = global.AccountingManagerApp;
     }
     if (elements.bookingClosureContent) {
       document.addEventListener("click", function (event) {
-        elements.bookingClosureContent.querySelectorAll(".booking-closure-actions[open]").forEach(function (menu) {
+        (elements.bookingClosurePopup || elements.bookingClosureContent).querySelectorAll(".booking-closure-actions[open]").forEach(function (menu) {
           if (!menu.contains(event.target) || event.target.closest("button, a[href]")) {
             menu.open = false;
           }
         });
       }, true);
       elements.bookingClosureContent.addEventListener("click", bookingsModule.onClosureCopyClick);
+      elements.bookingClosureContent.addEventListener("click", function (event) {
+        if (event.target.closest('[data-closure-refunds-open]') && elements.bookingClosureRefunds) {
+          elements.bookingClosureRefunds.scrollIntoView({ block: "start" });
+          elements.bookingClosureRefunds.focus({ preventScroll: true });
+        }
+      });
       elements.bookingClosureContent.addEventListener("click", onBookingClosureTableControlClick);
       elements.bookingClosureContent.addEventListener("change", onBookingClosureTableControlClick);
       elements.bookingClosureContent.addEventListener("click", bookingsModule.onClosureStatusClick);
@@ -1201,7 +1261,7 @@ var ns = global.AccountingManagerApp;
         if (event.target.matches('[data-closure-block-reason]')) { state.bookingClosure.blockReason = event.target.value; }
       });
       elements.bookingClosureContent.addEventListener("click", onBookingClosureSettlementClick);
-      elements.bookingClosureContent.addEventListener("click", async function (event) {
+      var onClosureInvoiceRequestClick = async function (event) {
         var target = event.target.closest("[data-booking-closure-request-invoice]");
         if (!target || target.disabled || state.bookingClosure.isSaving || state.bookingClosure.loadFailed || state.bookingClosure.booking.Closure_Status === 'Closure Completed') { return; }
         event.preventDefault();
@@ -1212,7 +1272,8 @@ var ns = global.AccountingManagerApp;
         });
         var menu = target.closest("details");
         if (menu) { menu.open = false; }
-        var previousError = elements.bookingClosureContent.querySelector("[data-invoice-request-open-error]");
+        var errorHost = target.closest('#booking-closure-detail-content') || elements.bookingClosureContent.querySelector('[data-cw-panel="settlements"]') || elements.bookingClosureContent;
+        var previousError = errorHost.querySelector("[data-invoice-request-open-error]");
         if (previousError) { previousError.remove(); }
         try {
           if (!settlement) { throw new Error("Could not find this settlement. Refresh Trip closure and try again."); }
@@ -1224,15 +1285,23 @@ var ns = global.AccountingManagerApp;
           notice.setAttribute("role", "alert");
           notice.setAttribute("data-invoice-request-open-error", "");
           notice.textContent = error.message || "Could not open the invoice request draft. Refresh the widget and try again.";
-          elements.bookingClosureContent.prepend(notice);
+          errorHost.prepend(notice);
         }
-      });
+      };
+      elements.bookingClosureContent.addEventListener("click", onClosureInvoiceRequestClick);
     }
     if (elements.bookingClosureDetailClose) {
       elements.bookingClosureDetailClose.addEventListener("click", closeBookingClosureDetail);
     }
-    if (elements.bookingClosureDetailContent) {
-      elements.bookingClosureDetailContent.addEventListener("click", bookingsModule.onClosureCopyClick);
+    if (elements.bookingClosureDetailPopup) {
+      elements.bookingClosureDetailPopup.addEventListener("click", bookingsModule.onClosureCopyClick);
+      elements.bookingClosureDetailPopup.addEventListener("click", bookingsModule.onClosureRebuildClick);
+      elements.bookingClosureDetailPopup.addEventListener("click", async function (event) {
+        if (!event.target.closest('[data-booking-closure-review-settlement-id]')) return;
+        await onBookingClosureReviewClick(event);
+        bookingsModule.renderClosureDetail();
+      });
+      if (onClosureInvoiceRequestClick) elements.bookingClosureDetailPopup.addEventListener("click", onClosureInvoiceRequestClick);
     }
     if (elements.bookingClosureDetailPopup) {
       elements.bookingClosureDetailPopup.addEventListener("click", function (event) {
@@ -1722,6 +1791,12 @@ var ns = global.AccountingManagerApp;
       renderer.showError("");
       await openCreateInvoicePanel(INVOICE_CREATE_MODES.invoice);
     });
+    if (elements.quickCreateInvoice) {
+      elements.quickCreateInvoice.addEventListener('click', function () { openCreateInvoicePanel(INVOICE_CREATE_MODES.invoice, { standalone: true }); });
+    }
+    if (elements.quickCreateRefund) {
+      elements.quickCreateRefund.addEventListener('click', function () { openCreateInvoicePanel(INVOICE_CREATE_MODES.refund, { standalone: true }); });
+    }
     if (elements.createRefundFromSupplier) {
       elements.createRefundFromSupplier.addEventListener("click", async function () {
         if (!state.supplierId) {
@@ -1764,11 +1839,25 @@ var ns = global.AccountingManagerApp;
     elements.supplierInfoTabAddress.addEventListener("click", function () {
       setSupplierInfoTab("address");
     });
+    if (elements.supplierHistoryPagination) {
+      elements.supplierHistoryPagination.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-load-supplier-history-more]');
+        if (button) { supplierActivityModule.loadMore(button.getAttribute('data-load-supplier-history-more')).catch(function () {}); }
+      });
+    }
+    elements.supplierInvoicesEmpty.addEventListener('click', function (event) {
+      if (event.target.closest('[data-load-supplier-invoices]')) {
+        supplierActivityModule.loadInvoices().catch(function () {});
+      }
+    });
     elements.supplierRelatedTabInvoices.addEventListener("click", function () {
       setSupplierActivityTab("invoices");
     });
     elements.supplierRelatedTabPayments.addEventListener("click", function () {
       setSupplierActivityTab("payments");
+    });
+    document.getElementById('supplier-related-tab-mfsp').addEventListener('click', function () {
+      setSupplierActivityTab('mfsp');
     });
     elements.supplierExportInvoices.addEventListener("click", onSupplierInvoicesExportClick);
     elements.supplierExportPayments.addEventListener("click", onSupplierPaymentsExportClick);
@@ -3188,6 +3277,9 @@ var ns = global.AccountingManagerApp;
       if (state.supplierId === normalizedSupplierId) {
         state.supplier = refreshedSupplier;
       }
+      if (state.invoiceCreation.supplier && String(state.invoiceCreation.supplier.id) === normalizedSupplierId) {
+        state.invoiceCreation.supplier = refreshedSupplier;
+      }
 
       state.recentSuppliers = (state.recentSuppliers || []).map(function (supplier) {
         return String(supplier && supplier.id || "") === normalizedSupplierId ? refreshedSupplier : supplier;
@@ -3640,19 +3732,19 @@ var ns = global.AccountingManagerApp;
   }
 
 
-  function getSupplierDestinationValue() {
-    var rawDestination = helpers.firstValue(state.supplier, ["Destination"]);
+  function getSupplierDestinationValue(supplier) {
+    var rawDestination = helpers.firstValue(supplier === undefined ? state.supplier : supplier, ["Destination"]);
     return helpers.normalizeDestinationValue(typeof rawDestination === "object" ? helpers.getLookupName(rawDestination) : rawDestination);
   }
 
-  function applyInvoiceCreateSupplierTaxDefaults() {
-    var destination = getSupplierDestinationValue();
+  function applyInvoiceCreateSupplierTaxDefaults(supplier) {
+    var destination = getSupplierDestinationValue(supplier);
     var vatDefault = "";
 
     if (destination.indexOf("portugal") !== -1) {
       vatDefault = "23";
     } else if (destination.indexOf("spain") !== -1) {
-      vatDefault = "21";
+      vatDefault = helpers.supplierHasReducedInvoiceVat(supplier === undefined ? state.supplier : supplier) ? "10" : "21";
     }
 
     if (!elements.invoiceCreateVatPercent.dataset.userTouched) {
@@ -4081,7 +4173,6 @@ var ns = global.AccountingManagerApp;
       moduleFieldMetadataCache[moduleName] = fields;
       return fields;
     } catch (error) {
-      moduleFieldMetadataCache[moduleName] = null;
       return null;
     }
   }
@@ -4096,7 +4187,7 @@ var ns = global.AccountingManagerApp;
 
     try {
       fields = await getModuleFields(moduleName);
-      fields = Array.isArray(fields) ? fields : [];
+      if (!Array.isArray(fields)) { return null; }
       fields.forEach(function (field) {
         if (field && field.api_name) {
           apiIndex[field.api_name] = true;
@@ -4105,7 +4196,6 @@ var ns = global.AccountingManagerApp;
       moduleFieldApiCache[moduleName] = apiIndex;
       return apiIndex;
     } catch (error) {
-      moduleFieldApiCache[moduleName] = null;
       return null;
     }
   }
@@ -4131,6 +4221,9 @@ var ns = global.AccountingManagerApp;
     }
 
     filteredFields = requestedFields.filter(function (fieldApi) {
+      if (moduleName === MODULES.bookings && /^(Accounting_Rep\.(first_name|last_name)|Account_Name\.Account_Name)$/.test(fieldApi)) {
+        return Boolean(availableFields[fieldApi.split(".")[0]]);
+      }
       if (moduleName === MODULES.invoices && /^Supplier\.(Destination|Is_Self_Employed)$/.test(fieldApi)) {
         return Boolean(availableFields.Supplier);
       }
@@ -4522,7 +4615,7 @@ var ns = global.AccountingManagerApp;
     }
 
     if (state.supplierId) {
-      state.supplierPayments = await loadPaymentsForSupplier(state.supplierId);
+      await refreshSupplierPayments();
     }
   }
 
@@ -4910,7 +5003,7 @@ var ns = global.AccountingManagerApp;
     var allocations;
     var invoices;
     if (!paymentId || !payment) { feedbackRenderer.showError("Select a payment first."); return; }
-    if (getReliablePaymentDeletion().pending(paymentId)) { feedbackRenderer.showError("Finish the pending payment deletion before editing allocations."); return; }
+    if (await getReliablePaymentDeletion().pending(paymentId)) { feedbackRenderer.showError("Finish the pending payment deletion before editing allocations."); return; }
     if (isPaymentAllocationEditingLocked(payment) || isPostedAccountingEntry(await getPaymentAccountingEntryForAllocationEdit(paymentId))) { feedbackRenderer.showError("This payment is locked. Create a reversal instead."); return; }
     state.paymentAllocationManager.isOpen = true;
     state.paymentAllocationManager.isLoading = true;
@@ -5021,7 +5114,7 @@ var ns = global.AccountingManagerApp;
     var storageKey = "accounting-manager:payment-allocation-edit:v1:" + manager.paymentId;
     showPaymentAllocationFeedback("loading", "Updating allocations and related balances..."); renderPaymentAllocationManager();
     try {
-      if (getReliablePaymentDeletion().pending(manager.paymentId)) { throw new Error("Finish the pending payment deletion before editing allocations."); }
+      if (await getReliablePaymentDeletion().pending(manager.paymentId)) { throw new Error("Finish the pending payment deletion before editing allocations."); }
       var capabilitiesResponse = await crm.executeFunction(MANAGE_SUPPLIER_PAYMENT_ALLOCATIONS_FUNCTION, { supplierPaymentId: "capabilities", allocationsDataString: "{}" });
       var capabilities = getFunctionOutputObject(capabilitiesResponse);
       if (!capabilities || capabilities.consistency_version !== 2) { throw new Error("The payment consistency update must be deployed in CRM before saving allocations."); }
@@ -5148,15 +5241,14 @@ var ns = global.AccountingManagerApp;
     state.paymentUndo.isLoading = true;
     state.paymentUndo.isBusy = false;
     state.paymentUndo.mode = "confirmation";
-    state.paymentUndo.operationRecords = JSON.parse(global.sessionStorage.getItem("accountingManager.paymentUndo.operations." + paymentId) || "null");
+    state.paymentUndo.operationRecords = null;
     state.paymentUndo.paymentId = paymentId;
     state.paymentUndo.allocations = [];
     state.paymentUndo.resultMessage = "";
     renderPaymentUndoConfirmation();
 
     try {
-      var savedDeletion = getReliablePaymentDeletion().pending(paymentId);
-      allocations = savedDeletion ? savedDeletion.links : await crm.searchRecord(MODULES.payAllocations, "(Supplier_Payment:equals:" + paymentId + ")");
+      allocations = await crm.searchRecord(MODULES.payAllocations, "(Supplier_Payment:equals:" + paymentId + ")");
     } catch (error) {
       debugError("load payment allocations for undo confirmation failed", error, { paymentId: paymentId });
       allocations = getSelectedPaymentAllocations(paymentId);
@@ -5205,7 +5297,7 @@ var ns = global.AccountingManagerApp;
       undo.resultMessage = "Payment undone. " + result.deletedAllocationCount + " allocations removed; invoices, sources, settlements and service statuses updated.";
     } catch (error) {
       undo.mode = "error";
-      undo.resultMessage = "The payment undo is incomplete. " + error.message + " Retry to resume the same operation.";
+      undo.resultMessage = "The payment undo is incomplete. " + error.message + " Check the current CRM state before continuing.";
     } finally { undo.isBusy = false; renderPaymentUndoConfirmation(); renderAll(); }
   }
 
@@ -5857,6 +5949,7 @@ var ns = global.AccountingManagerApp;
     var feedbackRenderer = renderer.withFeedbackTarget("suppliers");
     var response;
     var result;
+    var supplierId = String(state.supplierId || "");
 
     if (!state.supplierId) {
       feedbackRenderer.showError("Load a supplier first.");
@@ -5865,10 +5958,12 @@ var ns = global.AccountingManagerApp;
 
     feedbackRenderer.showError("");
     feedbackRenderer.setLoading(true, "Syncing supplier from Ezus...");
+    state.supplierSync = { id: supplierId, isLoading: true, error: "" };
+    renderAll();
 
     try {
       response = await crm.executeFunction(SYNC_SUPPLIER_FROM_EZUS_FUNCTION, {
-        supplierId: state.supplierId
+        supplierId: supplierId
       });
       result = getFunctionResponseResult(response);
 
@@ -5876,7 +5971,10 @@ var ns = global.AccountingManagerApp;
         throw new Error(result.message || "Supplier sync from Ezus failed.");
       }
 
-      state.supplier = await crm.getRecord(MODULES.suppliers, state.supplierId);
+      var syncedSupplier = await crm.getRecord(MODULES.suppliers, supplierId);
+      if (String(state.supplierId) !== supplierId) { return; }
+      state.supplier = syncedSupplier;
+      state.supplierSync.result = result.message || "Completed";
 
       if (state.supplier) {
         cacheSupplierLookup(state.supplier);
@@ -5888,6 +5986,8 @@ var ns = global.AccountingManagerApp;
         tone: "success"
       });
     } catch (error) {
+      if (String(state.supplierId) !== supplierId) { return; }
+      state.supplierSync.error = error.message || "Could not sync the supplier from Ezus.";
       debugError("onSyncSupplierWithEzusClick failed", error, {
         functionName: SYNC_SUPPLIER_FROM_EZUS_FUNCTION,
         supplierId: state.supplierId
@@ -5896,12 +5996,21 @@ var ns = global.AccountingManagerApp;
       feedbackRenderer.showError(error.message || "Could not sync the supplier from Ezus.");
       renderAll();
     } finally {
+      if (state.supplierSync && state.supplierSync.id === supplierId) { state.supplierSync.isLoading = false; }
       feedbackRenderer.setLoading(false);
+      renderAll();
     }
   }
 
   async function ensureTabDataLoaded(tabName) {
-    if (tabName === "bookings") { return loadBookingsBrowserData({ filters: state.views.bookings.appliedFilters || state.views.bookings.filters }); }
+    if (tabName === "suppliers" && state.supplier && state.supplierActivityNeedsRefresh) {
+      state.supplierActivityNeedsRefresh = false;
+      await refreshSupplierRelatedActivity();
+      renderAll();
+    }
+    if (tabName === "suppliers" && state.supplier) { return supplierMfspWorkspace.render(); }
+    // Booking searches are explicit: opening or returning to the tab must not query CRM.
+    if (tabName === "bookings") { return; }
     if (tabName === "accounting") { return accountingModule.setTab(state.accountingTab); }
     if (tabName === "invoices") { return refreshInvoicesTabData(); }
     if (tabName === "payments") {
@@ -6276,35 +6385,39 @@ var ns = global.AccountingManagerApp;
     return accountingRulesLoadPromise;
   }
 
-  async function loadInvoicesForSupplier(supplierId) {
-    var invoices = await loadSupplierInvoiceRecords(supplierId);
+  async function loadInvoicesForSupplier(supplierId, pageOptions) {
+    var invoices = await loadSupplierInvoiceRecords(supplierId, pageOptions);
     var datesByInvoiceId = {};
 
     try {
-      for (var offset = 0; offset < invoices.length; offset += 40) {
-        var ids = invoices.slice(offset, offset + 40).map(function (invoice) {
-          return "'" + escapeCoqlValue(invoice.id) + "'";
-        });
-        var allocations = await loadRecordsByCoql(MODULES.payAllocations, [
-          "id", "Supplier_Invoice", "Payment_Date", "Payment_Status"
-        ], {
-          whereClause: "Supplier_Invoice in (" + ids.join(", ") + ")"
-        });
+      for (var offset = 0; offset < invoices.length; offset += 120) {
+        await Promise.all([offset, offset + 40, offset + 80].filter(function (start) {
+          return start < invoices.length;
+        }).map(async function (start) {
+          var ids = invoices.slice(start, start + 40).map(function (invoice) {
+            return "'" + escapeCoqlValue(invoice.id) + "'";
+          });
+          var allocations = await loadRecordsByCoql(MODULES.payAllocations, [
+            "id", "Supplier_Invoice", "Payment_Date", "Payment_Status"
+          ], {
+            whereClause: "Supplier_Invoice in (" + ids.join(", ") + ")"
+          });
 
-        allocations.forEach(function (allocation) {
-          var invoiceId = helpers.getLookupId(allocation.Supplier_Invoice);
-          var date = String(allocation.Payment_Date || "").trim();
-          var status = String(allocation.Payment_Status || "").trim().toLowerCase();
+          allocations.forEach(function (allocation) {
+            var invoiceId = helpers.getLookupId(allocation.Supplier_Invoice);
+            var date = String(allocation.Payment_Date || "").trim();
+            var status = String(allocation.Payment_Status || "").trim().toLowerCase();
 
-          if (!invoiceId || !date || status === "cancelled" || status === "canceled") {
-            return;
-          }
+            if (!invoiceId || !date || status === "cancelled" || status === "canceled") {
+              return;
+            }
 
-          datesByInvoiceId[invoiceId] = datesByInvoiceId[invoiceId] || [];
-          if (datesByInvoiceId[invoiceId].indexOf(date) === -1) {
-            datesByInvoiceId[invoiceId].push(date);
-          }
-        });
+            datesByInvoiceId[invoiceId] = datesByInvoiceId[invoiceId] || [];
+            if (datesByInvoiceId[invoiceId].indexOf(date) === -1) {
+              datesByInvoiceId[invoiceId].push(date);
+            }
+          });
+        }));
       }
 
       invoices.forEach(function (invoice) {
@@ -6317,10 +6430,15 @@ var ns = global.AccountingManagerApp;
       });
     }
 
-    return invoices;
+    return pageOptions ? { records: invoices, hasMore: invoices.length === 50, nextOffset: pageOptions.offset + invoices.length } : invoices;
   }
 
-  async function loadSupplierInvoiceRecords(supplierId) {
+  async function loadSupplierInvoiceRecords(supplierId, pageOptions) {
+    if (pageOptions) {
+      var pageFields = await resolveCoqlFields(MODULES.invoices, INVOICE_COQL_FIELDS);
+      return crm.coql("select " + pageFields.join(", ") + " from " + MODULES.invoices +
+        " where Supplier = '" + escapeCoqlValue(supplierId) + "' order by Invoice_Date desc, id desc limit " + pageOptions.offset + ", 50", { strict: true });
+    }
     var escapedId = supplierId.replace(/'/g, "\\'");
     var selectFields = await resolveCoqlFields(MODULES.invoices, INVOICE_COQL_FIELDS);
 
@@ -6346,52 +6464,97 @@ var ns = global.AccountingManagerApp;
     }
   }
 
-  async function loadPaymentsForSupplier(supplierId) {
+  async function loadSupplierPaymentAllocations(supplierId) {
+    // A supplier workspace must never load the global allocations dataset.
+    try {
+      return await loadRecordsByCoql(MODULES.payAllocations, ["id", "Supplier", "Supplier_Payment"], {
+        whereClause: "Supplier = '" + escapeCoqlValue(supplierId) + "'",
+        requireComplete: true
+      });
+    } catch (error) {
+      // Some widget contexts reject COQL for this module. Keep the fallback filtered.
+      var records = [];
+      for (var page = 1; page <= 10; page += 1) {
+        var batch = await crm.searchRecordPage(MODULES.payAllocations, "(Supplier:equals:" + helpers.escapeCriteriaValue(supplierId) + ")", page, 200);
+        records = records.concat(batch);
+        if (batch.length < 200) { return helpers.dedupeById(records); }
+      }
+      throw new Error("Could not load all allocations for this supplier. Narrow the search or retry later.");
+    }
+  }
+
+  async function loadPaymentsForSupplier(supplierId, pageOptions) {
     var relatedPaymentIds;
     var records = [];
+    var contextAllocations = [];
     var index;
-    var idsChunk;
-    var paymentIdsClause;
     var chunkSize = 40;
 
     if (!supplierId) {
       return [];
     }
 
-    await ensurePayAllocationsLoaded();
-    relatedPaymentIds = helpers.uniqueNonEmpty(state.records.payAllocations.filter(function (allocation) {
+    var supplierAllocations = pageOptions
+      ? await crm.coql("select id, Supplier, Supplier_Payment from " + MODULES.payAllocations +
+        " where Supplier = '" + escapeCoqlValue(supplierId) + "' order by id desc limit " + pageOptions.offset + ", 50", { strict: true })
+      : await loadSupplierPaymentAllocations(supplierId);
+    var pageResult = { records: [], hasMore: supplierAllocations.length === 50, nextOffset: pageOptions ? pageOptions.offset + supplierAllocations.length : 0 };
+    relatedPaymentIds = helpers.uniqueNonEmpty(supplierAllocations.filter(function (allocation) {
       return helpers.getLookupId(allocation.Supplier) === supplierId;
     }).map(function (allocation) {
       return helpers.getLookupId(allocation.Supplier_Payment);
     }));
 
-    if (!relatedPaymentIds.length) {
-      return [];
+    if (pageOptions && pageOptions.loadedIds) {
+      relatedPaymentIds = relatedPaymentIds.filter(function (id) { return pageOptions.loadedIds.indexOf(String(id)) === -1; });
     }
 
-    try {
-      for (index = 0; index < relatedPaymentIds.length; index += chunkSize) {
-        idsChunk = relatedPaymentIds.slice(index, index + chunkSize);
-        paymentIdsClause = "id in (" + idsChunk.map(function (id) {
+    if (!relatedPaymentIds.length) {
+      return pageOptions ? pageResult : [];
+    }
+
+    for (index = 0; index < relatedPaymentIds.length; index += chunkSize * 3) {
+      var batches = await Promise.all([index, index + chunkSize, index + chunkSize * 2].filter(function (start) {
+        return start < relatedPaymentIds.length;
+      }).map(async function (start) {
+        var idsChunk = relatedPaymentIds.slice(start, start + chunkSize);
+        var paymentIdsClause = "id in (" + idsChunk.map(function (id) {
           return "'" + escapeCoqlValue(id) + "'";
         }).join(", ") + ")";
-        records = records.concat(await loadRecordsByCoql(MODULES.payments, PAYMENT_FIELDS, {
+        var pair = await Promise.all([loadRecordsByCoql(MODULES.payments, PAYMENT_FIELDS, {
           whereClause: paymentIdsClause,
-          orderByClause: await buildPaymentRemoteOrderByClause()
-        }));
-      }
-
-      records = sortRecordsByDateDesc(helpers.dedupeById(records), "Payment_Date");
-    } catch (error) {
-      await ensurePaymentsDatasetLoaded();
-      records = getSupplierPaymentsFromLoadedRecords(supplierId);
+          orderByClause: await buildPaymentRemoteOrderByClause(),
+          requireComplete: true
+        }), loadRecordsByCoql(MODULES.payAllocations, PAY_ALLOCATION_FIELDS, {
+          whereClause: "Supplier_Payment in (" + idsChunk.map(function (id) {
+            return "'" + escapeCoqlValue(id) + "'";
+          }).join(", ") + ")",
+          requireComplete: true
+        })]);
+        return { payments: pair[0], allocations: pair[1] };
+      }));
+      batches.forEach(function (batch) {
+        records = records.concat(batch.payments);
+        contextAllocations = contextAllocations.concat(batch.allocations);
+      });
     }
 
-    await Promise.all(records.map(async function (payment) {
-      var detail = { record: payment, allocations: [] };
-      await ns.enrichSupplierPaymentActivity(detail, crm, MODULES, helpers);
-      payment._supplierAccountDisplay = detail.accountDisplay.text;
-    }));
+    records = sortRecordsByDateDesc(helpers.dedupeById(records), "Payment_Date");
+
+    var accountReads = new Map();
+    var supplierContextIndexes = {};
+    rebuildPaymentContextIndexes(helpers.dedupeById(contextAllocations), supplierContextIndexes);
+    records.forEach(function (payment) {
+      payment._supplierPaymentContext = supplierContextIndexes.paymentContextByPaymentId[String(payment.id)] || null;
+    });
+    for (index = 0; index < records.length; index += 10) {
+      await Promise.all(records.slice(index, index + 10).map(async function (payment) {
+        var detail = { record: payment, allocations: [] };
+        await ns.enrichSupplierPaymentActivity(detail, crm, MODULES, helpers, accountReads);
+        payment._supplierAccountDisplay = detail.accountDisplay.text;
+      }));
+    }
+    if (pageOptions) { pageResult.records = records; return pageResult; }
     return records;
   }
 
@@ -6493,12 +6656,13 @@ var ns = global.AccountingManagerApp;
     });
   }
 
-  function rebuildPaymentContextIndexes() {
+  function rebuildPaymentContextIndexes(allocationRecords, targetIndexes) {
+    targetIndexes = targetIndexes || state.indexes;
     var paymentContextByPaymentId = {};
     var paymentIdsBySupplierId = {};
     var paymentSupplierNameById = {};
 
-    state.records.payAllocations.forEach(function (allocation) {
+    (allocationRecords || state.records.payAllocations).forEach(function (allocation) {
       var paymentId = helpers.getLookupId(allocation.Supplier_Payment);
       var supplierId = helpers.getLookupId(allocation.Supplier);
       var supplierName = allocation.Supplier_Name || helpers.getLookupName(allocation.Supplier);
@@ -6593,9 +6757,9 @@ var ns = global.AccountingManagerApp;
       paymentIdsBySupplierId[supplierId] = Object.keys(paymentIdsBySupplierId[supplierId]);
     });
 
-    state.indexes.paymentContextByPaymentId = paymentContextByPaymentId;
-    state.indexes.paymentIdsBySupplierId = paymentIdsBySupplierId;
-    state.indexes.paymentSupplierNameById = paymentSupplierNameById;
+    targetIndexes.paymentContextByPaymentId = paymentContextByPaymentId;
+    targetIndexes.paymentIdsBySupplierId = paymentIdsBySupplierId;
+    targetIndexes.paymentSupplierNameById = paymentSupplierNameById;
   }
 
   function sortRecordsByDateDesc(records, fieldName) {
@@ -6816,6 +6980,9 @@ var ns = global.AccountingManagerApp;
   }
 
   function getPaymentContext(record) {
+    if (record && Object.prototype.hasOwnProperty.call(record, "_supplierPaymentContext")) {
+      return record._supplierPaymentContext;
+    }
     return state.indexes.paymentContextByPaymentId[String(record && record.id || "")] || null;
   }
 
@@ -6918,6 +7085,7 @@ var ns = global.AccountingManagerApp;
   }
 
   function getInvoiceBookingDisplay(record) {
+    if (record._supplierMfsps) { return record._supplierMfsps.join(', '); }
     return getMfspFromInvoice(record) || getBookingNameFromInvoice(record) || "-";
   }
 
@@ -7174,6 +7342,7 @@ var ns = global.AccountingManagerApp;
 
   async function openSupplierActivityDetail(type, recordId) {
     var isInvoice = type === "invoice";
+    var detailSupplierId = String(state.supplierId || '');
     var record = (isInvoice ? state.supplierInvoices : state.supplierPayments).find(function (item) { return String(item.id) === String(recordId); });
     if (!record) { return; }
     if (state.supplierActivityDetail.query) { state.supplierActivityDetail.query.cancel(); }
@@ -7186,13 +7355,18 @@ var ns = global.AccountingManagerApp;
       fetch: async function (query) {
         var result = await loadCoqlPage(isInvoice ? MODULES.invoiceLines : MODULES.payAllocations, isInvoice ? INVOICE_LINE_RELATED_FIELDS : PAY_ALLOCATION_FIELDS, {
           page: query.page, perPage: 50,
-          whereClause: (isInvoice ? INVOICE_LINE_FIELDS.invoiceLookup : "Supplier_Payment") + " = '" + escapeCoqlValue(record.id) + "'",
+          whereClause: isInvoice ? INVOICE_LINE_FIELDS.invoiceLookup + " = '" + escapeCoqlValue(record.id) + "'" :
+            "(Supplier_Payment = '" + escapeCoqlValue(record.id) + "' and Supplier = '" + escapeCoqlValue(detailSupplierId) + "')",
           orderByClause: (isInvoice ? INVOICE_LINE_FIELDS.serviceDate : "Allocation_Date") + " desc, id asc"
         });
-        if (isInvoice) { result.records = await invoicesModule.enrichLines(result.records); }
+        if (isInvoice) {
+          result.records = await invoicesModule.enrichLines(result.records);
+          if (typeof supplierMfspWorkspace !== 'undefined' && supplierMfspWorkspace) { result.records.forEach(supplierMfspWorkspace.describeLine); }
+        }
         else {
           var enrichment = { record: record, allocations: result.records };
           await ns.enrichSupplierPaymentActivity(enrichment, crm, MODULES, helpers);
+          if (typeof supplierMfspWorkspace !== 'undefined' && supplierMfspWorkspace) { result.records.forEach(supplierMfspWorkspace.describeAllocation); }
           detail.accountDisplay = enrichment.accountDisplay;
         }
         return result;
@@ -7240,11 +7414,12 @@ var ns = global.AccountingManagerApp;
 
     renderer.renderTabs();
     renderer.renderSupplierContext();
-    renderer.renderSupplierRelatedActivity(state.supplierInvoices, state.supplierPayments, {
+    if (supplierMfspWorkspace) { supplierMfspWorkspace.render(); }
+    else { renderer.renderSupplierRelatedActivity(state.supplierInvoices, state.supplierPayments, {
       getInvoiceBooking: getInvoiceBookingDisplay,
       getPaymentBooking: getBookingNameFromPayment,
       onInvoiceSortChange: onSupplierActivityInvoiceSortChange
-    });
+    }); }
     renderer.renderSupplierActivityDetailPopup(state.supplierActivityDetail);
     renderInvoiceCreatePanel();
     renderInvoicePaymentPanel();

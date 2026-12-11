@@ -323,7 +323,14 @@ try
 						else
 						{
 							autoAccountingAccountId = ifnull(ensureAccountingResp.get("accounting_account_id"),"").toString().trim();
-							ensurePaymentAccountResp = standalone.ensureSupplierPaymentAccount(supplierIdForAccount,autoAccountingAccountId);
+							if(ownAccount.get("Method_Type") == "Card")
+                        {
+                            ensurePaymentAccountResp = standalone.ensureSupplierCardPaymentAccount(supplierIdForAccount,autoAccountingAccountId);
+                        }
+                        else
+                        {
+                            ensurePaymentAccountResp = standalone.ensureSupplierPaymentAccount(supplierIdForAccount,autoAccountingAccountId);
+                        }
 							autoPaymentAccountResponses.put(supplierIdForAccount,ensurePaymentAccountResp);
 							if(ensurePaymentAccountResp != null && ensurePaymentAccountResp.containKey("error") && ensurePaymentAccountResp.get("error") == true)
 							{

@@ -1,0 +1,64 @@
+{
+  "invoiceAfter": {
+    "Status": "Received",
+    "Modified_Time": "2026-10-26T13:44:49+01:00",
+    "Registration_Key": "dc082b68-d07b-424f-bd81-99529d3b51f7",
+    "Edit_Status": null,
+    "Locked__s": false,
+    "$locked_for_me": false,
+    "id": "616617000174846142",
+    "Total_Payable_Amount": 538.6,
+    "Name": "INV-MFSP2606156- 058/2026",
+    "Amount_Paid": 0,
+    "Registration_Status": "Complete"
+  },
+  "settlementAfter": {
+    "Closure_Review_Status": "Pending review",
+    "Total_Paid": 0,
+    "Total_Invoice": 538.6,
+    "Admin_Status": "Accounted",
+    "Credit_Note_Amount": 0,
+    "id": "616617000163487125",
+    "Gross_Invoice_Amount": 538.6
+  },
+  "allocations": [
+    {
+      "Status": "Active",
+      "Allocated_Amount": 538.6,
+      "Registration_Key": "616617000174846142-616617000163487125",
+      "id": "616617000175874205"
+    }
+  ],
+  "lines": [
+    {
+      "Booking_Service": {
+        "name": "2/1",
+        "id": "616617000162460031"
+      },
+      "Registration_Key": "616617000174846142-616617000162460031",
+      "Amount": 274.19,
+      "id": "616617000175939392"
+    },
+    {
+      "Booking_Service": {
+        "name": "2/2",
+        "id": "616617000162460032"
+      },
+      "Registration_Key": "616617000174846142-616617000162460032",
+      "Amount": 87.55,
+      "id": "616617000175939393"
+    },
+    {
+      "Booking_Service": {
+        "name": "2/3",
+        "id": "616617000162460033"
+      },
+      "Registration_Key": "616617000174846142-616617000162460033",
+      "Amount": 175.1,
+      "id": "616617000175939394"
+    }
+  ],
+  "paymentAllocations": [],
+  "completion": "Reconstructed missing records from the immutable saved registration request using the original unique registration keys, verified readback, rebuilt the sole related settlement under the existing calculation rules, then marked registration Complete.",
+  "financialPaymentCreated": false
+}

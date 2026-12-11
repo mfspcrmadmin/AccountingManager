@@ -13,6 +13,9 @@
     for (var field of fields) { if (text(record && record[field])) { return text(record[field]); } }
     return "";
   }
+  function criteriaValue(value) {
+    return text(value).replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
   ns.generateInvoiceName = async function (api, context) {
     var prefix = prefixes[context.type], supplierId = text(context.supplierId), bookingId = text(context.bookingId);
     if (!prefix || !supplierId || !bookingId) { return ""; }
@@ -28,9 +31,13 @@
     if (!code) { code = first(await get("Vendors", supplierId), ["TP_Reference", "Connection_Reference", "Supplier_Connection_Reference", "Connection Reference"]); }
     if (!mfsp || !code) { return ""; }
     var stem = prefix + "-" + mfsp + "-" + code + "-", max = 0, page = 1, seen = new Set();
+    // The full stem identifies the type, booking reference and supplier code.
+    // Keep historical matching names even when their Booking lookup is empty
+    // or was changed; they must still reserve their existing sequence number.
+    var criteria = "((Supplier:equals:" + criteriaValue(supplierId) + ")and(Name:starts_with:" + criteriaValue(stem) + "))";
     while (true) {
       var response;
-      try { response = await api.searchRecord({ Entity: "Supplier_Invoices", Type: "criteria", Query: "(Supplier:equals:" + supplierId + ")", page: page, per_page: 200 }); }
+      try { response = await api.searchRecord({ Entity: "Supplier_Invoices", Type: "criteria", Query: criteria, page: page, per_page: 200 }); }
       catch (error) { if (Number(error && error.status) === 204 || error && error.code === "NO_CONTENT") { break; } throw error; }
       if (response && (Number(response.status) === 204 || response.code === "NO_CONTENT")) { break; }
       if (!response || !Array.isArray(response.data)) { throw new Error("Could not check existing invoice names."); }

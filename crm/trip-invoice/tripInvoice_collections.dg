@@ -12,6 +12,7 @@ try
     pages = "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24".toList(",");
     reports = "All_Travellers_Payments,All_Refunds".toList(",");
     creatorCount = 0;
+    pendingRefunds = List();
     for each report in reports
     {
         criteria = "(Travellers_Payment_Request.Booking_Id == \"" + bookingId + "\")";
@@ -47,6 +48,19 @@ try
                     if(row.get("ID") != item.get("ID")) { throw "A collection record identifier could not be verified."; }
                     ownerBooking = ifnull(row.get("Booking_Id"),"").toString();
                     if(report == "All_Travellers_Payments") { ownerBooking = ifnull(row.get("Travellers_Payment_Request.Booking_Id"),"").toString(); }
+                    if(report == "All_Refunds" && ownerBooking == "")
+                    {
+                        // Creator can hide Booking_Id even with field_config=all.
+                        // Confirm the exact refund/Booking pair through server-side criteria.
+                        refundId = row.get("ID").toString();
+                        if(!refundId.matches("^[0-9]+$")) { throw "The refund identifier could not be verified."; }
+                        membership = zoho.creator.getRecords("madeforspainandportugal","administration-manager","All_Refunds","(ID == " + refundId + " && Booking_Id == \"" + bookingId + "\")",1,2,"administrationmanager");
+                        members = ifnull(membership.get("data"),List());
+                        if(membership.get("code") != 3000 || members.size() != 1) { throw "The refund Booking could not be verified. Review again."; }
+                        member = members.get(0);
+                        if(ifnull(member.get("ID"),"").toString() != refundId || member.get("Status") != status) { throw "A collection changed or belongs to another Booking. Review again."; }
+                        ownerBooking = bookingId;
+                    }
                     if(ownerBooking != bookingId || row.get("Status") != status) { throw "A collection changed or belongs to another Booking. Review again."; }
                     reference = ifnull(row.get("Successful_Payment_Intent_Id"),"").trim();
                     if(report == "All_Refunds") { reference = ifnull(row.get("Sucessful_Request_Id"),"").trim(); }
@@ -70,7 +84,11 @@ try
                 }
                 else
                 {
-                    if(status == "PENDING") { throw "A refund is still pending. Resolve it before verifying invoice collections."; }
+                    if(status == "PENDING")
+                    {
+                        pendingRefunds.add({"record_id":row.get("ID").toString(),"mfsp":row.get("MFSP_Reference"),"booking_name":row.get("Booking_Name"),"status":status,"method":row.get("Refund_Method"),"sent_amount_eur":row.get("Sent_Refund_Amount_in_EUR"),"original_amount":row.get("Original_Refund_Amount"),"original_currency":row.get("Original__Refund_Currency"),"final_amount_eur":row.get("Final_Amount_Refunded")});
+                        continue;
+                    }
                     if(status == "SUCCESS")
                     {
                         if(row.get("Final_Amount_Refunded") == null || row.get("Final_Amount_Refunded").toString() == "" || row.get("Final_Amount_Refunded").toDecimal() < 0) { throw "A completed refund has no confirmed final EUR amount."; }
@@ -84,6 +102,12 @@ try
             if(rows.size() < 200) { break; }
             if(page == "24") { throw "Too many Creator collection records. No partial total was accepted."; }
         }
+    }
+    if(pendingRefunds.size() > 0)
+    {
+        result.put("resolution",{"code":"CREATOR_REFUND_PENDING","report":"All_Refunds","booking_id":bookingId,"records":pendingRefunds});
+        result.put("message","A refund is still pending. Resolve it before verifying invoice collections.");
+        return result.toString();
     }
     legacy = standalone.tripInvoice_readRelated("Payment_Requests",bookingId).toMap();
     if(legacy.get("success") != true) { throw legacy.get("message"); }

@@ -1,0 +1,70 @@
+﻿// Browser checks without screenshots, previews or CRM writes.
+const {chromium}=require('C:/Users/angela/AppData/Local/npm-cache/_npx/420ff84f11983ee5/node_modules/playwright');
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+ const page=await browser.newPage({viewport:{width:1200,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const html=fs.readFileSync('app/widget.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link\b[^>]*>/gi,'');
+ await page.route('https://widget.test/**',r=>r.fulfill({contentType:'text/html',body:html}));await page.goto('https://widget.test');
+ for(const match of fs.readFileSync('app/widget.html','utf8').matchAll(/<link[^>]*href="\.\/([^"]+\.css)"/g)) await page.addStyleTag({path:'app/'+match[1]});
+ for(const f of ['config','helpers','dom','table-columns','render']) await page.addScriptTag({path:'app/scripts/'+f+'.js'});
+ await page.evaluate(()=>{
+ const ns=AccountingManagerApp;ns.createInlineFeedback=()=>({});ns.createPaymentsRenderer=ns.createInvoicesRenderer=ns.createAccountingRenderer=()=>({});ns.renderProgressiveTable=()=>{};
+ window.elements=ns.getElements();window.state=ns.createInitialState();state.currentTab='bookings';state.views.bookings.filters.stageValues=['Pending Review'];
+ document.querySelectorAll('[data-tab-panel]').forEach(p=>p.hidden=p.dataset.tabPanel!=='bookings');
+ window.renderer=ns.createRenderer(elements,state,ns.helpers,ns.FIELD_CANDIDATES);
+ window.view={visibleRecords:[{id:'1',Stage:'Pending Review'}],filteredRecords:[{id:'1'}],stageOptions:[{value:'Pending Review',label:'Pending Review',color:'#f6c1ff'},{value:'On Tour',label:'On Tour',color:'#578C42'}],countLabel:'1',formatters:{text:(r,c)=>ns.helpers.getCandidateValue(r,c),date:()=>'',currency:()=>'',number:()=>'',percent:()=>''}};
+ renderer.renderBookingsWorkspace(view);
+ });
+ const assertFilterHeight=async()=>assert.equal(await page.locator('#bookings-filter-stage-toggle').evaluate(el=>el.getBoundingClientRect().height),await page.locator('#bookings-filter-agency').evaluate(el=>el.getBoundingClientRect().height));
+ await assertFilterHeight();
+ assert.equal(await page.locator('#bookings-table-body .booking-stage-pill').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 193, 255)');
+ assert.equal(await page.locator('#bookings-filter-stage-toggle .booking-stage-dot').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 193, 255)');
+ assert.equal(await page.locator('#bookings-filter-stage-menu input:checked + .booking-stage-label .booking-stage-dot').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 193, 255)');
+ await page.evaluate(()=>{view.visibleRecords=[{id:'1',Stage:'On Tour'}];renderer.renderBookingsWorkspace(view)});
+ assert.equal(await page.locator('#bookings-table-body .booking-stage-pill').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+ await page.evaluate(()=>{view.visibleRecords=[{id:'1',Stage:'Pending Review'}];renderer.renderBookingsWorkspace(view)});
+ assert.equal(await page.locator('#bookings-table-body .booking-stage-pill').evaluate(el=>getComputedStyle(el).color),'rgb(0, 0, 0)');
+ await page.evaluate(()=>{state.views.bookings.filters.stageValues=['Pending Review','On Tour'];renderer.renderBookingsWorkspace(view)});
+ await assertFilterHeight();
+ assert.equal(await page.locator('#bookings-filter-stage-toggle .booking-stage-label').count(),0);
+ assert.equal(await page.locator('#bookings-filter-stage-toggle').innerText(),'All stages');
+ await page.evaluate(()=>{state.views.bookings.filters.stageValues=[];renderer.renderBookingsWorkspace(view)});
+ assert.equal(await page.locator('#bookings-filter-stage-toggle').innerText(),'No stages');
+ await assertFilterHeight();
+ // Use the real menu enhancer to verify search remains outside the scrolling list.
+ await page.evaluate(()=>{
+   view.stageOptions=Array.from({length:17},(_,i)=>({value:'Stage '+i,label:'Stage '+i,color:'#578C42'}));
+   state.views.bookings.stageDropdownOpen=true;state.views.bookings.filters.stageValues=['Stage 3'];
+   renderer.renderBookingsWorkspace(view);
+ });
+ await page.addScriptTag({path:'app/scripts/ui-system.js'});
+ const search=page.locator('#bookings-filter-stage-menu .ui-option-search input');
+ await search.waitFor({state:'visible'});
+ const headerBefore=await search.boundingBox();
+ await page.locator('#bookings-filter-stage-menu .booking-stage-options').evaluate(el=>el.scrollTop=300);
+ const headerAfter=await search.boundingBox();assert.equal(headerAfter.y,headerBefore.y);
+ assert.equal(await page.locator('#bookings-filter-stage-menu .booking-stage-label').first().evaluate(el=>getComputedStyle(el).textTransform),'none');
+ await search.fill('Stage 3');
+ await page.waitForFunction(()=>document.querySelectorAll('#bookings-filter-stage-menu .bookings-stage-option:not([hidden])').length===1);
+ assert.equal(await page.locator('#bookings-filter-stage-menu .bookings-stage-option:not([hidden])').innerText(),'Stage 3');
+ await page.evaluate(()=>{state.views.bookings.stageDropdownOpen=false;renderer.renderBookingsWorkspace(view)});
+ // Exercise the shared editor with enough rows to scroll.
+ await page.evaluate(()=>{const cols=Array.from({length:20},(_,i)=>({key:'k'+i,label:'Column '+i}));AccountingManagerApp.tableColumns.configure('testDrag',cols,()=>{});const button=document.createElement('button');button.dataset.tableColumnsButton='testDrag';button.id='test-editor';button.textContent='Edit test';document.body.appendChild(button);button.click()});
+ const rows=page.locator('.table-column-config-list > [data-column-key]');
+ const first=await rows.nth(0).boundingBox(),third=await rows.nth(2).boundingBox();
+ await page.mouse.move(first.x+60,first.y+20);await page.mouse.down();await page.mouse.move(third.x+60,third.y+third.height-5,{steps:8});
+ assert.equal(await page.locator('.table-column-drag-ghost').count(),1);
+ const ghost=await page.locator('.table-column-drag-ghost').boundingBox();assert.ok(Math.abs(ghost.y-(third.y+third.height-25))<2);
+ assert.notEqual(await rows.first().getAttribute('data-column-key'),'k0','order changes before release');
+ const list=page.locator('.table-column-config-list');const bounds=await list.boundingBox();
+ await page.mouse.move(bounds.x+65,bounds.y+bounds.height-5,{steps:4});
+ await page.waitForFunction(()=>document.querySelector('.table-column-config-list').scrollTop>30);
+ await page.mouse.up();assert.equal(await page.locator('.table-column-drag-ghost').count(),0);
+ await page.locator('[data-column-config-save]').click();
+ const order=await page.evaluate(()=>AccountingManagerApp.tableColumns.visibleOrder('testDrag'));assert.notEqual(order[0],'k0');
+ await page.evaluate(()=>document.querySelector('#test-editor').click());
+ const a=await rows.nth(0).boundingBox(),c=await rows.nth(2).boundingBox();await page.mouse.move(a.x+60,a.y+20);await page.mouse.down();await page.mouse.move(c.x+60,c.y+c.height-5,{steps:6});await page.keyboard.press('Escape');await page.mouse.up();
+ assert.equal(await page.locator('.table-column-drag-ghost').count(),0);assert.equal(await rows.first().getAttribute('data-column-key'),order[0]);
+ await rows.first().focus();await page.keyboard.press('ArrowDown');assert.notEqual(await rows.first().getAttribute('data-column-key'),order[0]);await page.locator('[data-column-config-cancel]').click();assert.deepEqual(await page.evaluate(()=>AccountingManagerApp.tableColumns.visibleOrder('testDrag')),order);
+ assert.deepEqual(errors,[]);console.log('PASS: native Stage colors in table, menu and selection; mouse-following ghost, live reorder, save, Escape and keyboard/cancel. No artifacts.');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

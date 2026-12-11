@@ -417,6 +417,14 @@ try
 			{
 				isOverpaid = true;
 			}
+			// A credit note can precede the actual refund. Keep its receivable visible
+			// without blocking registration; genuine overpayments and mismatches still block.
+			pendingRefundAmount = 0.0;
+			if(isOverpaid && !hasPaymentMismatch && creditNoteAmountFromInvoices > 0 && totalPaidFromAllocations >= 0 && totalPaidFromAllocations <= grossInvoiceAmountFromInvoices && totalPaidFromAllocations - totalInvoiceFromInvoices <= creditNoteAmountFromInvoices)
+			{
+				pendingRefundAmount = totalPaidFromAllocations - totalInvoiceFromInvoices;
+				isOverpaid = false;
+			}
 			// Only use values present in Supplier_Settlements.Admin_Status.
 			// Mismatch/overpayment remain warnings, not invalid picklist values.
 			nextStatus = "Pending Invoice";
@@ -472,6 +480,7 @@ try
 			detail.put("new_status",nextStatus);
 			detail.put("has_payment_mismatch",hasPaymentMismatch);
 			detail.put("is_overpaid",isOverpaid);
+			detail.put("pending_refund_amount",pendingRefundAmount);
 			detail.put("needs_update",needsUpdate);
 			detailsList = res.get("details");
 			detailsList.add(detail);

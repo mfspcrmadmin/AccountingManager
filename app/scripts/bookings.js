@@ -1,6 +1,23 @@
 (function (global) {
   var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
+  ns.renderClosureFinancialSummary = function (metrics, escapeHtml) {
+    var groups = [
+      { title: 'Sale and balance', indexes: [0, 1] },
+      { title: 'Trip costs', indexes: [3, 4, 2, 8] },
+      { title: 'Result', indexes: [6, 5, 7] }
+    ];
+    return '<div class="booking-closure-summary">' + groups.map(function (group) {
+      return '<section class="closure-metric-group"><h3>' + group.title + '</h3><div class="closure-metric-items">' + group.indexes.map(function (index, position) {
+        var metric = metrics[index];
+        var classes = 'closure-metric' + (position === 0 ? ' closure-metric-primary' : '') + (metric[2] ? ' ' + metric[2] : '');
+        var label = index === 8 ? '<button type="button" class="closure-refunds-link" data-closure-refunds-open>' + escapeHtml(metric[0]) + ' <span aria-hidden="true">↗</span></button>' : '<span>' + escapeHtml(metric[0]) + '</span>';
+        return '<div class="' + escapeHtml(classes) + '">' + label + '<strong>' + escapeHtml(metric[1]) + '</strong>' +
+          (metric[3] ? '<small class="closure-metric-note' + (metric[4] ? ' is-pending' : '') + '">' + escapeHtml(metric[3]) + '</small>' : '') + '</div>';
+      }).join('') + '</div></section>';
+    }).join('') + '</div>';
+  };
+
   ns.isEmptyNoSupplierSettlement = function (row) {
     function zero(value) { return value != null && String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value) === 0; }
     return Boolean(row && /(?:^|-)NOSUPPLIER$/i.test(String(row.Name || '').trim()) &&
@@ -40,13 +57,60 @@
 
     var agentCommissionBookingId = "";
     var bookingShortcutBusy = false;
+    var workspace = ns.createClosureWorkspace && elements.bookingClosureContent && elements.bookingClosureContent.ownerDocument && ns.createClosureWorkspace({
+      host: elements.bookingClosureContent, refunds: elements.bookingClosureRefunds, escape: helpers.escapeHtml,
+      footerMessage: elements.bookingClosureInvoiceStatus,
+      filter: function (review, other) { state.bookingClosure.reviewFilter = review; state.bookingClosure.otherFilter = other; renderBookingClosure(); }
+    });
+    var refundReview = elements.bookingClosureRefunds && ns.createBookingRefunds && ns.createBookingRefunds({
+      host: elements.bookingClosureRefunds, crm: crm, helpers: helpers, output: getFunctionOutputObject,
+      setBusy: function (busy) { state.bookingClosure.isSaving = busy; renderBookingClosure(); },
+      onLoaded: function (result) {
+        var closure = state.bookingClosure;
+        closure.refundExpense = Number(result.total_expense_eur);
+        closure.refundExpensePending = Number(result.unreviewed_count || 0);
+        closure.refundExpenseReady = result.schema_ready === true;
+        closure.refundRecords = result.records;
+        if (result.schema_ready === true) { closure.booking.Refund_Fees_FX_Differences = closure.refundExpense; }
+        renderBookingClosure();
+      },
+      onUnavailable: function () { state.bookingClosure.refundExpenseReady = false; renderBookingClosure(); }
+    });
+    var recoveryBooking = null;
+    var operationRecovery = elements.bookingOperationRecovery && ns.createWorkflowRecovery({
+      host: elements.bookingOperationRecovery,
+      getContext: function () { return {
+        bookingId: recoveryBooking ? String(recoveryBooking.id) : "",
+        workspaceId: recoveryBooking ? String(recoveryBooking.id) : "",
+        bookingReference: recoveryBooking ? getBookingShortcutDisplayName(recoveryBooking) : ""
+      }; },
+      execute: function (args) { return crm.executeFunction("widget_workflowrecovery", args); },
+      setBusy: function (busy) { setBookingShortcutBusyState(busy); },
+      refresh: async function () {
+        var error = await refreshSettlementDataAfterBookingAction();
+        if (error) { throw new Error(error); }
+      },
+      report: function (message, isError) {
+        showBookingActionStatus(isError ? "error" : "success", isError ? "Recovery needs attention" : "Recovery updated", message);
+      }
+    });
+    if (operationRecovery && elements.bookingActionsMfsp) {
+      elements.bookingActionsMfsp.addEventListener("input", function () {
+        recoveryBooking = null;
+        operationRecovery.reset();
+        if (elements.bookingActionsStatus) { elements.bookingActionsStatus.hidden = true; }
+      });
+    }
+
 
     async function refreshSettlementDataAfterBookingAction() {
       if (deps.refreshSettlementDataAfterBookingAction) {
         try {
           await deps.refreshSettlementDataAfterBookingAction();
         } catch (error) {
-          renderer.showError("The operation may have changed CRM data, but the displayed settlements could not be refreshed. Reload them before continuing. " + (error.message || ""));
+          var message = "The operation may have changed CRM data, but the displayed settlements could not be refreshed. Reload them before continuing. " + (error.message || "");
+          renderer.showError(message);
+          return message;
         }
       }
     }
@@ -259,6 +323,17 @@
       }
     }
 
+    function showBookingActionStatus(tone, title, message) {
+      var status = elements.bookingActionsStatus;
+      if (!status) { return; }
+      status.hidden = false;
+      status.className = "booking-actions-status is-" + tone;
+      status.innerHTML = '<span class="' + (tone === "loading" ? 'booking-action-spinner' : 'booking-action-status-icon') + '" aria-hidden="true">' +
+        (tone === "success" ? '&#10003;' : tone === "error" ? '!' : '') + '</span><div><strong></strong><p></p></div>';
+      status.querySelector("strong").textContent = title;
+      status.querySelector("p").textContent = message;
+    }
+
     function setBookingShortcutBusyState(isBusy, actionKey) {
       bookingShortcutBusy = Boolean(isBusy);
       var syncLabel = "Sync project";
@@ -271,7 +346,7 @@
       if (elements.bookingActionsSyncProject) {
         elements.bookingActionsSyncProject.disabled = Boolean(isBusy);
         elements.bookingActionsSyncProject.innerHTML = isBusy && actionKey === "sync"
-          ? '<span class="booking-action-spinner" aria-hidden="true"></span><span>Syncing project...</span>'
+          ? 'Syncing project...'
           : syncLabel;
         elements.bookingActionsSyncProject.setAttribute('aria-busy', String(Boolean(isBusy && actionKey === 'sync')));
       }
@@ -279,7 +354,7 @@
       if (elements.bookingActionsRecalculateSettlement) {
         elements.bookingActionsRecalculateSettlement.disabled = Boolean(isBusy);
         elements.bookingActionsRecalculateSettlement.innerHTML = isBusy && actionKey === "recalculate"
-          ? '<span class="booking-action-spinner" aria-hidden="true"></span><span>Recalculating...</span>'
+          ? 'Recalculating...'
           : recalculateLabel;
         elements.bookingActionsRecalculateSettlement.setAttribute('aria-busy', String(Boolean(isBusy && actionKey === 'recalculate')));
       }
@@ -356,13 +431,19 @@
       var response;
       var output;
       var result;
+      var completionMessage = "";
+      var actionError = "";
 
       renderer.showError("");
+      renderer.showNotice("");
+      showBookingActionStatus("loading", "Syncing project", "Processing " + (mfspCode || "booking") + ". Please wait; this can take a moment.");
+      if (elements.bookingOperationRecovery) { elements.bookingOperationRecovery.hidden = true; }
       setBookingShortcutBusyState(true, "sync");
-      renderer.setLoading(true, "Syncing booking project...");
+      renderer.setLoading(true);
 
       try {
         bookingRecord = await resolveBookingShortcutRecordByMfsp(mfspCode);
+        recoveryBooking = bookingRecord;
         bookingLabel = getBookingShortcutDisplayName(bookingRecord, mfspCode);
         bookingId = String(bookingRecord.id || "").trim();
 
@@ -374,28 +455,46 @@
               syncActionUserEmail: syncActionUserEmail
             }
           })
-        });
+        }, { onProgress: function (progress) {
+          showBookingActionStatus("loading", "Syncing project", progress.message +
+            (progress.completed == null ? "" : " (" + progress.completed + "/" + progress.total + ")"));
+        } });
         output = getFunctionOutputObject(response) || {};
         result = getFunctionResponseResult(response);
 
-        if (output.error !== false || output.success === false || result.success === false) {
+        if (output.error !== false || output.success !== true || output.completed !== true ||
+            String(output.booking_id) !== bookingId || output.partial === true || output.operation_pending === true ||
+            output.dry_run === true || output.dryRun === true || result.success === false) {
           throw new Error(output.message || result.message || "The booking project could not be synced.");
         }
 
-        renderer.showNotice("Project synced for " + bookingLabel + ". Supplier settlement recalculation is queued; totals may still be pending.", {
-          tone: "success"
-        });
+        completionMessage = "Project synced for " + bookingLabel + (output.settlements_reconciled === true
+          ? ". Supplier settlements reconciled."
+          : ". Settlement totals may still be pending; check their calculation status.");
       } catch (error) {
         debugError("onBookingSyncProjectClick failed", error, {
           functionName: SYNC_PROJECT_FROM_EZUS_FUNCTION,
           mfspCode: mfspCode
         });
         renderer.showNotice("");
-        renderer.showError(error.message || "Could not sync the booking project.");
+        actionError = error.message || "Could not sync the booking project.";
       } finally {
-        await refreshSettlementDataAfterBookingAction();
+        showBookingActionStatus("loading", "Refreshing settlements", "Updating the displayed data. Please wait...");
+        var refreshError = await refreshSettlementDataAfterBookingAction();
         renderer.setLoading(false);
         setBookingShortcutBusyState(false);
+        if (actionError || refreshError) {
+          var failureMessage = [actionError, refreshError].filter(Boolean).join(" ");
+          showBookingActionStatus("error", actionError ? "Project sync failed" : "Data refresh failed", failureMessage);
+          renderer.showError(failureMessage);
+        } else {
+          showBookingActionStatus("success", "Project synced", completionMessage);
+          renderer.showNotice(completionMessage, { tone: "success" });
+        }
+        if (operationRecovery && recoveryBooking) {
+          setBookingShortcutBusyState(true);
+          try { await operationRecovery.load(); } finally { setBookingShortcutBusyState(false); }
+        }
       }
     }
 
@@ -407,13 +506,19 @@
       var response;
       var output;
       var result;
+      var completionMessage = "";
+      var actionError = "";
 
       renderer.showError("");
+      renderer.showNotice("");
+      showBookingActionStatus("loading", "Recalculating settlements", "Processing " + (mfspCode || "booking") + ". Please wait; this can take a moment.");
+      if (elements.bookingOperationRecovery) { elements.bookingOperationRecovery.hidden = true; }
       setBookingShortcutBusyState(true, "recalculate");
-      renderer.setLoading(true, "Recalculating supplier settlements...");
+      renderer.setLoading(true);
 
       try {
         bookingRecord = await resolveBookingShortcutRecordByMfsp(mfspCode);
+        recoveryBooking = bookingRecord;
         bookingLabel = getBookingShortcutDisplayName(bookingRecord, mfspCode);
         response = await crm.executeFunction(RECALCULATE_SUPPLIER_SETTLEMENTS_FOR_BOOKING_FUNCTION, {
           bookingId: String(bookingRecord.id || "").trim()
@@ -426,24 +531,40 @@
           throw new Error(output.message || result.message || "Supplier settlements could not be recalculated.");
         }
 
-        renderer.showNotice(output.message || result.message || ("Supplier settlements recalculated for " + bookingLabel + "."), {
-          tone: "success"
-        });
+        completionMessage = "Supplier settlements recalculated for " + bookingLabel + ". " + (output.message || result.message || "");
       } catch (error) {
         debugError("onBookingRecalculateSettlementClick failed", error, {
           functionName: RECALCULATE_SUPPLIER_SETTLEMENTS_FOR_BOOKING_FUNCTION,
           mfspCode: mfspCode
         });
         renderer.showNotice("");
-        renderer.showError(error.message || "Could not recalculate supplier settlements.");
+        actionError = error.message || "Could not recalculate supplier settlements.";
       } finally {
-        await refreshSettlementDataAfterBookingAction();
+        showBookingActionStatus("loading", "Refreshing settlements", "Updating the displayed data. Please wait...");
+        var refreshError = await refreshSettlementDataAfterBookingAction();
         renderer.setLoading(false);
         setBookingShortcutBusyState(false);
+        if (actionError || refreshError) {
+          var failureMessage = [actionError, refreshError].filter(Boolean).join(" ");
+          showBookingActionStatus("error", actionError ? "Settlement recalculation failed" : "Data refresh failed", failureMessage);
+          renderer.showError(failureMessage);
+        } else {
+          showBookingActionStatus("success", "Settlements recalculated", completionMessage);
+          renderer.showNotice(completionMessage, { tone: "success" });
+        }
+        if (operationRecovery && recoveryBooking) {
+          setBookingShortcutBusyState(true);
+          try { await operationRecovery.load(); } finally { setBookingShortcutBusyState(false); }
+        }
       }
     }
 
     async function onBookingRowActionClick(action, bookingId, mfspCode) {
+      if (action === "refunds") {
+        await onBookingTripClosureClick(mfspCode);
+        if (elements.bookingClosureRefunds) { elements.bookingClosureRefunds.scrollIntoView({ block: "start" }); }
+        return;
+      }
       if (action === "trip-closure") {
         return onBookingTripClosureClick(mfspCode);
       }
@@ -775,12 +896,22 @@
     }
 
     async function saveClosureStatus(closure, status, extra) {
+      var previousStatus = getBookingClosureStatus(closure.booking);
       var payload = Object.assign({ Closure_Status: status }, extra || {});
       requireClosureWriteSuccess(await crm.updateRecord(MODULES.bookings, closure.booking.id, payload));
       Object.assign(closure.booking, payload);
       (state.views.bookings.records || []).forEach(function (record) {
         if (String(record.id) === String(closure.booking.id)) { Object.assign(record, payload); }
       });
+      if (deps.recordClosureHistory && previousStatus !== status) {
+        try {
+          var historyNote = await deps.recordClosureHistory(closure.booking, previousStatus, status);
+          closure.closureHistoryNotes = [historyNote].concat(closure.closureHistoryNotes || []);
+          closure.auditWarning = '';
+        } catch (error) {
+          closure.auditWarning = 'Closure status saved, but its history note could not be confirmed. Check Booking Notes before repeating any action.';
+        }
+      }
       renderAll();
     }
 
@@ -791,18 +922,20 @@
     }
 
     async function loadClosureBlockingReason(closure) {
-      if (!['Closure Blocked', 'Closure Completed'].includes(getBookingClosureStatus(closure.booking))) { return; }
       try {
         var notes = [], page = 1, batch;
         do {
           batch = await crm.getRelatedRecords(MODULES.bookings, closure.booking.id, 'Notes', page++, 200);
           notes = notes.concat(batch);
         } while (batch.length === 200);
+        closure.historyLoadFailed = false;
+        closure.closureHistoryNotes = notes.filter(function (note) { return /closure/i.test(String(note.Note_Title || '')); }).sort(function (a, b) { return String(b.Created_Time || '').localeCompare(String(a.Created_Time || '')); });
         closure.acceptedExceptionNotes = notes.filter(function (note) { return note.Note_Title === 'Trip closure accepted exceptions'; }).sort(function (a, b) { return String(b.Created_Time || '').localeCompare(String(a.Created_Time || '')); });
         notes = notes.filter(function (note) { return note.Note_Title === 'Trip closure blocking reason'; })
           .sort(function (a, b) { return String(b.Created_Time || '').localeCompare(String(a.Created_Time || '')); });
         closure.savedBlockReason = notes.length ? notes[0].Note_Content : '';
       } catch (error) {
+        closure.historyLoadFailed = true;
         closure.savedBlockReason = '';
       }
     }
@@ -826,6 +959,7 @@
       function button(action, label, primary, unavailable, description) {
         var saving = closure.isSaving && closure.savingAction === action;
         return '<button type="' + (action === 'block' ? 'submit' : 'button') + '" class="button ' + (primary ? 'primary' : 'secondary') +
+          (action === 'complete' ? ' closure-complete-action' : '') +
           (action === 'block' || action === 'open-block' ? ' closure-block-action' : '') + '" data-closure-action="' + action + '"' +
           (busy || unavailable ? ' disabled' : '') + (description ? ' aria-describedby="' + description + '"' : '') +
           (action === 'open-block' ? ' aria-expanded="' + Boolean(closure.blockPopoverOpen) + '" aria-controls="closure-block-popover" aria-haspopup="dialog"' : '') +
@@ -835,7 +969,7 @@
       var actions = completed ? button('reopen', 'Reopen closure', false) : blocked ? button('start', 'Resume review', true) :
         (pending ? button('start', 'Start review', true) : '') +
         (deps.reviewClosure || !pending || progress.ready ? '<div class="closure-complete-control">' + button('complete', 'Complete closure', !pending && progress.ready, deps.reviewClosure ? false : Boolean(reason), reason ? 'closure-complete-help' : '') + '</div>' : '') +
-        '<div class="closure-block-anchor">' + button('open-block', 'Block closure', false) +
+        '<div class="closure-block-anchor">' +
         (closure.blockPopoverOpen ? '<form id="closure-block-popover" class="closure-block-popover" role="dialog" aria-labelledby="closure-block-label" novalidate>' +
           '<label id="closure-block-label" for="closure-block-reason">Blocking reason</label>' +
           '<textarea id="closure-block-reason" data-closure-block-reason rows="3" maxlength="2000" required' + (busy ? ' disabled' : '') +
@@ -854,7 +988,9 @@
     }
 
     function focusClosureControl(selector) {
-      var control = (elements.bookingClosureControls || elements.bookingClosureContent).querySelector(selector);
+      var control = (elements.bookingClosurePopup || elements.bookingClosureControls || elements.bookingClosureContent).querySelector(selector);
+      var menu = control && control.closest && control.closest('details');
+      if (menu) menu.open = true;
       if (control && typeof control.focus === 'function') { control.focus(); }
     }
 
@@ -1071,7 +1207,9 @@
       var code = (closure.supplierCodes || {})[helpers.getLookupId(settlement.Supplier)];
       var label = 'Copiar c?digo de proveedor: ' + code;
       var copy = code ? '<button type="button" class="closure-supplier-copy" data-closure-copy="' + helpers.escapeHtml(code) + '" aria-label="' + helpers.escapeHtml(label) + '" title="' + helpers.escapeHtml(label) + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="closure-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/></g><path class="closure-copy-check" d="m5 12 4 4L19 6"/></svg></button>' : '';
-      return '<strong>' + helpers.escapeHtml(settlement.Supplier_Name || helpers.getLookupName(settlement.Supplier) || settlement.Name || '-') + '</strong><br><span class="table-inline-secondary closure-settlement-line">' + '<span class="closure-reference-text" title="' + helpers.escapeHtml(settlement.Name || '') + '">' + helpers.escapeHtml(settlement.Name || '') + '</span>' + copy + '</span><br><span class="table-inline-secondary">' + helpers.escapeHtml(detail) + '</span>';
+      var name = helpers.escapeHtml(settlement.Supplier_Name || helpers.getLookupName(settlement.Supplier) || settlement.Name || '-');
+      var heading = workspace ? '<button type="button" class="cw-open-settlement" data-closure-open-settlement="' + helpers.escapeHtml(String(settlement.id)) + '">' + name + '</button>' : '<strong>' + name + '</strong>';
+      return heading + '<br><span class="table-inline-secondary closure-settlement-line">' + '<span class="closure-reference-text" title="' + helpers.escapeHtml(settlement.Name || '') + '">' + helpers.escapeHtml(settlement.Name || '') + '</span>' + copy + '</span><br><span class="table-inline-secondary">' + helpers.escapeHtml(detail) + '</span>';
     }
 
     async function loadClosureSupplierCodes(closure) {
@@ -1128,6 +1266,9 @@
     function renderBookingClosure() {
       var closure = state.bookingClosure || {};
       var booking = closure.booking;
+      if (workspace) { workspace.prepare(); }
+      if (refundReview && booking) { refundReview.setBooking(booking); }
+      if (elements.bookingClosureRefunds) { elements.bookingClosureRefunds.hidden = Boolean(closure.isLoading || !booking); }
       var settlements = (closure.settlements || []).filter(function (settlement) {
         return !isNoServicesSettlement(settlement);
       });
@@ -1176,12 +1317,19 @@
           ? (booking.Sales_Invoice_Number || 'Sales invoice') + (booking.Sales_Invoice_Date ? ' ? ' + helpers.formatDate(booking.Sales_Invoice_Date) : '')
           : booking && getBookingClosureStatus(booking) === 'Closure Completed' ? 'Closure completed. Invoice eligibility and confirmed receipts will be checked when you open Invoice trip.' : 'Complete Trip closure to invoice this Booking.';
       }
+      var blockAction = elements.bookingClosurePopup.querySelector('.closure-header-menu [data-closure-action="open-block"]');
+      if (blockAction) {
+        var closureStatus = booking && getBookingClosureStatus(booking);
+        blockAction.hidden = !booking || closureStatus === 'Closure Completed' || closureStatus === 'Closure Blocked';
+        blockAction.disabled = closure.isLoading || closure.isSaving || closure.loadFailed;
+        blockAction.setAttribute('aria-expanded', String(Boolean(closure.blockPopoverOpen)));
+      }
       var bulkRebuild = elements.bookingClosurePopup.querySelector('[data-booking-closure-rebuild="all"]');
       if (bulkRebuild) {
-        bulkRebuild.disabled = !booking || closure.isLoading || closure.isSaving || closure.loadFailed || getBookingClosureStatus(booking) === 'Closure Completed' || !(closure.settlements || []).length;
+        bulkRebuild.disabled = !booking || closure.isLoading || closure.isSaving || closure.loadFailed || getBookingClosureStatus(booking) === 'Closure Completed';
         var rebuilding = closure.isSaving && closure.rebuildingSettlementId === 'all';
         bulkRebuild.setAttribute('aria-busy', String(Boolean(rebuilding)));
-        bulkRebuild.innerHTML = rebuilding ? '<span class="booking-action-spinner" aria-hidden="true"></span>Recalculating...' : 'Recalculate all settlements';
+        bulkRebuild.innerHTML = rebuilding ? '<span class="booking-action-spinner" aria-hidden="true"></span>Recalculating...' : 'Rebuild Totals';
       }
       if (elements.bookingClosureOpenBooking) {
         elements.bookingClosureOpenBooking.disabled = !booking || !booking.id || closure.isLoading;
@@ -1227,7 +1375,9 @@
       invoicedCost = settlements.reduce(function (total, settlement) { return total + getClosureNumber(settlement, "Total_Invoice"); }, 0);
       paidCost = settlements.reduce(function (total, settlement) { return total + getClosureNumber(settlement, "Total_Paid"); }, 0);
       expectedMargin = currentSalesPrice - quotedCost;
-      actualMargin = currentSalesPrice - invoicedCost;
+      var refundExpenseKnown = closure.refundExpenseReady === true && booking.Currency === 'EUR';
+      var refundExpense = refundExpenseKnown ? closure.refundExpense : null;
+      actualMargin = currentSalesPrice - invoicedCost - (refundExpense || 0);
       costVariance = quotedCost - invoicedCost;
       elements.bookingClosureTitle.textContent = "Trip closure · " + getBookingShortcutDisplayName(booking) + " (" + (helpers.getCandidateValue(booking, FIELD_CANDIDATES.booking.mfsp) || "No MFSP") + ")";
 
@@ -1239,19 +1389,26 @@
 
       summary = [
         ["Sales price", helpers.formatCurrency(currentSalesPrice)],
-        ["Balance Due Amount", helpers.formatCurrency(getClosureNumber(booking, "Balance_Amount")), getClosureNumber(booking, "Balance_Amount") === 0 ? "is-zero-balance" : "is-outstanding-balance"],
+        ["Balance due", helpers.formatCurrency(getClosureNumber(booking, "Balance_Amount")), getClosureNumber(booking, "Balance_Amount") === 0 ? "is-zero-balance" : "is-outstanding-balance"],
         ["Quoted cost", helpers.formatCurrency(quotedCost)],
         ["Invoiced cost", helpers.formatCurrency(invoicedCost), "is-final-trip-cost", "Final trip cost"],
         ["Supplier payments", helpers.formatCurrency(paidCost)],
         ["Expected margin", helpers.formatCurrency(expectedMargin)],
-        ["Final margin", helpers.formatCurrency(actualMargin)],
+        ["Final margin", workspace ? helpers.formatCurrency(actualMargin) : refundReview && !refundExpenseKnown ? "—" : helpers.formatCurrency(actualMargin), "", refundReview && !refundExpenseKnown ? "Provisional · refund expenses not verified" : closure.refundExpensePending ? "Provisional · refund expenses awaiting review" : "", Boolean(refundReview && (!refundExpenseKnown || closure.refundExpensePending))],
         [costVariance >= 0 ? "Savings vs budget" : "Over budget", helpers.formatCurrency(Math.abs(costVariance))]
       ];
-      closureFilter = closure.filter || "all";
+      summary.push(["Refund fees & FX (EUR)", refundExpenseKnown ? helpers.formatCurrency(refundExpense) : "—", "", refundExpenseKnown ? (closure.refundExpensePending ? closure.refundExpensePending + " awaiting review" : "") : "Not verified", !refundExpenseKnown || Boolean(closure.refundExpensePending)]);
+      closureFilter = workspace ? closure.otherFilter || 'all' : closure.filter || "all";
       closureSort = closure.sort || { key: "supplier", direction: "asc" };
       settlements = settlements.filter(function (settlement) {
         if (isNoSupplierSettlement(settlement)) { return false; }
         var m = getClosureSettlementMetrics(settlement, invoices);
+        if (workspace) {
+          var reviewed = helpers.normalizeString(m.review) === 'reviewed';
+          if (closure.reviewFilter === 'reviewed' && !reviewed || closure.reviewFilter === 'unreviewed' && reviewed) { return false; }
+          var other = closure.otherFilter || 'all';
+          return other === 'all' || (other === 'missing' ? !m.hasInvoice : other === 'pending' ? m.hasInvoice && m.paid < m.invoiced - .01 : other === 'variance' ? m.hasInvoice && Math.abs(m.variance) > .01 : m.hasInvoice && Math.abs(m.variance) <= .01 && m.paid >= m.invoiced - .01);
+        }
         return closureFilter === "all" || (closureFilter === "reviewed" ? helpers.normalizeString(m.review) === "reviewed" :
           closureFilter === "matched" ? m.hasInvoice && Math.abs(m.variance) <= .01 && m.paid >= m.invoiced - .01 :
           closureFilter === "pending" ? m.hasInvoice && m.paid < m.invoiced - .01 :
@@ -1267,6 +1424,7 @@
       var closureColumns = [{"key": "actions", "label": "Actions"}, {"key": "reviewToggle", "label": "Review toggle"}, {"key": "supplier", "label": "Supplier / settlement"}, {"key": "review", "label": "Closure review"}, {"key": "quoted", "label": "Quoted"}, {"key": "invoiced", "label": "Invoiced"}, {"key": "paid", "label": "Paid"}, {"key": "variance", "label": "Variance"}, {"key": "status", "label": "Invoice & payment status"}, {"key": "finalInvoiceCheck", "label": "Final invoice check"}];
       ns.tableColumns.configure("tripClosure", closureColumns, renderBookingClosure);
       var visibleClosureColumns = ns.tableColumns.visibleOrder("tripClosure").filter(function (key) { return key !== "reviewToggle"; });
+      if (workspace) { visibleClosureColumns = ['supplier', 'quoted', 'invoiced', 'paid', 'variance', 'review']; }
       if (visibleClosureColumns.indexOf("review") === -1) { visibleClosureColumns.splice(1, 0, "review"); }
       var closureHeaders = {
         actions: '<th aria-label="Settlement actions"></th>',
@@ -1280,6 +1438,11 @@
         status: getClosureSortHeader("Invoice & payment status", "status", closureSort),
         finalInvoiceCheck: '<th>Final invoice check</th>',
       };
+      if (workspace) {
+        closureHeaders.quoted = getClosureSortHeader('Budget', 'quoted', closureSort);
+        closureHeaders.variance = getClosureSortHeader('Difference', 'variance', closureSort);
+        closureHeaders.review = getClosureSortHeader('Review', 'review', closureSort);
+      }
       rows = settlements.map(function (settlement) {
         var settlementId = String(settlement.id || "");
         var relatedInvoices = closureRelatedInvoices(settlement, invoices);
@@ -1314,15 +1477,20 @@
             '<button type="button" class="button secondary" data-booking-closure-rebuild="' + helpers.escapeHtml(settlementId) + '"' + (closure.rebuildingSettlementId === settlementId ? ' aria-busy="true"' : '') + '>' + (closure.rebuildingSettlementId === settlementId ? 'Rebuilding totals…' : 'Rebuild totals') + '</button></div></details></td>',
           reviewToggle: '<td class="booking-closure-review-cell"><button type="button" class="booking-closure-review-button' + (isReviewed ? ' is-reviewed' : '') + '" aria-label="' + (isReviewed ? 'Mark as pending review' : 'Mark as reviewed') + '" title="' + (isReviewed ? 'Mark as pending review' : 'Mark as reviewed') + '" aria-pressed="' + isReviewed + '"' + (' data-booking-closure-review-settlement-id="' + helpers.escapeHtml(settlementId) + '"') + '><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6" /></svg></button></td>',
           supplier: '<td class="booking-closure-settlement-cell">' + closureSupplierCellMarkup(settlement, settlementDetail) + "</td>",
-          review: '<td><button type="button" class="closure-review-control' + (isReviewed ? ' is-reviewed' : '') + '" data-booking-closure-review-settlement-id="' + helpers.escapeHtml(settlementId) + '" aria-pressed="' + isReviewed + '" aria-label="' + (bookingClosureStatus === 'Closure Completed' ? helpers.escapeHtml(closureReviewStatus) + '; reopen closure to change' : isReviewed ? 'Mark as pending review' : 'Mark as reviewed') + '">' + (isReviewed ? '&#10003; ' : '') + helpers.escapeHtml(closureReviewStatus) + (bookingClosureStatus === 'Closure Completed' ? ' - Locked' : '') + '</button></td>',
+          review: '<td><button type="button" class="closure-review-control' + (isReviewed ? ' is-reviewed' : '') + '" data-booking-closure-review-settlement-id="' + helpers.escapeHtml(settlementId) + '" aria-pressed="' + isReviewed + '" aria-label="' + (bookingClosureStatus === 'Closure Completed' ? helpers.escapeHtml(closureReviewStatus) + '; reopen closure to change' : isReviewed ? 'Mark as pending review' : 'Mark as reviewed') + '">' + (isReviewed ? '&#10003; ' : '') + helpers.escapeHtml(closureReviewStatus) + (bookingClosureStatus === 'Closure Completed' && !workspace ? ' - Locked' : '') + '</button></td>',
           quoted: '<td class="numeric-cell">' + helpers.escapeHtml(helpers.formatCurrency(quoted)) + "</td>",
           invoiced: '<td class="numeric-cell">' + helpers.escapeHtml(hasInvoice ? helpers.formatCurrency(invoiced) : "-") + "</td>",
           paid: '<td class="numeric-cell">' + helpers.escapeHtml(helpers.formatCurrency(paid)) + "</td>",
-          variance: '<td class="numeric-cell booking-closure-variance ' + varianceTone + '">' + helpers.escapeHtml(hasInvoice ? (variance > .01 ? "Saving " : variance < -.01 ? "Over " : "") + helpers.formatCurrency(Math.abs(variance)) : "-") + "</td>",
+          variance: '<td class="numeric-cell booking-closure-variance ' + varianceTone + '">' + helpers.escapeHtml(hasInvoice ? (variance > .01 ? "Saving " : variance < -.01 ? "Over budget " : "") + helpers.formatCurrency(Math.abs(variance)) : "-") + "</td>",
           status: "<td>" + helpers.escapeHtml(status) + "</td>",
           finalInvoiceCheck: '<td>' + (hasInvoice && nonFinalInvoiceCount ? relatedInvoices.filter(function (invoice) { return !["final invoice", "credit note"].includes(String(helpers.getCandidateValue(invoice, FIELD_CANDIDATES.invoice.invoiceType) || "").trim().toLowerCase()); }).map(function (invoice) { return '<a class="booking-closure-final-check is-incomplete" target="_blank" rel="noopener" href="https://crm.zoho.eu/crm/tab/' + encodeURIComponent(MODULES.invoices) + '/' + encodeURIComponent(invoice.id) + '">Review ' + helpers.escapeHtml(invoice.Name || invoice.id) + '</a>'; }).join('<br>') : '<span class="booking-closure-final-check ' + (hasInvoice ? 'is-complete' : 'is-incomplete') + '">' + (hasInvoice ? 'All final / credit notes' : 'No invoices') + '</span>') + (isAgentCommission ? '<small class="closure-document-help">Commission: same document rules apply.</small>' : '') + '</td>'
         };
-        return '<tr class="booking-closure-row ' + tone + (isReviewed ? " is-reviewed" : "") + (isAgentCommission ? " booking-closure-agent-commission" : "") + '" data-booking-closure-settlement-id="' + helpers.escapeHtml(settlementId) + '">' + visibleClosureColumns.map(function (key, index) { return index === visibleClosureColumns.length - 1 ? cells[key].replace("<td", '<td colspan="2"') : cells[key]; }).join("") + "</tr>";
+        if (workspace) {
+          var rowActions = cells.actions.replace(/^<td>/, '').replace(/<\/td>$/, '');
+          cells.supplier = cells.supplier.replace('class="booking-closure-settlement-cell">', 'class="booking-closure-settlement-cell cw-supplier-actions"><div class="cw-row-actions">' + rowActions + '</div>');
+        }
+        if (workspace) { cells.review = cells.reviewToggle.replace('class="booking-closure-review-cell"', 'class="cw-review-cell"').replace('</button>', '</button><span class="cw-review-label">' + helpers.escapeHtml(closureReviewStatus) + '</span>').replace('</td>', '<span class="cw-financial-status ' + tone + '">' + helpers.escapeHtml(status) + '</span></td>'); }
+        return '<tr class="booking-closure-row ' + tone + (isReviewed ? " is-reviewed" : "") + (isAgentCommission ? " booking-closure-agent-commission" : "") + '" data-booking-closure-settlement-id="' + helpers.escapeHtml(settlementId) + '">' + visibleClosureColumns.map(function (key, index) { return !workspace && index === visibleClosureColumns.length - 1 ? cells[key].replace("<td", '<td colspan="2"') : cells[key]; }).join("") + "</tr>";
       }).join("");
 
       var migrationRows = (closure.settlements || []).filter(function (row) {
@@ -1338,9 +1506,7 @@
       elements.bookingClosureContent.innerHTML =
         (!deps.reviewClosure && (closure.settlements || []).some(function (row) { return !isNoServicesSettlement(row) && ['Total_Service_Cost','Total_Invoice','Total_Paid'].some(function (field) { return row[field] == null || row[field] === ''; }); }) ? '<p class="booking-closure-notes" role="status">Incomplete financial totals: the summary sums available values only. Inspect unavailable amounts below before closing.</p>' : '') +
         (deps.reviewClosure ? '' : migrationExceptionsMarkup) +
-        '<div class="booking-closure-summary">' + [[0,1], [3,4,2], [6,5,7]].map(function (indexes, group) { return '<section class="closure-metric-group"><h3>' + ['Sale and balance','Trip costs','Result'][group] + '</h3><div class="closure-metric-items">' + indexes.map(function (index) { var item = summary[index];
-          return '<div' + (item[2] ? ' class="' + helpers.escapeHtml(item[2]) + '"' : '') + '><span>' + helpers.escapeHtml(item[0]) + "</span><strong>" + helpers.escapeHtml(item[1]) + "</strong>" + (item[3] ? '<small>' + helpers.escapeHtml(item[3]) + '</small>' : '') + "</div>";
-        }).join("") + '</div></section>'; }).join('') + "</div>" +
+        ns.renderClosureFinancialSummary(summary, helpers.escapeHtml) +
         (!deps.reviewClosure && bookingClosureStatus !== 'Closure Completed' && (closure.exceptionIssues || []).length ? '<section class="closure-exception-review" aria-labelledby="closure-exception-heading"><h3 id="closure-exception-heading">Accept closure exceptions</h3><details><summary>' + closure.exceptionIssues.length + ' exceptions to review</summary><ul>' + closure.exceptionIssues.map(function (text) { return '<li>' + helpers.escapeHtml(text) + '</li>'; }).join('') + '</ul></details><label for="closure-exception-reason">Justification</label><textarea id="closure-exception-reason" data-closure-exception-reason rows="2" maxlength="2000" placeholder="Explain why these exceptions are accepted"' + (closure.isSaving ? ' disabled' : '') + (closure.exceptionReasonRequired ? ' aria-invalid="true" aria-describedby="closure-exception-help"' : '') + '>' + helpers.escapeHtml(closure.exceptionReason || '') + '</textarea><div><small id="closure-exception-help">Required. Saved with your user, date and the accepted exceptions in Booking Notes.</small><button type="button" class="button primary" data-closure-action="complete"' + (closure.isSaving || closure.loadFailed ? ' disabled' : '') + '>Confirm and complete closure</button></div></section>' : '') +
         (bookingClosureStatus === 'Closure Completed' ? '<details class="booking-closure-notes"><summary>Closure exceptions and audit</summary>' + ((closure.acceptedExceptionNotes || []).length ? '<p>Latest recorded acceptance; this does not approve later changes.</p><pre class="closure-exception-note">' + helpers.escapeHtml(closure.acceptedExceptionNotes[0].Note_Content || '') + '</pre>' : '<p>No accepted-exception note is available in this view. Review Booking Notes for historical closure evidence.</p>') + '</details>' : '') +
         (deps.reviewClosure && (closure.settlements || []).some(showNoSupplierDetails) ? '<section class="closure-nosupplier" aria-label="Services without supplier"><div class="closure-nosupplier-heading"><h3>Services without supplier</h3></div>' + (closure.settlements || []).filter(showNoSupplierDetails).map(function (row) {
@@ -1353,17 +1519,26 @@
         }).join('') + '</section>' : '') +
         '<div class="booking-closure-legend" role="group" aria-label="Filter settlements">' + [
           ['all', 'All'], ['matched', 'Matched and paid'], ['pending', 'Payment pending'], ['variance', 'Budget differences'], ['missing', 'Invoice missing'], ['reviewed', 'Reviewed']
-        ].map(function (item) {
+        ].filter(function (item) { return !workspace || item[0] !== 'reviewed'; }).map(function (item) {
           var count = (closure.settlements || []).filter(function (row) {
             if (isNoServicesSettlement(row) || isNoSupplierSettlement(row)) { return false; }
             var m = getClosureSettlementMetrics(row, invoices);
+            if (workspace && (closure.reviewFilter === 'reviewed' && helpers.normalizeString(m.review) !== 'reviewed' || closure.reviewFilter === 'unreviewed' && helpers.normalizeString(m.review) === 'reviewed')) { return false; }
             return item[0] === 'all' || (item[0] === 'reviewed' ? helpers.normalizeString(m.review) === 'reviewed' : item[0] === 'matched' ? m.hasInvoice && Math.abs(m.variance) <= .01 && m.paid >= m.invoiced - .01 : item[0] === 'pending' ? m.hasInvoice && m.paid < m.invoiced - .01 : item[0] === 'variance' ? m.hasInvoice && Math.abs(m.variance) > .01 : !m.hasInvoice);
           }).length;
           return '<button type="button" aria-pressed="' + (closureFilter === item[0]) + '" class="' + (closureFilter === item[0] ? 'is-active' : '') + '" data-booking-closure-filter="' + item[0] + '">' + item[1] + ' <span>' + count + '</span></button>';
         }).join('') + '</div>' +
-        '<div class="table-wrap booking-closure-table-wrap"><table class="results-table"><thead><tr>' + visibleClosureColumns.map(function (key) { return ns.tableColumns.resizableHeader(key, closureHeaders[key]); }).join("") + '<th class="table-columns-gear-cell">' + ns.tableColumns.button("tripClosure") + "</th></tr></thead><tbody>" +
+        '<div class="table-wrap booking-closure-table-wrap"><table class="results-table"><thead><tr>' + visibleClosureColumns.map(function (key) { return workspace ? closureHeaders[key] : ns.tableColumns.resizableHeader(key, closureHeaders[key]); }).join("") + (workspace ? '' : '<th class="table-columns-gear-cell">' + ns.tableColumns.button("tripClosure") + '</th>') + '</tr></thead><tbody>' +
         (rows || '<tr><td colspan="' + (visibleClosureColumns.length + 1) + '" class="table-empty">No settlements were found for this booking.</td></tr>') +
         "</tbody></table></div>";
+      if (workspace) {
+        var eligible = (closure.settlements || []).filter(function (row) { return !isNoServicesSettlement(row) && !isNoSupplierSettlement(row); });
+        workspace.mount({ closure: closure, metrics: summary, invoicedCost: invoicedCost, paidCost: paidCost, eligible: eligible,
+          reviewed: eligible.filter(function (row) { return helpers.normalizeString(getClosureReviewStatus(row)) === 'reviewed'; }).length,
+          noSupplier: (closure.settlements || []).filter(showNoSupplierDetails), missingTotals: migrationRows.length,
+          blockReason: closureBalanceBlockReason(booking) || (bookingClosureStatus === 'Closure Blocked' ? 'Closure blocked. Review the reason in Issues.' : '')
+        });
+      }
       if (focusedMigration) {
         var migrationControl = elements.bookingClosureContent.querySelector('[data-closure-ignore-migration="' + focusedMigration + '"]');
         if (migrationControl) { migrationControl.focus({ preventScroll: true }); }
@@ -1453,13 +1628,23 @@
 
       var previousTables = Array.prototype.slice.call(elements.bookingClosureDetailContent.querySelectorAll(".table-wrap"));
       var scrollPositions = previousTables.map(function (wrap) { if (wrap._progressiveTable && wrap._progressiveTable.observer) { wrap._progressiveTable.observer.disconnect(); } return wrap.scrollTop; });
+      var detailLocked = state.bookingClosure.isSaving || state.bookingClosure.loadFailed || getBookingClosureStatus(state.bookingClosure.booking) === 'Closure Completed';
+      var currentSettlement = (state.bookingClosure.settlements || []).find(function (row) { return String(row.id) === String(settlement.id); }) || settlement;
+      var currentReview = getClosureReviewStatus(currentSettlement);
+      var detailRebuilding = String(state.bookingClosure.rebuildingSettlementId || '') === String(settlement.id);
+      var detailActions = workspace ? '<div class="cw-detail-actions">' + [
+        ['data-booking-closure-request-invoice', 'Request invoice'], ['data-booking-closure-rebuild', 'Rebuild totals'],
+        ['data-booking-closure-review-settlement-id', helpers.normalizeString(currentReview) === 'reviewed' ? 'Mark pending review' : 'Mark reviewed']
+      ].map(function (item) { return '<button type="button" class="button secondary" ' + item[0] + '="' + helpers.escapeHtml(String(settlement.id)) + '"' + (detailLocked ? ' disabled' : '') + (item[0] === 'data-booking-closure-rebuild' && detailRebuilding ? ' aria-busy="true"' : '') + '>' + (item[0] === 'data-booking-closure-rebuild' && detailRebuilding ? '<span class="booking-closure-loading-spinner booking-closure-rebuild-spinner" aria-hidden="true"></span><span role="status">Rebuilding totals?</span>' : item[1]) + '</button>'; }).join('') + '</div>' : '';
+      var detailActionHost = elements.bookingClosureDetailPopup.querySelector('#booking-closure-detail-actions');
+      if (detailActionHost) { detailActionHost.innerHTML = detailActions; }
       elements.bookingClosureDetailContent.innerHTML =
-        closureReferenceMarkup(settlement) + '<div class="booking-closure-detail-sections">' +
+        closureReferenceMarkup(settlement) + (detailActionHost ? '' : detailActions) + '<div class="booking-closure-detail-sections">' +
           '<section class="booking-closure-detail-section"><h3>Services <span class="closure-detail-count" title="Loaded records">' + services.length + '</span></h3>' + renderTable(["Service Date", "Name", "Status", "Final purchase cost"], services.map(function (service) {
             return "<tr><td>" + helpers.escapeHtml(helpers.formatDate(service.Service_Date)) + "</td><td>" + '<a target="_blank" rel="noopener" href="https://crm.zoho.eu/crm/tab/' + encodeURIComponent(MODULES.bookingServices) + '/' + encodeURIComponent(service.id) + '">' + helpers.escapeHtml(service.Product_Description || "-") + '</a>' + "</td><td>" + helpers.escapeHtml(service.Status_EZUS || "-") + '</td><td class="numeric-cell">' + helpers.escapeHtml(service.Final_Purchase_Cost == null ? 'Unavailable' : String(service.Final_Purchase_Cost) + ' ' + (service.Currency || '')) + '</td></tr>' ;
           }).join(""), "No services found for this settlement.") + "</section>" +
           '<section class="booking-closure-detail-section"><h3>Invoices <span class="closure-detail-count" title="Loaded records">' + invoices.length + '</span></h3>' + renderTable(["Invoice", "Invoice type", "Date", "Amount"], invoices.map(function (invoice) {
-            return "<tr><td>" + helpers.escapeHtml(invoice.Name || "-") + "</td><td>" + getClosureInvoiceTypeBadge(invoice) + "</td><td>" + helpers.escapeHtml(helpers.formatDate(invoice.Invoice_Date)) + '</td><td class="numeric-cell">' + helpers.escapeHtml(helpers.formatCurrency(getClosureInvoiceTotal(invoice))) + "</td></tr>";
+            return '<tr><td><a target="_blank" rel="noopener" href="https://crm.zoho.eu/crm/tab/' + encodeURIComponent(MODULES.invoices) + '/' + encodeURIComponent(invoice.id) + '">' + helpers.escapeHtml(invoice.Name || "-") + '</a></td><td>' + getClosureInvoiceTypeBadge(invoice) + "</td><td>" + helpers.escapeHtml(helpers.formatDate(invoice.Invoice_Date)) + '</td><td class="numeric-cell">' + helpers.escapeHtml(helpers.formatCurrency(getClosureInvoiceTotal(invoice))) + "</td></tr>";
           }).join(""), "No invoices found for this settlement.") + "</section>" +
           '<section class="booking-closure-detail-section"><h3>Payments <span class="closure-detail-count" title="Loaded records">' + payments.length + '</span></h3>' + renderTable(["Payment", "Date", "Allocated to settlement"], payments.map(function (payment) {
             payment = payment || {};
@@ -1532,17 +1717,18 @@
           state.bookingClosure.sort = { key: sortKey, direction: "asc" };
         }
       } else if (filter) {
-        state.bookingClosure.filter = state.bookingClosure.filter === filter && filter !== "all" ? "all" : filter;
+        if (workspace) { state.bookingClosure.otherFilter = state.bookingClosure.otherFilter === filter && filter !== 'all' ? 'all' : filter; }
+        else { state.bookingClosure.filter = state.bookingClosure.filter === filter && filter !== "all" ? "all" : filter; }
       }
 
       renderBookingClosure();
     }
 
     async function onBookingClosureSettlementClick(event) {
-      var detailButton = event.target && event.target.closest('[data-closure-nosupplier-detail]');
+      var detailButton = event.target && (event.target.closest('[data-closure-nosupplier-detail]') || event.target.closest('[data-closure-open-settlement]'));
       var interactiveTarget = !detailButton && event.target && event.target.closest("button, summary, details, a, input, select, textarea");
       var row = event.target && event.target.closest("[data-booking-closure-settlement-id]");
-      var settlementId = detailButton ? detailButton.getAttribute('data-closure-nosupplier-detail') : row && row.getAttribute("data-booking-closure-settlement-id");
+      var settlementId = detailButton ? detailButton.getAttribute('data-closure-nosupplier-detail') || detailButton.getAttribute('data-closure-open-settlement') : row && row.getAttribute("data-booking-closure-settlement-id");
       var settlement;
       var allocations;
       var paymentIds;
@@ -1605,51 +1791,143 @@
       }));
     }
 
+    // One request at a time: preserve the per-settlement function's validation,
+    // and never retry a request whose outcome may be unknown.
+    async function rebuildClosureSettlement(row) {
+      var response = await crm.executeFunction('rebuildsuppliersettlementtotals', { settlementIdsString: String(row.id) });
+      var result = getFunctionOutputObject(response);
+      if (!result || result.error !== false || Number(result.processed_count) !== 1) {
+        throw new Error(result && result.message || 'Rebuild could not be confirmed. Refresh before trying again.');
+      }
+      var fresh = await crm.getRecord(MODULES.settlements, String(row.id));
+      if (!fresh || String(fresh.id) !== String(row.id)) {
+        throw new Error('Totals rebuilt, but refresh failed. Refresh before continuing.');
+      }
+      Object.assign(row, fresh);
+      return result;
+    }
+
+    function closureRebuildTargets(closure, scope) {
+      var seen = new Set();
+      return (closure.settlements || []).filter(function (row) {
+        if (!row.id || seen.has(String(row.id))) return false;
+        seen.add(String(row.id));
+        return scope !== 'pending' || helpers.normalizeString(getClosureReviewStatus(row)) !== 'reviewed';
+      });
+    }
+
+    function openClosureRebuildPopup(closure, trigger) {
+      if (!global.document || closure.rebuildDialog) return;
+      var dialog = global.document.createElement('dialog');
+      dialog.className = 'closure-rebuild-dialog';
+      dialog.setAttribute('aria-labelledby', 'closure-rebuild-title');
+      closure.rebuildDialog = dialog;
+      var all = closureRebuildTargets(closure, 'all').length;
+      var pending = closureRebuildTargets(closure, 'pending').length;
+      dialog.innerHTML = '<div class="closure-rebuild-heading"><span class="closure-rebuild-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17"/></svg></span><div><h2 id="closure-rebuild-title">Rebuild Totals</h2><p>Choose settlements</p></div></div>' +
+        (all ? '<fieldset class="closure-rebuild-options"><legend class="closure-rebuild-sr-only">Settlements to rebuild</legend><label class="closure-rebuild-option"><input type="radio" name="closure-rebuild-scope" value="all" checked><span>All settlements</span><strong class="closure-rebuild-count">' + all + '</strong></label>' +
+          (pending ? '<label class="closure-rebuild-option"><input type="radio" name="closure-rebuild-scope" value="pending"><span>Not Reviewed</span><strong class="closure-rebuild-count">' + pending + '</strong></label>' : '') + '</fieldset><p class="closure-rebuild-hint">Updated totals may need review.</p>' : '<p>No settlements to process.</p>') +
+        '<div data-rebuild-progress role="status" aria-live="polite"></div><div data-rebuild-results></div>' +
+        '<div class="inline-actions"><button type="button" class="button secondary" data-rebuild-close>Close</button>' +
+        (all ? '<button type="button" class="button primary" data-rebuild-start>Rebuild totals</button>' : '') + '</div>';
+      var close = dialog.querySelector('[data-rebuild-close]');
+      close.addEventListener('click', function () { if (!closure.isSaving) dialog.close(); });
+      dialog.addEventListener('cancel', function (event) { if (closure.isSaving) event.preventDefault(); });
+      dialog.addEventListener('close', function () {
+        closure.rebuildDialog = null;
+        dialog.remove();
+        if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
+      });
+      var start = dialog.querySelector('[data-rebuild-start]');
+      if (start) start.addEventListener('click', async function () {
+        if (closure.isSaving || closure.isLoading || closure.loadFailed || state.bookingClosure !== closure || getBookingClosureStatus(closure.booking) === 'Closure Completed') return;
+        var targets = closureRebuildTargets(closure, dialog.querySelector('input:checked').value);
+        if (!targets.length) { dialog.querySelector('[data-rebuild-progress]').textContent = 'No settlements to process.'; return; }
+        closure.isSaving = true;
+        closure.rebuildingSettlementId = 'all';
+        closure.error = '';
+        start.disabled = close.disabled = true;
+        dialog.querySelector('fieldset').disabled = true;
+        var completed = [], failed = [], warnings = [], refreshed = [];
+        var progress = dialog.querySelector('[data-rebuild-progress]');
+        function updateProgress(count, name) {
+          progress.innerHTML = '<progress max="' + targets.length + '" value="' + count + '" aria-label="Settlements processed"></progress><p>Procesados ' + count + ' de ' + targets.length + '</p><p>' + helpers.escapeHtml(name) + '</p>';
+        }
+        try {
+          renderBookingClosure();
+          for (var row of targets) {
+            var label = (row.Name || row.id) + ' [' + row.id + ']';
+            updateProgress(completed.length + failed.length, label);
+            try {
+              var result = await rebuildClosureSettlement(row);
+              completed.push(label);
+              refreshed.push(row);
+              if (Number(result.warning_count) || (result.warnings || []).length) warnings.push(label + ': ' + ((result.warnings || []).join(' ') || result.message));
+            } catch (error) {
+              failed.push(label + ': ' + error.message);
+              debugError('Trip closure bulk rebuild failed', error, { settlementId: String(row.id) });
+            }
+            updateProgress(completed.length + failed.length, label);
+          }
+          updateProgress(targets.length, 'Refreshing Trip Closure...');
+          try {
+            var snapshot = await loadClosureSnapshot(closure);
+            snapshot.settlements.forEach(function (row) {
+              var fresh = refreshed.find(function (item) { return String(item.id) === String(row.id); });
+              if (fresh) Object.assign(row, fresh);
+            });
+            closure.settlements = snapshot.settlements;
+            closure.invoices = snapshot.invoices;
+            await refreshClosureBooking(closure);
+            await loadClosureBlockingReason(closure);
+            await loadClosureSupplierCodes(closure);
+            closure.exceptionIssues = [];
+            closure.exceptionReason = '';
+            closure.exceptionReasonRequired = false;
+            if (deps.refreshSettlementDataAfterBookingAction) await deps.refreshSettlementDataAfterBookingAction();
+          } catch (error) {
+            closure.loadFailed = true;
+            closure.error = 'Refresh incomplete. Refresh Trip Closure before continuing: ' + error.message;
+          }
+          if (failed.length) closure.loadFailed = true;
+          if (closure.detail && closure.detail.settlement) closure.detail.settlement = closure.settlements.find(function (row) { return String(row.id) === String(closure.detail.settlement.id); }) || closure.detail.settlement;
+          updateProgress(targets.length, 'Finished');
+          dialog.querySelector('[data-rebuild-results]').innerHTML = '<p><strong>Completed: ' + completed.length + '; Failed: ' + failed.length + '</strong></p>' +
+            (failed.length ? '<p>Failed settlements: refresh before retrying:</p><ul>' + failed.map(function (message) { return '<li>' + helpers.escapeHtml(message) + '</li>'; }).join('') + '</ul>' : '') +
+            (warnings.length ? '<p>Warnings:</p><ul>' + warnings.map(function (message) { return '<li>' + helpers.escapeHtml(message) + '</li>'; }).join('') + '</ul>' : '') +
+            (closure.error ? '<p>' + helpers.escapeHtml(closure.error) + '</p>' : '');
+        } finally {
+          closure.isSaving = false;
+          closure.rebuildingSettlementId = '';
+          close.disabled = false;
+          start.hidden = true;
+          renderBookingClosure();
+          renderBookingClosureDetail();
+          close.focus();
+        }
+      });
+      global.document.body.appendChild(dialog);
+      dialog.showModal();
+    }
+
     async function onBookingClosureRebuildClick(event) {
       var target = event.target && event.target.closest('[data-booking-closure-rebuild]');
       var closure = state.bookingClosure;
       if (!target || target.disabled || !closure || !closure.booking || closure.isSaving || closure.isLoading || closure.loadFailed || getBookingClosureStatus(closure.booking) === 'Closure Completed') { return; }
       var settlementId = target.getAttribute('data-booking-closure-rebuild');
-      var rebuildAll = settlementId === 'all';
-      var targets = rebuildAll ? (closure.settlements || []).slice() : (closure.settlements || []).filter(function (row) { return String(row.id) === settlementId; });
+      if (settlementId === 'all') { openClosureRebuildPopup(closure, target); return; }
+      var targets = (closure.settlements || []).filter(function (row) { return String(row.id) === settlementId; });
       if (!targets.length) { return; }
       var settlement = (closure.settlements || []).find(function (row) { return String(row.id) === settlementId; });
-      if (!settlement && !rebuildAll) { return; }
+      if (!settlement) { return; }
       closure.isSaving = true;
       closure.rebuildingSettlementId = settlementId;
       closure.error = '';
       renderer.showError('');
       renderBookingClosure();
+      renderBookingClosureDetail();
       try {
-        var response = await crm.executeFunction('rebuildsuppliersettlementtotals', { settlementIdsString: targets.map(function (row) { return String(row.id); }).join('|||') });
-        var result = getFunctionOutputObject(response);
-        if (!result || result.error !== false || Number(result.processed_count) !== targets.length) {
-          throw new Error(result && result.message || 'Rebuild could not be confirmed. Refresh before trying again.');
-        }
-        var refreshed = [];
-        for (var row of targets) {
-          var fresh = await crm.getRecord(MODULES.settlements, String(row.id));
-          if (!fresh || String(fresh.id) !== String(row.id)) { throw new Error('Totals were rebuilt, but a settlement could not be refreshed. Refresh before continuing.'); }
-          refreshed.push(fresh);
-        }
-        targets.forEach(function (row, index) { Object.assign(row, refreshed[index]); });
-        if (rebuildAll) {
-          var snapshot = await loadClosureSnapshot(closure);
-          // Search indexing can lag behind the rebuild. Keep the direct record
-          // read for financial totals and review state instead of stale search values.
-          snapshot.settlements.forEach(function (row) {
-            var current = refreshed.find(function (fresh) { return String(fresh.id) === String(row.id); });
-            if (current) { Object.assign(row, current); }
-          });
-          closure.settlements = snapshot.settlements;
-          closure.invoices = snapshot.invoices;
-          await refreshClosureBooking(closure);
-          await loadClosureBlockingReason(closure);
-          await loadClosureSupplierCodes(closure);
-          closure.exceptionIssues = [];
-          closure.exceptionReason = '';
-          closure.exceptionReasonRequired = false;
-        }
+        var result = await rebuildClosureSettlement(settlement);
         if (closure.detail && closure.detail.settlement) {
           closure.detail.settlement = closure.settlements.find(function (row) { return String(row.id) === String(closure.detail.settlement.id); }) || closure.detail.settlement;
         }
@@ -1659,7 +1937,7 @@
         if (Number(result.warning_count) > 0 || warnings) {
           renderer.showError('Totals rebuilt with warnings. ' + (warnings || result.message || 'Review the settlement.'));
         } else {
-          renderer.showNotice(rebuildAll ? 'All settlement totals rebuilt. Review the updated figures.' : 'Settlement totals rebuilt.', { tone: 'success' });
+          renderer.showNotice('Settlement totals rebuilt.', { tone: 'success' });
         }
       } catch (error) {
         closure.error = error.message || 'Could not rebuild settlement totals. Refresh before trying again.';
@@ -1776,6 +2054,7 @@
         setBookingActionsPopupOpen(false);
         bookingRecord = await resolveBookingShortcutRecordByMfsp(mfspCode);
         closure.booking = bookingRecord;
+        if (refundReview) { refundReview.load(bookingRecord); }
         await Promise.all([
           loadClosureBlockingReason(closure),
           loadClosureSnapshot(closure).then(function (snapshot) {
@@ -1925,7 +2204,29 @@
       return browserQuery;
     }
 
+    var stageMetadataPromise = null;
+    var stageMetadata = [];
+    function loadStageMetadata() {
+      if (!deps.getModuleFields) return Promise.resolve();
+      if (!stageMetadataPromise) stageMetadataPromise = deps.getModuleFields(MODULES.bookings).then(function (fields) {
+        var field = (fields || []).find(function (item) { return item.api_name === 'Stage'; });
+        stageMetadata = field && field.enable_colour_code !== false ? field.pick_list_values || [] : [];
+        renderAll();
+      }).catch(function (error) { debugError('Booking Stage metadata unavailable', error); });
+      return stageMetadataPromise;
+    }
+
+    function bookingStageAppearance(value) {
+      // CRM returns display values. Match those first: legacy actual values can
+      // collide with a different, current display label (e.g. Dead).
+      var item = stageMetadata.find(function (item) { return item.display_value === value; }) ||
+        stageMetadata.find(function (item) { return item.actual_value === value; });
+      var color = item && (item.colour_code || item.color_code);
+      return { value: value, label: value, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '' };
+    }
+
     function loadBookingsBrowserData(options) {
+      loadStageMetadata();
       var view = state.views.bookings;
       if (options && options.page > 1) { return getBrowserQuery().more(); }
       view.appliedFilters = cloneFilterState(options && options.filters || view.filters);
@@ -1939,7 +2240,7 @@
         ? "Loading bookings..."
         : state.views.bookings.hasLoaded
         ? "No bookings match the loaded filters."
-        : "Use the filters and click Load to fetch bookings.";
+        : "Choose your filters and click Search to find bookings.";
 
       return {
         filteredRecords: records,
@@ -1954,12 +2255,8 @@
         page: Math.max(1, Number(state.views.bookings.page) || 1),
         hasMore: Boolean(state.views.bookings.hasMore),
         pageSummary: state.views.bookings.pageSummary || "Page 1",
-        stageOptions: BOOKING_STAGE_FILTER_OPTIONS.map(function (value) {
-          return {
-            value: value,
-            label: value
-          };
-        }),
+        stageOptions: BOOKING_STAGE_FILTER_OPTIONS.map(bookingStageAppearance),
+        stageAppearance: bookingStageAppearance,
         formatters: {
           text: function (record, candidates) {
             return helpers.textValue(getBookingBrowserValue(record, candidates));
@@ -1983,6 +2280,7 @@
     }
 
     return {
+      renderClosureDetail: renderBookingClosureDetail,
       onStageToggleClick: onBookingsStageToggleClick,
       onStageOptionChange: onBookingsStageOptionChange,
       onStageMenuActionClick: onBookingsStageMenuActionClick,

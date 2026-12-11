@@ -58,8 +58,14 @@
     workflowSettlement.innerHTML = '<option value="">Loading settlements…</option>';
     workflowSettlementMessage.textContent = "";
     try {
-      var result = await global.AccountingManagerApp.cardPurchaseSettlements.load(api(), purchase);
+      workflowVat.disabled = true;
+      var results = await Promise.all([
+        global.AccountingManagerApp.cardPurchaseSettlements.load(api(), purchase),
+        api().getRecord({ Entity: "Vendors", RecordID: lookupId(purchase.Supplier) })
+      ]);
+      var result = results[0];
       if (token !== settlementGeneration || activePurchase !== purchase) { return; }
+      if (global.AccountingManagerApp.helpers.supplierHasReducedInvoiceVat(responseRecords(results[1])[0])) { workflowVat.value = "10"; }
       workflowSettlement.innerHTML = '<option value="">Select settlement</option>' + result.records.map(function (record) { return '<option value="' + esc(record.id) + '">' + esc(record.Name || record.id) + '</option>'; }).join('');
       workflowSettlement.value = result.selectedId;
       renderCardSettlementSummary();
@@ -70,7 +76,7 @@
       workflowSettlement.innerHTML = '<option value="">Settlement unavailable</option>';
       workflowSettlementMessage.textContent = error.message || "Could not load settlements. Reopen the form to retry.";
       if (workflowSettlementSummary) { workflowSettlementSummary.textContent = workflowSettlementMessage.textContent; }
-    } finally { if (token === settlementGeneration) { settlementLoading = false; } }
+    } finally { if (token === settlementGeneration) { settlementLoading = false; workflowVat.disabled = false; } }
   }
   var invoiceNameDefault = global.AccountingManagerApp.createInvoiceNameDefault(workflowReference, api, function (error) { setMessage("Could not suggest an invoice number: " + error.message, true); });
   function updateInvoiceNameDefault() {

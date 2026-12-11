@@ -38,6 +38,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
     function refreshActionState() {
       var ezusReference = state.supplier ? helpers.getCandidateValue(state.supplier, fieldCandidates.supplier.ezusReference) : "";
+      var supplierReady = Boolean(state.supplier && String(state.supplier.id) === String(state.supplierId) && !(state.supplierLoad && (state.supplierLoad.isLoading || state.supplierLoad.error)));
       var hasSelectedInvoice = Boolean(state.views && state.views.invoices && state.views.invoices.selectedDetailId);
       var isInvoiceDeletionBusy = Boolean(state.invoiceDeletion && state.invoiceDeletion.isBusy);
       var isInvoiceAccountingBusy = Boolean(state.invoiceAccounting && state.invoiceAccounting.isBusy);
@@ -48,18 +49,20 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       elements.loadSupplier.disabled = state.isLoading;
       var searchClear = global.document.getElementById('clear-supplier-search');
       if (searchClear) { searchClear.hidden = !elements.supplierSearch.value; }
-      elements.createInvoiceFromSupplier.disabled = state.isLoading || !state.supplierId;
+      elements.createInvoiceFromSupplier.disabled = state.isLoading || !supplierReady;
+      if (elements.quickCreateInvoice) { elements.quickCreateInvoice.disabled = state.isLoading || state.invoiceCreation.isOpen; }
+      if (elements.quickCreateRefund) { elements.quickCreateRefund.disabled = state.isLoading || state.invoiceCreation.isOpen; }
       if (elements.createRefundFromSupplier) {
-        elements.createRefundFromSupplier.disabled = state.isLoading || !state.supplierId;
+        elements.createRefundFromSupplier.disabled = state.isLoading || !supplierReady;
       }
       if (elements.syncSupplierWithEzus) {
-        elements.syncSupplierWithEzus.disabled = state.isLoading || !state.supplierId;
+        elements.syncSupplierWithEzus.disabled = state.isLoading || !supplierReady || Boolean(state.supplierSync && state.supplierSync.isLoading);
       }
       if (elements.seeSupplierInCrm) {
-        elements.seeSupplierInCrm.disabled = state.isLoading || !state.supplierId;
+        elements.seeSupplierInCrm.disabled = state.isLoading || !supplierReady;
       }
       if (elements.seeSupplierInEzus) {
-        elements.seeSupplierInEzus.disabled = state.isLoading || !state.supplierId || !ezusReference;
+        elements.seeSupplierInEzus.disabled = state.isLoading || !supplierReady || !ezusReference;
       }
       if (elements.closeSupplierWorkspace) {
         elements.closeSupplierWorkspace.disabled = state.isLoading || !state.supplierId;
@@ -308,11 +311,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           buildSupplierDetailCard("Website", helpers.getCandidateValue(supplier, fieldCandidates.supplier.website), { link: true, wide: true })
         ], {
           compact: true
-        }),
-        buildSupplierInfoBlock("Integration references", [
-          buildSupplierDetailCard("Connection reference", helpers.getCandidateValue(supplier, fieldCandidates.supplier.connectionReference), { copy: true }),
-          buildSupplierDetailCard("Ezus identifier", helpers.getCandidateValue(supplier, fieldCandidates.supplier.ezusReference), { copy: true })
-        ])
+        })
       ]);
     }
 
@@ -327,7 +326,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         ]),
         buildSupplierInfoBlock("Banking & accounting", [
           buildSupplierDetailCard("Accounting account", helpers.getCandidateValue(supplier, fieldCandidates.supplier.accounting), {
-            accountingStatus: true, supplierId: supplier.id
+            accountingStatus: true, supplierId: supplier.id, wide: true
           }),
           buildSupplierDetailCard("IBAN / account number", helpers.getCandidateValue(supplier, fieldCandidates.supplier.accountNumber), { copy: true, wide: true }),
           buildSupplierDetailCard("Default accounting account", helpers.getCandidateValue(supplier, fieldCandidates.supplier.defaultAccountingAccount)),
@@ -476,8 +475,38 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function showSupplierSearchEmpty() {
-      hideSearchResults();
-      feedback.show("No suppliers found", { tone: "neutral" }, "supplier-search");
+      renderSupplierSearchStatus("empty", "No suppliers found. Try a name, code or CIF/NIF.");
+    }
+
+    function renderSupplierSearchStatus(status, message) {
+      elements.searchResultsCard.hidden = false;
+      elements.supplierSearch.setAttribute("aria-expanded", "true");
+      elements.searchResultsCount.textContent = status === "loading" ? "Searching…" : status === "empty" ? "0 matches" : "Search unavailable";
+      elements.searchResultsBody.innerHTML = '<tr><td colspan="3" class="supplier-search-state" role="status">' +
+        (status === "loading" ? '<span class="inline-feedback-spinner" aria-hidden="true"></span> ' : '') + helpers.escapeHtml(message) + '</td></tr>';
+    }
+
+    function renderSupplierLocation(record) {
+      function value(candidates) {
+        var text = String(helpers.getCandidateValue(record, candidates) || "").trim();
+        return text === "-None-" || text === "-" ? "" : text;
+      }
+      var destination = value(fieldCandidates.supplier.destination);
+      var subdestination = value(fieldCandidates.supplier.subdestination);
+      var countryCodes = { spain: "es", españa: "es", es: "es", portugal: "pt", pt: "pt", andorra: "ad", ad: "ad", france: "fr", francia: "fr", fr: "fr" };
+      var flag = (global.CountryFlagImages || {})[countryCodes[destination.toLowerCase()]];
+      var destinationHtml = destination
+        ? '<span class="supplier-result-destination">' + (flag ? '<img class="supplier-result-flag" src="' + helpers.escapeHtml(flag) + '" width="20" height="15" alt="" aria-hidden="true">' : '') + helpers.escapeHtml(destination) + '</span>'
+        : "";
+      return [destinationHtml, helpers.escapeHtml(subdestination)].filter(Boolean).join(" · ");
+    }
+
+    function renderSupplierSearchMetadata(record) {
+      var code = String(helpers.getCandidateValue(record, fieldCandidates.supplier.connectionReference) || "").trim();
+      if (code === "-None-" || code === "-") { code = ""; }
+      var location = renderSupplierLocation(record);
+      var metadata = [helpers.escapeHtml(code), location].filter(Boolean).join(" | ");
+      return metadata ? '<small class="supplier-result-code">' + metadata + '</small>' : "";
     }
 
     function renderSearchResults(records, onSelected) {
@@ -489,11 +518,20 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       elements.searchResultsCard.hidden = false;
       elements.supplierSearch.setAttribute("aria-expanded", "true");
       elements.searchResultsCount.textContent = records.length + (records.length === 1 ? " match" : " matches");
+      var names = {};
+      records.forEach(function (record) {
+        var name = String(helpers.getCandidateValue(record, fieldCandidates.supplier.name) || "").trim().toLowerCase();
+        names[name] = (names[name] || 0) + 1;
+      });
       elements.searchResultsBody.innerHTML = records.map(function (record) {
+        var name = helpers.getCandidateValue(record, fieldCandidates.supplier.name) || "Unnamed supplier";
+        var ezus = helpers.getCandidateValue(record, fieldCandidates.supplier.ezusReference);
+        var showEzus = ezus && (names[String(name).trim().toLowerCase()] > 1 || String(elements.supplierSearch.value || "").trim().toLowerCase() === String(ezus).toLowerCase());
         return [
           '<tr class="is-clickable" tabindex="0" data-supplier-id="' + helpers.escapeHtml(record.id) + '">',
-          "  <td colspan=\"3\"><strong>" + helpers.escapeHtml(helpers.getCandidateValue(record, fieldCandidates.supplier.name) || "-") + "</strong><small>" +
-            helpers.escapeHtml([helpers.getCandidateValue(record, fieldCandidates.supplier.connectionReference), helpers.getCandidateValue(record, fieldCandidates.supplier.ezusReference)].filter(Boolean).join(" · ")) + "</small></td>",
+          '  <td colspan="3"><strong>' + helpers.escapeHtml(name) + '</strong>' +
+            renderSupplierSearchMetadata(record) +
+            (showEzus ? '<small class="supplier-result-ezus">Ezus · ' + helpers.escapeHtml(ezus) + '</small>' : '') + '</td>',
           "</tr>"
         ].join("");
       }).join("");
@@ -515,6 +553,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           });
 
           if (match) {
+            elements.supplierSearch.focus({ preventScroll: true });
             onSelected(match);
           }
         });
@@ -522,12 +561,40 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function renderSupplierContext() {
-      var supplier = state.supplier;
+      var load = state.supplierLoad || {};
+      var supplierReady = Boolean(state.supplier);
+      var supplier = state.supplier || (load.id ? load.record || { id: load.id } : null);
+      var sync = state.supplierSync && state.supplierSync.id === String(state.supplierId) ? state.supplierSync : {};
       var supplierName;
       var connectionReference;
       var ezusReference;
       var lastEzusSyncAt;
       var lastEzusSyncBy;
+      var searchOpen = !supplier || state.supplierSearchOpen === true;
+      if (elements.supplierSearchArea) { elements.supplierSearchArea.hidden = !searchOpen; }
+      if (elements.supplierNavigationActions) { elements.supplierNavigationActions.hidden = !supplier || searchOpen; }
+      if (elements.changeSupplier) { elements.changeSupplier.setAttribute("aria-expanded", searchOpen ? "true" : "false"); }
+      if (elements.collapseSupplierSearch) { elements.collapseSupplierSearch.hidden = !supplier || !searchOpen; }
+
+      if (elements.supplierUnifiedHeader) {
+        elements.supplierUnifiedHeader.classList.toggle("has-selection", Boolean(supplier));
+        elements.supplierUnifiedHeader.classList.toggle("is-search-open", searchOpen);
+        elements.supplierUnifiedHeader.classList.toggle("is-loading", Boolean(load.isLoading));
+        elements.supplierUnifiedHeader.classList.toggle("has-load-error", Boolean(load.error));
+      }
+      [elements.supplierHeaderIdentity, elements.supplierHeaderSync, elements.supplierHeaderActions].forEach(function (element) {
+        if (element) { element.hidden = !supplier; }
+      });
+      if (elements.supplierLoadingSkeleton) {
+        elements.supplierLoadingSkeleton.hidden = !load.isLoading;
+        elements.supplierLoadingSkeleton.classList.toggle("is-details-ready", supplierReady);
+      }
+      if (elements.supplierWorkspaceMain) { elements.supplierWorkspaceMain.setAttribute("aria-busy", load.isLoading ? "true" : "false"); }
+      if (elements.supplierLoadStatus) { elements.supplierLoadStatus.hidden = !load.isLoading && !load.error; }
+      if (elements.supplierLoadMessage) {
+        elements.supplierLoadMessage.textContent = load.error || (load.slow ? "Still loading supplier data…" : "Loading supplier…");
+      }
+      if (elements.retrySupplierLoad) { elements.retrySupplierLoad.hidden = !load.error; }
 
       function formatSyncDate(value) {
         var parsedDate;
@@ -561,6 +628,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         elements.supplierInfoEmpty.hidden = false;
         elements.supplierInfoContentShell.hidden = true;
         elements.supplierInfoContent.innerHTML = "";
+        elements.supplierInfoContent._supplierMarkup = "";
         if (elements.supplierActivityPanel) {
           elements.supplierActivityPanel.hidden = true;
         }
@@ -597,20 +665,52 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         elements.supplierWorkspaceMain.classList.remove("is-empty");
       }
       elements.supplierInfoEmpty.hidden = true;
-      elements.supplierInfoContentShell.hidden = false;
-      elements.supplierInfoContent.innerHTML = buildSupplierInfoContent(supplier);
+      elements.supplierInfoContentShell.hidden = !supplierReady;
+      var supplierMarkup = supplierReady ? buildSupplierInfoContent(supplier) : "";
+      // Background activity loads must not replace focused/edited detail controls.
+      if (elements.supplierInfoContent._supplierMarkup !== supplierMarkup) {
+        elements.supplierInfoContent.innerHTML = supplierMarkup;
+        elements.supplierInfoContent._supplierMarkup = supplierMarkup;
+      }
       if (elements.supplierActivityPanel) {
-        elements.supplierActivityPanel.hidden = false;
+        // Keep the whole activity section hidden until its initial invoice load settles.
+        elements.supplierActivityPanel.hidden = !supplierReady;
       }
       if (elements.supplierHeaderName) {
-        elements.supplierHeaderName.textContent = helpers.textValue(supplierName, "Unnamed supplier");
+        elements.supplierHeaderName.textContent = supplierName || (supplierReady ? "Unnamed supplier" : "Selected supplier");
+      }
+      if (elements.supplierHeaderLocation && elements.supplierHeaderLocationText) {
+        var supplierLocation = renderSupplierLocation(supplier);
+        elements.supplierHeaderLocationText.innerHTML = supplierLocation;
+        elements.supplierHeaderLocation.hidden = !supplierLocation;
+      }
+      if (elements.supplierAccountingShortcut) {
+        var hasAccountingAccount = Boolean(String(helpers.getCandidateValue(supplier, fieldCandidates.supplier.accounting) || "").trim());
+        elements.supplierAccountingShortcut.hidden = !supplierReady;
+        elements.supplierAccountingShortcut.textContent = hasAccountingAccount ? "Accounting assigned ›" : "Accounting missing ›";
+        elements.supplierAccountingShortcut.classList.toggle("is-missing", !hasAccountingAccount);
+        elements.supplierAccountingShortcut.setAttribute("aria-label", (hasAccountingAccount ? "Accounting account assigned." : "Accounting account not assigned.") + " Open Financial.");
       }
       if (elements.supplierHeaderEzusStatus) {
-        elements.supplierHeaderEzusStatus.textContent = ezusReference ? "Connected to Ezus" : "Not connected to Ezus";
+        var ezusLabel = elements.supplierHeaderEzusStatus.querySelector("[data-supplier-ezus-label]") || elements.supplierHeaderEzusStatus;
+        ezusLabel.textContent = sync.isLoading ? "Syncing from Ezus…" : sync.error ? "Sync failed" : !supplierReady && !ezusReference ? "Ezus status pending" : ezusReference ? "Connected to Ezus" : "Not connected to Ezus";
         elements.supplierHeaderEzusStatus.classList.toggle("is-connected", Boolean(ezusReference));
+        elements.supplierHeaderEzusStatus.classList.toggle("is-syncing", Boolean(sync.isLoading));
+        elements.supplierHeaderEzusStatus.classList.toggle("is-error", Boolean(sync.error));
+        elements.supplierHeaderEzusStatus.title = sync.error || "View synchronization details";
+        elements.supplierHeaderEzusStatus.setAttribute("aria-label", ezusLabel.textContent + ". View synchronization details");
       }
       if (elements.supplierHeaderConnectionReference) {
-        elements.supplierHeaderConnectionReference.textContent = connectionReference || "";
+        var codeButton = elements.supplierHeaderConnectionReference;
+        var codeLabel = codeButton.querySelector("[data-supplier-code-label]") || codeButton;
+        if (codeButton.getAttribute("data-supplier-copy") !== String(connectionReference || "")) {
+          codeButton.classList.remove("is-copied");
+          codeButton.style.minWidth = "";
+          codeButton.title = "Copy supplier code";
+          codeButton.setAttribute("aria-label", "Copy supplier code");
+        }
+        codeButton.setAttribute("data-supplier-copy", connectionReference || "");
+        if (!codeButton.classList.contains("is-copied")) { codeLabel.textContent = connectionReference || ""; }
         elements.supplierHeaderConnectionReference.hidden = !connectionReference;
       }
       if (elements.supplierRailActions) {
@@ -621,14 +721,31 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
       if (elements.supplierLastEzusSyncAt) {
         elements.supplierLastEzusSyncAt.textContent = lastEzusSyncAt
-          ? "Last sync: " + formatSyncDate(lastEzusSyncAt)
-          : "Not synced yet";
+          ? formatSyncDate(lastEzusSyncAt)
+          : supplierReady ? "Not synced yet" : "Last sync pending";
+      }
+      if (elements.supplierEzusApiValue) { elements.supplierEzusApiValue.textContent = ezusReference || "Not provided"; }
+      if (elements.supplierEzusApiCopy) {
+        var apiCopyButton = elements.supplierEzusApiCopy;
+        if (apiCopyButton.getAttribute("data-supplier-copy") !== String(ezusReference || "")) {
+          apiCopyButton.classList.remove("is-copied");
+          apiCopyButton.style.minWidth = "";
+          apiCopyButton.title = "Copy Ezus API";
+          apiCopyButton.setAttribute("aria-label", "Copy Ezus API");
+        }
+        apiCopyButton.setAttribute("data-supplier-copy", ezusReference || "");
+        apiCopyButton.hidden = !ezusReference;
       }
       if (elements.supplierLastEzusSyncBy) {
         elements.supplierLastEzusSyncBy.textContent = helpers.textValue(
           lastEzusSyncBy,
           "Not provided"
         );
+      }
+      if (elements.supplierEzusSyncResult) {
+        var syncResult = sync.isLoading ? "in progress" : sync.error || sync.result || "";
+        elements.supplierEzusSyncResult.hidden = !syncResult;
+        elements.supplierEzusSyncResult.textContent = syncResult ? "Result: " + syncResult : "";
       }
       elements.createInvoiceFromSupplier.hidden = false;
       if (elements.createRefundFromSupplier) {
@@ -640,6 +757,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       elements.seeSupplierInCrm.title = "Open supplier in CRM";
       elements.seeSupplierInEzus.title = ezusReference ? "Open supplier in Ezus" : "This supplier does not have an Ezus Supplier API value.";
       elements.syncSupplierWithEzus.hidden = false;
+      var syncLabel = elements.syncSupplierWithEzus.querySelector("[data-supplier-sync-label]") || elements.syncSupplierWithEzus;
+      syncLabel.textContent = sync.isLoading ? "Syncing…" : "Sync from Ezus";
+      elements.syncSupplierWithEzus.setAttribute("aria-busy", sync.isLoading ? "true" : "false");
       elements.supplierInfoTabBasic.classList.toggle("is-active", state.supplierInfoTab === "basic");
       elements.supplierInfoTabBasic.setAttribute("aria-selected", state.supplierInfoTab === "basic" ? "true" : "false");
       elements.supplierInfoTabFinancial.classList.toggle("is-active", state.supplierInfoTab === "financial");
@@ -779,6 +899,13 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       var payments = paymentRecords || [];
       var showingInvoices = state.supplierActivityTab !== "payments";
       var activeRecords = showingInvoices ? invoices : payments;
+      var activityLoading = state.supplierActivityLoading || {};
+      var activityErrors = state.supplierActivityErrors || {};
+      var invoicesNotLoaded = Boolean(state.supplierActivityLoaded && !state.supplierActivityLoaded.invoices);
+      elements.supplierInvoicesEmpty.classList.toggle('supplier-activity-load', invoicesNotLoaded && !activityLoading.invoices);
+      var activeKind = showingInvoices ? "invoices" : "payments";
+      elements.supplierInvoicesEmpty.classList.toggle("widget-loading", Boolean(activityLoading.invoices));
+      elements.supplierPaymentsEmpty.classList.toggle("widget-loading", Boolean(activityLoading.payments));
       var supplierInvoiceSort = state.supplierActivityInvoicesSort || { key: "date", direction: "desc" };
       var supplierInvoiceSortLabels = {
         invoice: "Invoice",
@@ -852,7 +979,23 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       elements.supplierRelatedTabPayments.classList.toggle("is-active", !showingInvoices);
       elements.supplierRelatedTabPayments.setAttribute("aria-selected", !showingInvoices ? "true" : "false");
       elements.supplierRelatedTabInvoices.textContent = "Invoices (" + invoices.length + ")";
+      if (invoicesNotLoaded) { elements.supplierRelatedTabInvoices.textContent = 'Invoices'; }
       elements.supplierRelatedTabPayments.textContent = "Payments (" + payments.length + ")";
+      if (state.supplierActivityLoaded && !state.supplierActivityLoaded.payments) {
+        elements.supplierRelatedTabPayments.textContent = "Payments";
+      }
+      if (activityLoading.invoices) { elements.supplierRelatedTabInvoices.textContent = "Invoices (…)"; }
+      if (activityLoading.payments) { elements.supplierRelatedTabPayments.textContent = "Payments (…)"; }
+      var page = (state.supplierActivityPages || {})[activeKind];
+      var historyLoaded = Boolean(state.supplierActivityLoaded && state.supplierActivityLoaded[activeKind]);
+      if (elements.supplierHistoryPagination) {
+        elements.supplierHistoryPagination.hidden = !state.supplier || !historyLoaded || !(page && page.hasMore);
+        elements.supplierHistoryPagination.innerHTML = activityLoading[activeKind]
+          ? '<span class="inline-feedback-spinner widget-loading-spinner" aria-hidden="true"></span><span>Loading more ' + activeKind + '?</span>'
+          : '<span>' + activeRecords.length + ' loaded. ' + (activityErrors[activeKind] ? 'Could not load more. ' : '') + '</span><button type="button" class="button secondary" data-load-supplier-history-more="' + activeKind + '">' + (activityErrors[activeKind] ? 'Retry' : 'Load more') + '</button>';
+      }
+      elements.supplierInvoicesTableWrap.setAttribute("aria-busy", activityLoading.invoices ? "true" : "false");
+      elements.supplierPaymentsTableWrap.setAttribute("aria-busy", activityLoading.payments ? "true" : "false");
       elements.supplierActivityCount.textContent = activeRecords.length +
         (showingInvoices
           ? (activeRecords.length === 1 ? " invoice" : " invoices")
@@ -860,7 +1003,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
       if (elements.supplierExportInvoices) {
         elements.supplierExportInvoices.hidden = !showingInvoices;
-        elements.supplierExportInvoices.disabled = !state.supplier || invoices.length === 0;
+        elements.supplierExportInvoices.disabled = !state.supplier || invoicesNotLoaded || Boolean(activityLoading.invoices || activityErrors.invoices) || invoices.length === 0;
       }
 
       if (elements.supplierExportPayments) {
@@ -873,6 +1016,30 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       elements.supplierRelatedTabInvoices.setAttribute("aria-controls", "supplier-invoices-table-wrap supplier-invoices-empty");
       elements.supplierRelatedTabPayments.setAttribute("aria-controls", "supplier-payments-table-wrap supplier-payments-empty");
       renderSupplierActivityStats(true, invoices, payments);
+      if (elements.supplierActivityStats && ((state.supplierActivityPages || {}).invoices || {}).hasMore) { elements.supplierActivityStats.hidden = true; }
+      if (page && page.hasMore) { elements.supplierActivityCount.textContent += " loaded"; }
+      [elements.supplierExportInvoices, elements.supplierExportPayments].forEach(function (button) {
+        if (button) { button.textContent = "Export loaded"; button.title = "Export the records loaded in this view"; }
+      });
+      if (elements.supplierActivityStats && (invoicesNotLoaded || activityLoading.invoices || activityErrors.invoices)) {
+        elements.supplierActivityStats.hidden = true;
+      }
+
+      if (state.supplier && !historyLoaded && (activityLoading[activeKind] || activityErrors[activeKind])) {
+        var activeEmpty = showingInvoices ? elements.supplierInvoicesEmpty : elements.supplierPaymentsEmpty;
+        elements.supplierActivityCount.textContent = activityLoading[activeKind] ? "Loading…" : "Unavailable";
+        elements.supplierInvoicesEmpty.hidden = !showingInvoices;
+        elements.supplierPaymentsEmpty.hidden = showingInvoices;
+        activeEmpty.innerHTML = activityLoading[activeKind]
+          ? '<span class="inline-feedback-spinner widget-loading-spinner" aria-hidden="true"></span><span>Loading ' + activeKind + '…</span>'
+          : "Could not load " + activeKind + (showingInvoices ? '. <button type="button" class="button secondary" data-load-supplier-invoices>Retry loading invoices</button>' : ". Select Payments again to retry.");
+        activeEmpty.setAttribute("role", "status");
+        elements.supplierInvoicesTableWrap.hidden = true;
+        elements.supplierPaymentsTableWrap.hidden = true;
+        elements.supplierInvoicesTableBody.innerHTML = "";
+        elements.supplierPaymentsTableBody.innerHTML = "";
+        return;
+      }
 
       if (!state.supplier) {
         elements.supplierInvoicesEmpty.textContent = "Search a supplier to load its related invoices.";
@@ -883,6 +1050,17 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         elements.supplierPaymentsTableWrap.hidden = true;
         elements.supplierInvoicesTableBody.innerHTML = "";
         elements.supplierPaymentsTableBody.innerHTML = "";
+        return;
+      }
+
+      if (showingInvoices && invoicesNotLoaded) {
+        elements.supplierActivityCount.textContent = 'Not loaded';
+        elements.supplierInvoicesEmpty.innerHTML = '<button type="button" class="button secondary" data-load-supplier-invoices>Load invoices</button>';
+        elements.supplierInvoicesEmpty.hidden = false;
+        elements.supplierPaymentsEmpty.hidden = true;
+        elements.supplierInvoicesTableWrap.hidden = true;
+        elements.supplierPaymentsTableWrap.hidden = true;
+        elements.supplierInvoicesTableBody.innerHTML = '';
         return;
       }
 
@@ -1005,9 +1183,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         '</dd></div><div><dt>Payment account</dt><dd>' + lookup(detail.accountDisplay, accountFallback) + '</dd></div></dl>' +
         '<section class="supplier-invoice-lines supplier-payment-allocations"><h3>Payment allocations <span class="supplier-invoice-count">' + (detail.isLoading || detail.error ? '' : allocations.length + ' loaded') + '</span></h3>' +
         (detail.isLoading ? '<div class="empty-state" role="status">Loading payment allocations...</div>' : detail.error ? '<div class="empty-state" role="alert">' + escape(detail.error) + '</div>' : allocations.length ?
-          '<div class="supplier-invoice-lines-scroll" tabindex="0" role="region" aria-label="Payment allocations"><table><colgroup><col style="width:30%"><col style="width:32%"><col style="width:17%"><col style="width:21%"></colgroup><thead><tr><th scope="col">Invoice</th><th scope="col">Booking</th><th scope="col">Date</th><th scope="col">Allocated amount</th></tr></thead><tbody>' +
+          '<div class="supplier-invoice-lines-scroll" tabindex="0" role="region" aria-label="Payment allocations"><table><colgroup><col style="width:30%"><col style="width:32%"><col style="width:17%"><col style="width:21%"></colgroup><thead><tr><th scope="col">Invoice</th><th scope="col">MFSP / Booking</th><th scope="col">Date</th><th scope="col">Allocated amount</th></tr></thead><tbody>' +
           allocations.map(function (allocation) {
-            return '<tr><td>' + lookup(allocation._invoiceDisplay, 'Invoice unavailable') + '</td><td>' + lookup(allocation._bookingDisplay, 'Booking unavailable') + '</td><td>' + escape(helpers.formatDate(allocation.Allocation_Date)) + '</td><td>' + escape(money(allocation.Allocated_Amount)) + '</td></tr>';
+            return '<tr><td>' + lookup(allocation._invoiceDisplay, 'Invoice unavailable') + '</td><td>' + (allocation._supplierMfsp ? escape(allocation._supplierMfsp) : lookup(allocation._bookingDisplay, 'Booking unavailable')) + '</td><td>' + escape(helpers.formatDate(allocation.Allocation_Date)) + '</td><td>' + escape(money(Object.prototype.hasOwnProperty.call(allocation, '_supplierSignedAmount') ? allocation._supplierSignedAmount : allocation.Allocated_Amount)) + '</td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="empty-state">No related records found.</div>') + '</section>';
       if (detail.table) {
         var section = elements.supplierActivityDetailContent.querySelector(".supplier-invoice-lines");
@@ -1040,15 +1218,15 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
       elements.supplierActivityDetailContent.innerHTML =
         '<dl class="supplier-invoice-identification"><div><dt>Invoice date</dt><dd>' + escape(helpers.formatDate(record.Invoice_Date)) +
-        '</dd></div><div><dt>Booking</dt><dd>' + escape(helpers.getLookupDisplayValue(record, fields.booking) || "-") + '</dd></div></dl>' +
+        '</dd></div><div><dt>MFSPs</dt><dd>' + escape(record._supplierMfsps ? record._supplierMfsps.join(', ') : helpers.getLookupDisplayValue(record, fields.booking) || "-") + '</dd></div></dl>' +
         '<dl class="supplier-invoice-totals"><div class="invoice-total"><dt>Invoice total</dt><dd>' + escape(money(hasTotal ? helpers.getInvoiceTotalAmount(record, fieldCandidates) : null)) +
         '</dd></div><div><dt>Paid</dt><dd>' + escape(money(paidValue)) +
         '</dd></div><div class="' + (pending > 0 ? 'has-pending' : '') + '"><dt>Pending</dt><dd>' + escape(money(pending)) + '</dd></div></dl>' +
         '<section class="supplier-invoice-lines"><h3>Invoice lines <span class="supplier-invoice-count">' + (detail.isLoading ? '' : lines.length + ' loaded') + '</span></h3>' +
         (detail.isLoading ? '<div class="empty-state">Loading related information...</div>' : lines.length ?
-          '<div class="supplier-invoice-lines-scroll" tabindex="0" role="region" aria-label="Invoice lines"><table><colgroup><col style="width:20%"><col style="width:60%"><col style="width:20%"></colgroup><thead><tr><th scope="col">Service date</th><th scope="col">Service</th><th scope="col">Amount</th></tr></thead><tbody>' +
+          '<div class="supplier-invoice-lines-scroll" tabindex="0" role="region" aria-label="Invoice lines"><table><colgroup><col style="width:20%"><col style="width:20%"><col style="width:40%"><col style="width:20%"></colgroup><thead><tr><th scope="col">MFSP</th><th scope="col">Service date</th><th scope="col">Service</th><th scope="col">Amount</th></tr></thead><tbody>' +
           lines.map(function (line) {
-            return '<tr><td>' + escape(helpers.formatDate(line.Service_Date)) + '</td><td>' + escape(line._serviceProductDescription || "-") + '</td><td>' + escape(money(line.Amount)) + '</td></tr>';
+            return '<tr><td>' + escape(line._supplierMfsp || 'Unattributed') + '</td><td>' + escape(helpers.formatDate(line.Service_Date)) + '</td><td>' + escape(line._serviceProductDescription || "-") + '</td><td>' + escape(money(line.Amount)) + '</td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="empty-state">No related records found.</div>') + '</section>';
       if (detail.table) {
         var section = elements.supplierActivityDetailContent.querySelector(".supplier-invoice-lines");
@@ -1059,6 +1237,29 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         wrap.scrollTop = scrollTop;
       }
 
+    }
+
+    function bookingStageStyle(option) {
+      var color = option && option.color;
+      if (!/^#[0-9a-f]{6}$/i.test(color || '')) return '';
+      var rgb = [1, 3, 5].map(function (offset) {
+        var channel = parseInt(color.slice(offset, offset + 2), 16) / 255;
+        return channel <= .04045 ? channel / 12.92 : Math.pow((channel + .055) / 1.055, 2.4);
+      });
+      // Keep medium-dark native colors readable as light text, too.
+      var foreground = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722 > .30 ? '#000000' : '#ffffff';
+      return ' style="background-color:' + color + ';color:' + foreground + ';border-color:' + color + '"';
+    }
+
+    function bookingStagePill(value, view) {
+      var appearance = view.stageAppearance ? view.stageAppearance(value) : (view.stageOptions || []).find(function (option) { return option.value === value; });
+      return '<span class="status-pill booking-stage-pill"' + bookingStageStyle(appearance) + '>' + helpers.escapeHtml(value) + '</span>';
+    }
+
+    function bookingStageLabel(value, view) {
+      var option = view.stageAppearance ? view.stageAppearance(value) : (view.stageOptions || []).find(function (option) { return option.value === value; });
+      var color = option && /^#[0-9a-f]{6}$/i.test(option.color || '') ? option.color : '#98a2b3';
+      return '<span class="booking-stage-label"><span class="booking-stage-dot" aria-hidden="true" style="background-color:' + color + '"></span><span class="booking-stage-name">' + helpers.escapeHtml(value) + '</span></span>';
     }
 
     function renderBookingsWorkspace(view) {
@@ -1073,8 +1274,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         ? "No stages"
         : hasAllStagesSelected
         ? "All stages"
-        : selectedStages.length <= 2
-        ? selectedStages.join(", ")
+        : selectedStages.length === 1
+        ? selectedStages[0]
         : String(selectedStages.length) + " stages";
 
       if (elements.bookingsFilterMfsp) {
@@ -1097,7 +1298,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         elements.bookingsFilterAgency.value = state.views.bookings.filters.agency || "";
       }
       if (elements.bookingsFilterStageToggle) {
-        elements.bookingsFilterStageToggle.textContent = stageToggleLabel;
+        elements.bookingsFilterStageToggle.innerHTML = selectedStages.length === 1
+          ? bookingStageLabel(selectedStages[0], view)
+          : helpers.escapeHtml(stageToggleLabel);
         elements.bookingsFilterStageToggle.setAttribute("aria-expanded", state.views.bookings.stageDropdownOpen ? "true" : "false");
       }
       if (elements.bookingsFilterStageMenu) {
@@ -1106,17 +1309,18 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           '<div class="status-filter-menu-actions">',
           '  <button class="status-filter-menu-action" type="button" data-booking-stage-action="select-all">Select all</button>',
           '  <button class="status-filter-menu-action" type="button" data-booking-stage-action="clear-all">Deselect all</button>',
-          "</div>",
+          "</div><div class=\"booking-stage-options\">",
           view.stageOptions.map(function (option) {
             var isChecked = selectedStages.indexOf(option.value) !== -1;
 
             return [
               '<label class="bookings-stage-option">',
               '  <input type="checkbox" data-booking-stage-value="' + helpers.escapeHtml(option.value) + '"' + (isChecked ? " checked" : "") + '>',
-              '  <span class="status-pill ' + helpers.getBookingStatusTone(option.value) + '">' + helpers.escapeHtml(option.label) + "</span>",
+              '  ' + bookingStageLabel(option.value, view),
               "</label>"
             ].join("");
-          }).join("")
+          }).join(""),
+          '</div>'
         ].join("");
       }
       if (elements.bookingsFilterAccountingRep) {
@@ -1150,8 +1354,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         {"key": "agentCommissionAmount", "label": "Agent Commission Amount", "defaultWidth": 210},
         {"key": "accountingRep", "label": "Accounting Rep", "defaultWidth": 190, "flex": true}
       ];
-      ns.tableColumns.configure("bookings", bookingColumns, function () { renderBookingsWorkspace(view); });
+      ns.tableColumns.configure("bookings", bookingColumns, function () { renderBookingsWorkspace(view); }, ns.bookingEssentialColumns);
       var visibleBookingColumns = ns.tableColumns.visibleOrder("bookings");
+      if (ns.syncBookingViewButtons) { ns.syncBookingViewButtons(); }
       var bookingHeaders = {"actions": "<th class=\"booking-row-actions-heading\" aria-label=\"Actions\"></th>", "closureStatus": "<th>Closure Status</th>", "mfsp": "<th>MFSP</th>", "name": "<th>Booking Name</th>", "arrivalDate": "<th>Arrival Date</th>", "departureDate": "<th>Departure Date</th>", "agency": "<th>Agency</th>", "consortia": "<th>Consortia</th>", "iataCode": "<th>IATA Code</th>", "stage": "<th>Stage</th>", "travellersNumber": "<th class=\"numeric-cell\">Travelers Number</th>", "salesPrice": "<th class=\"numeric-cell\">Sales Price</th>", "purchasePrice": "<th class=\"numeric-cell\">Purchase Price</th>", "grossMargin": "<th class=\"numeric-cell\">Gross Margin</th>", "netMargin": "<th class=\"numeric-cell\">Net Margin</th>", "balanceAmount": "<th class=\"numeric-cell\">Balance Amount</th>", "totalPaidAmount": "<th class=\"numeric-cell\">Total Paid Amount</th>", "totalRefundAmount": "<th class=\"numeric-cell\">Total Refund Amount</th>", "totalRequestedAmount": "<th class=\"numeric-cell\">Total Requested Amount</th>", "agentCommissionAmount": "<th class=\"numeric-cell\">Agent Commission Amount</th>", "accountingRep": "<th>Accounting Rep</th>"};
       elements.bookingsTableHead.innerHTML = "<tr>" + visibleBookingColumns.map(function (key) { return ns.tableColumns.resizableHeader(key, bookingHeaders[key]); }).join("") + '<th class="table-columns-gear-cell">' + ns.tableColumns.button("bookings") + "</th></tr>";
 
@@ -1177,6 +1382,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         var cells = {
           actions: '  <td class="booking-row-actions-cell"><details class="booking-row-actions"><summary aria-label="Booking actions" title="Booking actions">&#8942;</summary><div class="booking-row-actions-menu">' +
             '    <button type="button" data-booking-row-action="trip-closure">Trip Closure</button>' +
+            '    <button type="button" data-booking-row-action="refunds">Refunds</button>' +
             '    <button type="button" data-booking-row-action="pay-agent-commission">Pay Agent Commission</button>' +
             "  </div></details></td>",
           closureStatus: '  <td><button type="button" class="status-pill booking-closure-status-button ' + helpers.escapeHtml(helpers.getBookingStatusTone(closureStatusValue)) + '" data-booking-row-action="trip-closure" title="Open trip closure">' + helpers.escapeHtml(closureStatusValue) + "</button></td>",
@@ -1187,7 +1393,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           agency: "  <td>" + helpers.escapeHtml(view.formatters.text(record, bookingCandidates.agency)) + "</td>",
           consortia: "  <td>" + helpers.escapeHtml(view.formatters.text(record, bookingCandidates.consortia)) + "</td>",
           iataCode: "  <td>" + helpers.escapeHtml(view.formatters.text(record, bookingCandidates.iataCode)) + "</td>",
-          stage: "  <td><span class=\"status-pill " + helpers.escapeHtml(helpers.getBookingStatusTone(stageValue)) + "\">" + helpers.escapeHtml(stageValue) + "</span></td>",
+          stage: "  <td>" + bookingStagePill(stageValue, view) + "</td>",
           travellersNumber: '  <td class="numeric-cell">' + helpers.escapeHtml(view.formatters.number(record, bookingCandidates.travellersNumber)) + "</td>",
           salesPrice: '  <td class="numeric-cell">' + helpers.escapeHtml(view.formatters.currency(record, bookingCandidates.salesPrice)) + "</td>",
           purchasePrice: '  <td class="numeric-cell">' + helpers.escapeHtml(view.formatters.currency(record, bookingCandidates.purchasePrice)) + "</td>",
@@ -1289,6 +1495,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       renderSelectedAccountingAccount: renderSelectedAccountingAccount,
       renderSelectedAccountingRule: renderSelectedAccountingRule,
       renderSearchResults: renderSearchResults,
+      renderSupplierSearchStatus: renderSupplierSearchStatus,
       renderSelectedPayment: renderSelectedPayment,
       renderSelectedPaymentAccount: renderSelectedPaymentAccount,
       renderSupplierContext: renderSupplierContext,

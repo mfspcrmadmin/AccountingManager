@@ -640,6 +640,15 @@
       return arrivalDateFieldApi + " desc, id asc";
     }
 
+    function normalizeBookingLookups(record) {
+      var normalized = Object.assign({}, record);
+      var repName = [record['Accounting_Rep.first_name'], record['Accounting_Rep.last_name']]
+        .filter(Boolean).map(function (part) { return String(part).trim(); }).filter(Boolean).join(' ');
+      if (repName) normalized.Accounting_Rep = Object.assign({}, record.Accounting_Rep, { name: repName });
+      if (record['Account_Name.Account_Name']) normalized.Account_Name = Object.assign({}, record.Account_Name, { name: record['Account_Name.Account_Name'] });
+      return normalized;
+    }
+
     async function loadBookingRecordsByIds(ids) {
       var normalizedIds = helpers.uniqueNonEmpty(ids || []);
       var selectFields;
@@ -668,7 +677,7 @@
     }
 
     async function hydrateBookingPageRecords(records) {
-      var pageRecords = Array.isArray(records) ? records.slice() : [];
+      var pageRecords = Array.isArray(records) ? records.map(normalizeBookingLookups) : [];
       var detailedRecords;
       var detailedById = {};
 
@@ -687,7 +696,7 @@
         });
 
         return pageRecords.map(function (record) {
-          return detailedById[record.id] ? Object.assign({}, record, detailedById[record.id]) : record;
+          return detailedById[record.id] ? normalizeBookingLookups(Object.assign({}, record, detailedById[record.id])) : record;
         });
       } catch (error) {
         debugError("hydrateBookingPageRecords failed", error, {

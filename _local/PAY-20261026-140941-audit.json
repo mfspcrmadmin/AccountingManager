@@ -1,0 +1,3310 @@
+{
+  "paymentId": "616617000176081299",
+  "payment": {
+    "Owner": {
+      "name": "Gabi Dumitru",
+      "id": "616617000004056007",
+      "email": "gabi@madeforspainandportugal.com"
+    },
+    "$currency_symbol": "€",
+    "$field_states": null,
+    "$review_process": {
+      "approve": false,
+      "reject": false,
+      "resubmit": false
+    },
+    "$layout_id": {
+      "display_label": "Standard",
+      "name": "Standard",
+      "id": "616617000159407940"
+    },
+    "$sharing_permission": "full_access",
+    "Context_Summary": "Suppliers: Akemi Herráez Vossbrink, Alfredo Carrasco Carrasco (Ronda), Amaia Casares, ...",
+    "Name": "PAY-20261026-140941",
+    "Last_Activity_Time": null,
+    "Allocation_Count": 115,
+    "Payment_Date": "2026-10-26",
+    "Modified_By": {
+      "name": "Gabi Dumitru",
+      "id": "616617000004056007",
+      "email": "gabi@madeforspainandportugal.com"
+    },
+    "Proof_of_Payment": null,
+    "$review": null,
+    "Unsubscribed_Mode": null,
+    "$process_flow": false,
+    "Exchange_Rate": 1,
+    "Currency": "EUR",
+    "$locked_for_me": false,
+    "Movement_Type": "Outbound Payment",
+    "id": "616617000176081299",
+    "$zia_visions": null,
+    "Status": "Paid",
+    "Supplier_Count": 64,
+    "$approval": {
+      "delegate": false,
+      "add_approver": false,
+      "takeover": false,
+      "approve": false,
+      "reject": false,
+      "recall": false,
+      "resubmit": false
+    },
+    "Modified_Time": "2026-10-26T14:09:31+01:00",
+    "Created_Time": "2026-10-26T14:09:31+01:00",
+    "Unsubscribed_Time": null,
+    "Payment_Account": {
+      "name": "BANKINTER *7646 VIAJEROS - REMESA",
+      "id": "616617000160780101"
+    },
+    "$wizard_connection_path": null,
+    "$editable": true,
+    "Record_Status__s": "Available",
+    "Zoho_Books_Payment_ID": null,
+    "$orchestration": false,
+    "Invoice_Edit_Key": "bd915e88-e2e3-4175-8168-d3f960755558",
+    "Payment_Amount": 42897.01,
+    "Accounting_Status": "Pending",
+    "$in_merge": false,
+    "Booking_Count": 59,
+    "Locked__s": false,
+    "Settlement_Count": 115,
+    "Created_By": {
+      "name": "Gabi Dumitru",
+      "id": "616617000004056007",
+      "email": "gabi@madeforspainandportugal.com"
+    },
+    "Tag": [],
+    "$zia_owner_assignment": "owner_recommendation_unavailable",
+    "$approval_state": "approved",
+    "$pathfinder": false,
+    "Context_Mode": "Mixed"
+  },
+  "allocations": [
+    {
+      "Allocated_Amount": 288.26,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605027-2026-64",
+        "id": "616617000175867079"
+      },
+      "id": "616617000176081302"
+    },
+    {
+      "Allocated_Amount": 315.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609739-1652/2026",
+        "id": "616617000175829031"
+      },
+      "id": "616617000176081304"
+    },
+    {
+      "Allocated_Amount": 296.4,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP147215E-1630/2026",
+        "id": "616617000175953061"
+      },
+      "id": "616617000176081306"
+    },
+    {
+      "Allocated_Amount": 275.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257-1651/2026",
+        "id": "616617000175959036"
+      },
+      "id": "616617000176081308"
+    },
+    {
+      "Allocated_Amount": 292.72,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607310-116",
+        "id": "616617000175960135"
+      },
+      "id": "616617000176081310"
+    },
+    {
+      "Allocated_Amount": 256.72,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607468-GT142/2026",
+        "id": "616617000174508012"
+      },
+      "id": "616617000176081312"
+    },
+    {
+      "Allocated_Amount": 256.72,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608709- GT153/2026",
+        "id": "616617000175118241"
+      },
+      "id": "616617000176081314"
+    },
+    {
+      "Allocated_Amount": 256.72,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606145-3658",
+        "id": "616617000174780103"
+      },
+      "id": "616617000176081316"
+    },
+    {
+      "Allocated_Amount": 374,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608662-134",
+        "id": "616617000175198133"
+      },
+      "id": "616617000176081318"
+    },
+    {
+      "Allocated_Amount": 281.1,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609739-141",
+        "id": "616617000175915029"
+      },
+      "id": "616617000176081320"
+    },
+    {
+      "Allocated_Amount": 324.62,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608666-288",
+        "id": "616617000174840057"
+      },
+      "id": "616617000176081322"
+    },
+    {
+      "Allocated_Amount": 314.82,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP153002E-289",
+        "id": "616617000175118226"
+      },
+      "id": "616617000176081324"
+    },
+    {
+      "Allocated_Amount": 300.95,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609839-295",
+        "id": "616617000175873180"
+      },
+      "id": "616617000176081326"
+    },
+    {
+      "Allocated_Amount": 650.2,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606152-293",
+        "id": "616617000175939307"
+      },
+      "id": "616617000176081328"
+    },
+    {
+      "Allocated_Amount": 407.34,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606236-296",
+        "id": "616617000176058026"
+      },
+      "id": "616617000176081330"
+    },
+    {
+      "Allocated_Amount": 1021.47,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP148793E-F11640",
+        "id": "616617000174767064"
+      },
+      "id": "616617000176081332"
+    },
+    {
+      "Allocated_Amount": 360.4,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608662-F11642",
+        "id": "616617000174769078"
+      },
+      "id": "616617000176081334"
+    },
+    {
+      "Allocated_Amount": 315.88,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608707-F11644",
+        "id": "616617000175214170"
+      },
+      "id": "616617000176081336"
+    },
+    {
+      "Allocated_Amount": 234.37,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607310-F11646",
+        "id": "616617000175337003"
+      },
+      "id": "616617000176081338"
+    },
+    {
+      "Allocated_Amount": 732.91,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606218-F11647",
+        "id": "616617000175647004"
+      },
+      "id": "616617000176081340"
+    },
+    {
+      "Allocated_Amount": 424.58,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609816-F11648",
+        "id": "616617000175954112"
+      },
+      "id": "616617000176081342"
+    },
+    {
+      "Allocated_Amount": 256.52,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607500-68-2026",
+        "id": "616617000175827116"
+      },
+      "id": "616617000176081344"
+    },
+    {
+      "Allocated_Amount": 314.82,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609766-69-2026",
+        "id": "616617000175830161"
+      },
+      "id": "616617000176081346"
+    },
+    {
+      "Allocated_Amount": 897.65,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605066- 3788",
+        "id": "616617000174795025"
+      },
+      "id": "616617000176081348"
+    },
+    {
+      "Allocated_Amount": 584.15,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605093-3803",
+        "id": "616617000174867001"
+      },
+      "id": "616617000176081350"
+    },
+    {
+      "Allocated_Amount": 364.43,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605035-126/26",
+        "id": "616617000175552001"
+      },
+      "id": "616617000176081352"
+    },
+    {
+      "Allocated_Amount": 601.75,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608707-109/26",
+        "id": "616617000175123186"
+      },
+      "id": "616617000176081354"
+    },
+    {
+      "Allocated_Amount": 701.15,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608662-2026/88",
+        "id": "616617000175734003"
+      },
+      "id": "616617000176081356"
+    },
+    {
+      "Allocated_Amount": 366.71,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607468-2007",
+        "id": "616617000174800009"
+      },
+      "id": "616617000176081358"
+    },
+    {
+      "Allocated_Amount": 951.88,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605081-F260143",
+        "id": "616617000174610058"
+      },
+      "id": "616617000176081360"
+    },
+    {
+      "Allocated_Amount": 171.08,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607344-075/26",
+        "id": "616617000174573042"
+      },
+      "id": "616617000176081362"
+    },
+    {
+      "Allocated_Amount": 142.04,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP148793E-076/26",
+        "id": "616617000175028132"
+      },
+      "id": "616617000176081364"
+    },
+    {
+      "Allocated_Amount": 311.7,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605021-2026/0001",
+        "id": "616617000175028010"
+      },
+      "id": "616617000176081366"
+    },
+    {
+      "Allocated_Amount": 614.8,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607472-T2621",
+        "id": "616617000175939353"
+      },
+      "id": "616617000176081368"
+    },
+    {
+      "Allocated_Amount": 614.8,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFOF2609803-TA2606",
+        "id": "616617000175955184"
+      },
+      "id": "616617000176081370"
+    },
+    {
+      "Allocated_Amount": 550.65,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609816- 0006-0102",
+        "id": "616617000175827153"
+      },
+      "id": "616617000176081372"
+    },
+    {
+      "Allocated_Amount": 435.55,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606236-0006-0103",
+        "id": "616617000175877176"
+      },
+      "id": "616617000176081374"
+    },
+    {
+      "Allocated_Amount": 364.64,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606131-12/26",
+        "id": "616617000175977046"
+      },
+      "id": "616617000176081376"
+    },
+    {
+      "Allocated_Amount": 202.42,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608539-211",
+        "id": "616617000174579010"
+      },
+      "id": "616617000176081378"
+    },
+    {
+      "Allocated_Amount": 316.2,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608661-143",
+        "id": "616617000175195181"
+      },
+      "id": "616617000176081380"
+    },
+    {
+      "Allocated_Amount": 403.8,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609739-149",
+        "id": "616617000175877189"
+      },
+      "id": "616617000176081382"
+    },
+    {
+      "Allocated_Amount": 802.95,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607513-150",
+        "id": "616617000175954151"
+      },
+      "id": "616617000176081384"
+    },
+    {
+      "Allocated_Amount": 218.36,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609739-2026_F 182",
+        "id": "616617000175400064"
+      },
+      "id": "616617000176081386"
+    },
+    {
+      "Allocated_Amount": 216.7,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609767-133/26",
+        "id": "616617000175874041"
+      },
+      "id": "616617000176081388"
+    },
+    {
+      "Allocated_Amount": 710.5,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607472-2026279",
+        "id": "616617000175883117"
+      },
+      "id": "616617000176081390"
+    },
+    {
+      "Allocated_Amount": 206.7,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608661-2026_F 79",
+        "id": "616617000175352077"
+      },
+      "id": "616617000176081392"
+    },
+    {
+      "Allocated_Amount": 307.4,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609772-2026_F 99",
+        "id": "616617000174504034"
+      },
+      "id": "616617000176081394"
+    },
+    {
+      "Allocated_Amount": 319.4,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607324-2026_F 97",
+        "id": "616617000174868047"
+      },
+      "id": "616617000176081396"
+    },
+    {
+      "Allocated_Amount": 263.69,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608542-2026_F 108",
+        "id": "616617000174952013"
+      },
+      "id": "616617000176081398"
+    },
+    {
+      "Allocated_Amount": 291.5,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP148793E- A/26001587",
+        "id": "616617000174942180"
+      },
+      "id": "616617000176081400"
+    },
+    {
+      "Allocated_Amount": 517.28,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606218-A/26001595",
+        "id": "616617000175961049"
+      },
+      "id": "616617000176081402"
+    },
+    {
+      "Allocated_Amount": 502.52,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP153002E-137/26",
+        "id": "616617000175262077"
+      },
+      "id": "616617000176081404"
+    },
+    {
+      "Allocated_Amount": 247.11,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-129/26",
+        "id": "616617000175264069"
+      },
+      "id": "616617000176081406"
+    },
+    {
+      "Allocated_Amount": 169.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606143-PA26 -10-14",
+        "id": "616617000175338003"
+      },
+      "id": "616617000176081408"
+    },
+    {
+      "Allocated_Amount": 234.26,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP151774E-50",
+        "id": "616617000174786244"
+      },
+      "id": "616617000176081410"
+    },
+    {
+      "Allocated_Amount": 256.26,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606214- MFSP2606214",
+        "id": "616617000175420073"
+      },
+      "id": "616617000176081412"
+    },
+    {
+      "Allocated_Amount": 512.52,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606190- MFSP2606190",
+        "id": "616617000175433079"
+      },
+      "id": "616617000176081414"
+    },
+    {
+      "Allocated_Amount": 256.26,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605093-MFSP2605093",
+        "id": "616617000175445068"
+      },
+      "id": "616617000176081416"
+    },
+    {
+      "Allocated_Amount": 329.98,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606193-69-26",
+        "id": "616617000175334004"
+      },
+      "id": "616617000176081418"
+    },
+    {
+      "Allocated_Amount": 715.35,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608707-126/26",
+        "id": "616617000174793065"
+      },
+      "id": "616617000176081420"
+    },
+    {
+      "Allocated_Amount": 294.83,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609767-59",
+        "id": "616617000175961024"
+      },
+      "id": "616617000176081422"
+    },
+    {
+      "Allocated_Amount": 329.98,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609766-2026-185",
+        "id": "616617000175163126"
+      },
+      "id": "616617000176081424"
+    },
+    {
+      "Allocated_Amount": 348.08,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605027-2026-191",
+        "id": "616617000175931092"
+      },
+      "id": "616617000176081426"
+    },
+    {
+      "Allocated_Amount": 722.3,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608607-120",
+        "id": "616617000175444073"
+      },
+      "id": "616617000176081428"
+    },
+    {
+      "Allocated_Amount": 332.65,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606143-156/2026",
+        "id": "616617000174947004"
+      },
+      "id": "616617000176081430"
+    },
+    {
+      "Allocated_Amount": 319.5,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609767-161/2026",
+        "id": "616617000175262073"
+      },
+      "id": "616617000176081432"
+    },
+    {
+      "Allocated_Amount": 356.08,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607472-2026-120",
+        "id": "616617000175163242"
+      },
+      "id": "616617000176081434"
+    },
+    {
+      "Allocated_Amount": 1134.57,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609819-17-2026.MFSP2609819",
+        "id": "616617000175198239"
+      },
+      "id": "616617000176081436"
+    },
+    {
+      "Allocated_Amount": 365.7,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609819-0001",
+        "id": "616617000175334021"
+      },
+      "id": "616617000176081438"
+    },
+    {
+      "Allocated_Amount": 498.14,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609819-124-2026",
+        "id": "616617000175194232"
+      },
+      "id": "616617000176081440"
+    },
+    {
+      "Allocated_Amount": 445.88,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605058-131/026",
+        "id": "616617000174846169"
+      },
+      "id": "616617000176081442"
+    },
+    {
+      "Allocated_Amount": 577.43,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608661-2026-017",
+        "id": "616617000175709008"
+      },
+      "id": "616617000176081444"
+    },
+    {
+      "Allocated_Amount": 251.22,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2610978- G-2026-80",
+        "id": "616617000175960012"
+      },
+      "id": "616617000176081446"
+    },
+    {
+      "Allocated_Amount": 242,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257-2026/169",
+        "id": "616617000175124107"
+      },
+      "id": "616617000176081448"
+    },
+    {
+      "Allocated_Amount": 256,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608607-2026/177",
+        "id": "616617000175619004"
+      },
+      "id": "616617000176081450"
+    },
+    {
+      "Allocated_Amount": 242,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608662- 213/26",
+        "id": "616617000175120157"
+      },
+      "id": "616617000176081452"
+    },
+    {
+      "Allocated_Amount": 256,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607423- 206/26",
+        "id": "616617000175121162"
+      },
+      "id": "616617000176081454"
+    },
+    {
+      "Allocated_Amount": 289.54,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609739-K 101",
+        "id": "616617000174942026"
+      },
+      "id": "616617000176081456"
+    },
+    {
+      "Allocated_Amount": 233.71,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606143-K 106",
+        "id": "616617000175163212"
+      },
+      "id": "616617000176081458"
+    },
+    {
+      "Allocated_Amount": 249,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP149840E- K 113",
+        "id": "616617000175977004"
+      },
+      "id": "616617000176081460"
+    },
+    {
+      "Allocated_Amount": 61.48,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605101-M26-027",
+        "id": "616617000175119288"
+      },
+      "id": "616617000176081462"
+    },
+    {
+      "Allocated_Amount": 61.48,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607308- M26-023",
+        "id": "616617000175161110"
+      },
+      "id": "616617000176081464"
+    },
+    {
+      "Allocated_Amount": 242,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606134- 107/26",
+        "id": "616617000175791006"
+      },
+      "id": "616617000176081466"
+    },
+    {
+      "Allocated_Amount": 538.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606156- 058/2026",
+        "id": "616617000174846142"
+      },
+      "id": "616617000176081468"
+    },
+    {
+      "Allocated_Amount": 323.34,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2610978-20",
+        "id": "616617000175915058"
+      },
+      "id": "616617000176081470"
+    },
+    {
+      "Allocated_Amount": 230.56,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP148793E- 168/ 2026",
+        "id": "616617000174940002"
+      },
+      "id": "616617000176081472"
+    },
+    {
+      "Allocated_Amount": 186.56,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP150857E-169/ 2026",
+        "id": "616617000174963007"
+      },
+      "id": "616617000176081474"
+    },
+    {
+      "Allocated_Amount": 206.8,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608704-0135/2026",
+        "id": "616617000175939350"
+      },
+      "id": "616617000176081476"
+    },
+    {
+      "Allocated_Amount": 200.8,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609779-A247/26",
+        "id": "616617000174367038"
+      },
+      "id": "616617000176081478"
+    },
+    {
+      "Allocated_Amount": 445.2,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605093-26/94",
+        "id": "616617000174504030"
+      },
+      "id": "616617000176081480"
+    },
+    {
+      "Allocated_Amount": 222.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607468-26/108",
+        "id": "616617000174614031"
+      },
+      "id": "616617000176081482"
+    },
+    {
+      "Allocated_Amount": 472.2,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606143-26/109",
+        "id": "616617000175106082"
+      },
+      "id": "616617000176081484"
+    },
+    {
+      "Allocated_Amount": 222.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449-26/113",
+        "id": "616617000175867209"
+      },
+      "id": "616617000176081486"
+    },
+    {
+      "Allocated_Amount": 222.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP151774E-78/26",
+        "id": "616617000175416001"
+      },
+      "id": "616617000176081488"
+    },
+    {
+      "Allocated_Amount": 206.7,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609759-80//26",
+        "id": "616617000174610055"
+      },
+      "id": "616617000176081490"
+    },
+    {
+      "Allocated_Amount": 222.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-2026089",
+        "id": "616617000174575021"
+      },
+      "id": "616617000176081492"
+    },
+    {
+      "Allocated_Amount": 222.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609739-2026088",
+        "id": "616617000174810050"
+      },
+      "id": "616617000176081494"
+    },
+    {
+      "Allocated_Amount": 337.6,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608607-2026095",
+        "id": "616617000175883050"
+      },
+      "id": "616617000176081496"
+    },
+    {
+      "Allocated_Amount": 447.2,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607468-101/2026",
+        "id": "616617000174814048"
+      },
+      "id": "616617000176081498"
+    },
+    {
+      "Allocated_Amount": 481.26,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608709-104/2026",
+        "id": "616617000174946088"
+      },
+      "id": "616617000176081500"
+    },
+    {
+      "Allocated_Amount": 497.42,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257-103/2026",
+        "id": "616617000174985002"
+      },
+      "id": "616617000176081502"
+    },
+    {
+      "Allocated_Amount": 416.16,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606143-105/2026",
+        "id": "616617000175197117"
+      },
+      "id": "616617000176081504"
+    },
+    {
+      "Allocated_Amount": 589.32,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP149840E-109/2026",
+        "id": "616617000175873044"
+      },
+      "id": "616617000176081506"
+    },
+    {
+      "Allocated_Amount": 491.84,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606193-107/2026",
+        "id": "616617000175874013"
+      },
+      "id": "616617000176081508"
+    },
+    {
+      "Allocated_Amount": 492.36,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608662-33/2026",
+        "id": "616617000175177088"
+      },
+      "id": "616617000176081510"
+    },
+    {
+      "Allocated_Amount": 502.96,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606193-37/2026",
+        "id": "616617000175883017"
+      },
+      "id": "616617000176081512"
+    },
+    {
+      "Allocated_Amount": 247.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606143-144/2026",
+        "id": "616617000174959034"
+      },
+      "id": "616617000176081514"
+    },
+    {
+      "Allocated_Amount": 267.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609848-145/2026",
+        "id": "616617000175028126"
+      },
+      "id": "616617000176081516"
+    },
+    {
+      "Allocated_Amount": 273.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608704-147/2026",
+        "id": "616617000175338047"
+      },
+      "id": "616617000176081518"
+    },
+    {
+      "Allocated_Amount": 267.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609767-150/2026",
+        "id": "616617000175359060"
+      },
+      "id": "616617000176081520"
+    },
+    {
+      "Allocated_Amount": 251.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606193-148/2026",
+        "id": "616617000175911015"
+      },
+      "id": "616617000176081522"
+    },
+    {
+      "Allocated_Amount": 267.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607472-189/26",
+        "id": "616617000175121308"
+      },
+      "id": "616617000176081524"
+    },
+    {
+      "Allocated_Amount": 267.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608607-184/26",
+        "id": "616617000175198233"
+      },
+      "id": "616617000176081526"
+    },
+    {
+      "Allocated_Amount": 275.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605058-26129",
+        "id": "616617000175028113"
+      },
+      "id": "616617000176081528"
+    },
+    {
+      "Allocated_Amount": 259.9,
+      "Invoice_Status": "Paid",
+      "Payment_Status": "Paid",
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605031-26138",
+        "id": "616617000176058065"
+      },
+      "id": "616617000176081530"
+    }
+  ],
+  "invoices": [
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609772-EAS039",
+        "id": "616617000171891230"
+      },
+      "id": "616617000174504034",
+      "Total_Payable_Amount": 307.4,
+      "Name": "INV-MFSP2609772-2026_F 99",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 307.4
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607468-AGP039",
+        "id": "616617000169083263"
+      },
+      "id": "616617000174508012",
+      "Total_Payable_Amount": 256.72,
+      "Name": "INV-MFSP2607468-GT142/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256.72
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607344-BCN141",
+        "id": "616617000172340149"
+      },
+      "id": "616617000174573042",
+      "Total_Payable_Amount": 171.08,
+      "Name": "INV-MFSP2607344-075/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 171.08
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608539-BIO009",
+        "id": "616617000170259686"
+      },
+      "id": "616617000174579010",
+      "Total_Payable_Amount": 202.42,
+      "Name": "INV-MFSP2608539-211",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 202.42
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605081-BCN113",
+        "id": "616617000170259863"
+      },
+      "id": "616617000174610058",
+      "Total_Payable_Amount": 951.88,
+      "Name": "INV-MFSP2605081-F260143",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 951.88
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP148793E-BCN006",
+        "id": "616617000169833590"
+      },
+      "id": "616617000174767064",
+      "Total_Payable_Amount": 1021.47,
+      "Name": "INV-MFSP148793E-F11640",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 1021.47
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608662-BCN006",
+        "id": "616617000171190015"
+      },
+      "id": "616617000174769078",
+      "Total_Payable_Amount": 360.4,
+      "Name": "INV-MFSP2608662-F11642",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 360.4
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606145-AGP042",
+        "id": "616617000167262017"
+      },
+      "id": "616617000174780103",
+      "Total_Payable_Amount": 256.72,
+      "Name": "INV-MFSP2606145-3658",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256.72
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605066-BCN015",
+        "id": "616617000163375341"
+      },
+      "id": "616617000174795025",
+      "Total_Payable_Amount": 897.65,
+      "Name": "INV-MFSP2605066- 3788",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 897.65
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607468-BCN080",
+        "id": "616617000169083261"
+      },
+      "id": "616617000174800009",
+      "Total_Payable_Amount": 366.71,
+      "Name": "INV-MFSP2607468-2007",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 366.71
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608666-BCN003",
+        "id": "616617000171189043"
+      },
+      "id": "616617000174840057",
+      "Total_Payable_Amount": 324.62,
+      "Name": "INV-MFSP2608666-288",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 324.62
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605093-BCN015",
+        "id": "616617000167683099"
+      },
+      "id": "616617000174867001",
+      "Total_Payable_Amount": 584.15,
+      "Name": "INV-MFSP2605093-3803",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 584.15
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607324-EAS039",
+        "id": "616617000169741388"
+      },
+      "id": "616617000174868047",
+      "Total_Payable_Amount": 319.4,
+      "Name": "INV-MFSP2607324-2026_F 97",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 319.4
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP148793E-GRO003",
+        "id": "616617000167506054"
+      },
+      "id": "616617000174942180",
+      "Total_Payable_Amount": 291.5,
+      "Name": "INV-MFSP148793E- A/26001587",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 291.5
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608542-EAS039",
+        "id": "616617000168844099"
+      },
+      "id": "616617000174952013",
+      "Total_Payable_Amount": 263.69,
+      "Name": "INV-MFSP2608542-2026_F 108",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 263.69
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605021-BCN147",
+        "id": "616617000167882064"
+      },
+      "id": "616617000175028010",
+      "Total_Payable_Amount": 311.7,
+      "Name": "INV-MFSP2605021-2026/0001",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 311.7
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP148793E-BCN141",
+        "id": "616617000169833589"
+      },
+      "id": "616617000175028132",
+      "Total_Payable_Amount": 142.04,
+      "Name": "INV-MFSP148793E-076/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 142.04
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP153002E-BCN003",
+        "id": "616617000170233073"
+      },
+      "id": "616617000175118226",
+      "Total_Payable_Amount": 314.82,
+      "Name": "INV-MFSP153002E-289",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 314.82
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608709-AGP039",
+        "id": "616617000170997349"
+      },
+      "id": "616617000175118241",
+      "Total_Payable_Amount": 256.72,
+      "Name": "INV-MFSP2608709- GT153/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256.72
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608707-BCN045",
+        "id": "616617000171533175"
+      },
+      "id": "616617000175123186",
+      "Total_Payable_Amount": 601.75,
+      "Name": "INV-MFSP2608707-109/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 601.75
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608661-BIO015",
+        "id": "616617000172796160"
+      },
+      "id": "616617000175195181",
+      "Total_Payable_Amount": 316.2,
+      "Name": "INV-MFSP2608661-143",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 316.2
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608662-AGP048",
+        "id": "616617000171190017"
+      },
+      "id": "616617000175198133",
+      "Total_Payable_Amount": 374,
+      "Name": "INV-MFSP2608662-134",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 374
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608707-BCN006",
+        "id": "616617000171941408"
+      },
+      "id": "616617000175214170",
+      "Total_Payable_Amount": 315.88,
+      "Name": "INV-MFSP2608707-F11644",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 315.88
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607310-BCN006",
+        "id": "616617000170598009"
+      },
+      "id": "616617000175337003",
+      "Total_Payable_Amount": 234.37,
+      "Name": "INV-MFSP2607310-F11646",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 234.37
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608661-EAS024",
+        "id": "616617000172796161"
+      },
+      "id": "616617000175352077",
+      "Total_Payable_Amount": 206.7,
+      "Name": "INV-MFSP2608661-2026_F 79",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 206.7
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609739-EAS003",
+        "id": "616617000173062063"
+      },
+      "id": "616617000175400064",
+      "Total_Payable_Amount": 218.36,
+      "Name": "INV-MFSP2609739-2026_F 182",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 218.36
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605035-BCN018",
+        "id": "616617000169793454"
+      },
+      "id": "616617000175552001",
+      "Total_Payable_Amount": 364.43,
+      "Name": "INV-MFSP2605035-126/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 364.43
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606218-BCN006",
+        "id": "616617000167661054"
+      },
+      "id": "616617000175647004",
+      "Total_Payable_Amount": 732.91,
+      "Name": "INV-MFSP2606218-F11647",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 732.91
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608662-BCN068",
+        "id": "616617000171190014"
+      },
+      "id": "616617000175734003",
+      "Total_Payable_Amount": 701.15,
+      "Name": "INV-MFSP2608662-2026/88",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 701.15
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607500-BCN012",
+        "id": "616617000168030060"
+      },
+      "id": "616617000175827116",
+      "Total_Payable_Amount": 256.52,
+      "Name": "INV-MFSP2607500-68-2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256.52
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609816-BCN183",
+        "id": "616617000174118178"
+      },
+      "id": "616617000175827153",
+      "Total_Payable_Amount": 550.65,
+      "Name": "INV-MFSP2609816- 0006-0102",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 550.65
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609739-AGP006",
+        "id": "616617000173062064"
+      },
+      "id": "616617000175829031",
+      "Total_Payable_Amount": 315.6,
+      "Name": "INV-MFSP2609739-1652/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 315.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609766-BCN012",
+        "id": "616617000171559352"
+      },
+      "id": "616617000175830161",
+      "Total_Payable_Amount": 314.82,
+      "Name": "INV-MFSP2609766-69-2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 314.82
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605027-AGP003",
+        "id": "616617000162219160"
+      },
+      "id": "616617000175867079",
+      "Total_Payable_Amount": 288.26,
+      "Name": "INV-MFSP2605027-2026-64",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 288.26
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609839-BCN003",
+        "id": "616617000174825079"
+      },
+      "id": "616617000175873180",
+      "Total_Payable_Amount": 300.95,
+      "Name": "INV-MFSP2609839-295",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 300.95
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609767-EAS006",
+        "id": "616617000174297585"
+      },
+      "id": "616617000175874041",
+      "Total_Payable_Amount": 216.7,
+      "Name": "INV-MFSP2609767-133/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 216.7
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606236-BCN183",
+        "id": "616617000173534409"
+      },
+      "id": "616617000175877176",
+      "Total_Payable_Amount": 435.55,
+      "Name": "INV-MFSP2606236-0006-0103",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 435.55
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609739-BIO015",
+        "id": "616617000173062062"
+      },
+      "id": "616617000175877189",
+      "Total_Payable_Amount": 403.8,
+      "Name": "INV-MFSP2609739-149",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 403.8
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607472-EAS018",
+        "id": "616617000170218438"
+      },
+      "id": "616617000175883117",
+      "Total_Payable_Amount": 710.5,
+      "Name": "INV-MFSP2607472-2026279",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 710.5
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609739-AGP048",
+        "id": "616617000173062060"
+      },
+      "id": "616617000175915029",
+      "Total_Payable_Amount": 281.1,
+      "Name": "INV-MFSP2609739-141",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 281.1
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606152-BCN003",
+        "id": "616617000170271728"
+      },
+      "id": "616617000175939307",
+      "Total_Payable_Amount": 650.2,
+      "Name": "INV-MFSP2606152-293",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 650.2
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607472-BCN181",
+        "id": "616617000167790136"
+      },
+      "id": "616617000175939353",
+      "Total_Payable_Amount": 614.8,
+      "Name": "INV-MFSP2607472-T2621",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 614.8
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP147215E-AGP006",
+        "id": "616617000161081129"
+      },
+      "id": "616617000175953061",
+      "Total_Payable_Amount": 296.4,
+      "Name": "INV-MFSP147215E-1630/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 296.4
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609816-BCN006",
+        "id": "616617000174118177"
+      },
+      "id": "616617000175954112",
+      "Total_Payable_Amount": 424.58,
+      "Name": "INV-MFSP2609816-F11648",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 424.58
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607513-BIO015",
+        "id": "616617000169800358"
+      },
+      "id": "616617000175954151",
+      "Total_Payable_Amount": 802.95,
+      "Name": "INV-MFSP2607513-150",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 802.95
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFOF2609803-BCN181",
+        "id": "616617000171800181"
+      },
+      "id": "616617000175955184",
+      "Total_Payable_Amount": 614.8,
+      "Name": "INV-MFOF2609803-TA2606",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 614.8
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606257-AGP006",
+        "id": "616617000169739402"
+      },
+      "id": "616617000175959036",
+      "Total_Payable_Amount": 275.6,
+      "Name": "INV-MFSP2606257-1651/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 275.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607310-AGP036",
+        "id": "616617000171330005"
+      },
+      "id": "616617000175960135",
+      "Total_Payable_Amount": 292.72,
+      "Name": "INV-MFSP2607310-116",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 292.72
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606131-BENDAL",
+        "id": "616617000172305001"
+      },
+      "id": "616617000175977046",
+      "Total_Payable_Amount": 364.64,
+      "Name": "INV-MFSP2606131-12/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 364.64
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606236-BCN003",
+        "id": "616617000167733178"
+      },
+      "id": "616617000176058026",
+      "Total_Payable_Amount": 407.34,
+      "Name": "INV-MFSP2606236-296",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 407.34
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609779-SEG021",
+        "id": "616617000174327295"
+      },
+      "id": "616617000174367038",
+      "Total_Payable_Amount": 200.8,
+      "Name": "INV-MFSP2609779-A247/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 200.8
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605093-SVQ012",
+        "id": "616617000167683089"
+      },
+      "id": "616617000174504030",
+      "Total_Payable_Amount": 445.2,
+      "Name": "INV-MFSP2605093-26/94",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 445.2
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608648-SVQ114",
+        "id": "616617000170253440"
+      },
+      "id": "616617000174575021",
+      "Total_Payable_Amount": 222.6,
+      "Name": "INV-MFSP2608648-2026089",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 222.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609759-SVQ048",
+        "id": "616617000171533104"
+      },
+      "id": "616617000174610055",
+      "Total_Payable_Amount": 206.7,
+      "Name": "INV-MFSP2609759-80//26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 206.7
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607468-SVQ012",
+        "id": "616617000169083262"
+      },
+      "id": "616617000174614031",
+      "Total_Payable_Amount": 222.6,
+      "Name": "INV-MFSP2607468-26/108",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 222.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP151774E-GRX030",
+        "id": "616617000169747451"
+      },
+      "id": "616617000174786244",
+      "Total_Payable_Amount": 234.26,
+      "Name": "INV-MFSP151774E-50",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 234.26
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608707-MAD024",
+        "id": "616617000171593075"
+      },
+      "id": "616617000174793065",
+      "Total_Payable_Amount": 715.35,
+      "Name": "INV-MFSP2608707-126/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 715.35
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609739-SVQ114",
+        "id": "616617000173062059"
+      },
+      "id": "616617000174810050",
+      "Total_Payable_Amount": 222.6,
+      "Name": "INV-MFSP2609739-2026088",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 222.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607468-SVQ123",
+        "id": "616617000169083260"
+      },
+      "id": "616617000174814048",
+      "Total_Payable_Amount": 447.2,
+      "Name": "INV-MFSP2607468-101/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 447.2
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606156-PMI058",
+        "id": "616617000163487125"
+      },
+      "id": "616617000174846142",
+      "Total_Payable_Amount": 538.6,
+      "Name": "INV-MFSP2606156- 058/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 538.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605058-MAD278",
+        "id": "616617000169084008"
+      },
+      "id": "616617000174846169",
+      "Total_Payable_Amount": 445.88,
+      "Name": "INV-MFSP2605058-131/026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 445.88
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP148793E-SEG006",
+        "id": "616617000169833592"
+      },
+      "id": "616617000174940002",
+      "Total_Payable_Amount": 230.56,
+      "Name": "INV-MFSP148793E- 168/ 2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 230.56
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609739-ODB039",
+        "id": "616617000173062061"
+      },
+      "id": "616617000174942026",
+      "Total_Payable_Amount": 289.54,
+      "Name": "INV-MFSP2609739-K 101",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 289.54
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608709-SVQ123",
+        "id": "616617000170227093"
+      },
+      "id": "616617000174946088",
+      "Total_Payable_Amount": 481.26,
+      "Name": "INV-MFSP2608709-104/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 481.26
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606143-MAD094",
+        "id": "616617000169828471"
+      },
+      "id": "616617000174947004",
+      "Total_Payable_Amount": 332.65,
+      "Name": "INV-MFSP2606143-156/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 332.65
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP150857E-SEG006",
+        "id": "616617000170345580"
+      },
+      "id": "616617000174963007",
+      "Total_Payable_Amount": 186.56,
+      "Name": "INV-MFSP150857E-169/ 2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 186.56
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606143-SVQ012",
+        "id": "616617000169828466"
+      },
+      "id": "616617000175106082",
+      "Total_Payable_Amount": 472.2,
+      "Name": "INV-MFSP2606143-26/109",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 472.2
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605101-ODB058",
+        "id": "616617000175142796"
+      },
+      "id": "616617000175119288",
+      "Total_Payable_Amount": 61.48,
+      "Name": "INV-MFSP2605101-M26-027",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 61.48
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608662-ODB009",
+        "id": "616617000171190019"
+      },
+      "id": "616617000175120157",
+      "Total_Payable_Amount": 242,
+      "Name": "INV-MFSP2608662- 213/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 242
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607423-ODB009",
+        "id": "616617000166409012"
+      },
+      "id": "616617000175121162",
+      "Total_Payable_Amount": 256,
+      "Name": "INV-MFSP2607423- 206/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606257-ODB003",
+        "id": "616617000169739403"
+      },
+      "id": "616617000175124107",
+      "Total_Payable_Amount": 242,
+      "Name": "INV-MFSP2606257-2026/169",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 242
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607308-ODB058",
+        "id": "616617000175146076"
+      },
+      "id": "616617000175161110",
+      "Total_Payable_Amount": 61.48,
+      "Name": "INV-MFSP2607308- M26-023",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 61.48
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609766-MAD033",
+        "id": "616617000171798187"
+      },
+      "id": "616617000175163126",
+      "Total_Payable_Amount": 329.98,
+      "Name": "INV-MFSP2609766-2026-185",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 329.98
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606143-ODB039",
+        "id": "616617000169828468"
+      },
+      "id": "616617000175163212",
+      "Total_Payable_Amount": 233.71,
+      "Name": "INV-MFSP2606143-K 106",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 233.71
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607472-MAD164",
+        "id": "616617000170997355"
+      },
+      "id": "616617000175163242",
+      "Total_Payable_Amount": 356.08,
+      "Name": "INV-MFSP2607472-2026-120",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 356.08
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609819-MAD203",
+        "id": "616617000173364219"
+      },
+      "id": "616617000175194232",
+      "Total_Payable_Amount": 498.14,
+      "Name": "INV-MFSP2609819-124-2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 498.14
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609819-MAD174",
+        "id": "616617000173367297"
+      },
+      "id": "616617000175198239",
+      "Total_Payable_Amount": 1134.57,
+      "Name": "INV-MFSP2609819-17-2026.MFSP2609819",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 1134.57
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609767-MAD094",
+        "id": "616617000174297584"
+      },
+      "id": "616617000175262073",
+      "Total_Payable_Amount": 319.5,
+      "Name": "INV-MFSP2609767-161/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 319.5
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP153002E-GRX003",
+        "id": "616617000170233076"
+      },
+      "id": "616617000175262077",
+      "Total_Payable_Amount": 502.52,
+      "Name": "INV-MFSP153002E-137/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 502.52
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608648-GRX003",
+        "id": "616617000170253442"
+      },
+      "id": "616617000175264069",
+      "Total_Payable_Amount": 247.11,
+      "Name": "INV-MFSP2608648-129/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 247.11
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606193-MAD012",
+        "id": "616617000169827266"
+      },
+      "id": "616617000175334004",
+      "Total_Payable_Amount": 329.98,
+      "Name": "INV-MFSP2606193-69-26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 329.98
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609819-MAD185",
+        "id": "616617000173364218"
+      },
+      "id": "616617000175334021",
+      "Total_Payable_Amount": 365.7,
+      "Name": "INV-MFSP2609819-0001",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 365.7
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606143-GRX015",
+        "id": "616617000172776206"
+      },
+      "id": "616617000175338003",
+      "Total_Payable_Amount": 169.6,
+      "Name": "INV-MFSP2606143-PA26 -10-14",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 169.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP151774E-SVQ015",
+        "id": "616617000169923061"
+      },
+      "id": "616617000175416001",
+      "Total_Payable_Amount": 222.6,
+      "Name": "INV-MFSP151774E-78/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 222.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606214-GRX092",
+        "id": "616617000170229099"
+      },
+      "id": "616617000175420073",
+      "Total_Payable_Amount": 256.26,
+      "Name": "INV-MFSP2606214- MFSP2606214",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256.26
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606190-GRX092",
+        "id": "616617000171601267"
+      },
+      "id": "616617000175433079",
+      "Total_Payable_Amount": 512.52,
+      "Name": "INV-MFSP2606190- MFSP2606190",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 512.52
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608607-MAD039",
+        "id": "616617000170734112"
+      },
+      "id": "616617000175444073",
+      "Total_Payable_Amount": 722.3,
+      "Name": "INV-MFSP2608607-120",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 722.3
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605093-GRX092",
+        "id": "616617000169977061"
+      },
+      "id": "616617000175445068",
+      "Total_Payable_Amount": 256.26,
+      "Name": "INV-MFSP2605093-MFSP2605093",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256.26
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608607-ODB003",
+        "id": "616617000170734110"
+      },
+      "id": "616617000175619004",
+      "Total_Payable_Amount": 256,
+      "Name": "INV-MFSP2608607-2026/177",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 256
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608661-MAD288",
+        "id": "616617000173496176"
+      },
+      "id": "616617000175709008",
+      "Total_Payable_Amount": 577.43,
+      "Name": "INV-MFSP2608661-2026-017",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 577.43
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606134-ODB072",
+        "id": "616617000169833404"
+      },
+      "id": "616617000175791006",
+      "Total_Payable_Amount": 242,
+      "Name": "INV-MFSP2606134- 107/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 242
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607449-SVQ012",
+        "id": "616617000169796290"
+      },
+      "id": "616617000175867209",
+      "Total_Payable_Amount": 222.6,
+      "Name": "INV-MFSP2607449-26/113",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 222.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608607-SVQ114",
+        "id": "616617000170734109"
+      },
+      "id": "616617000175883050",
+      "Total_Payable_Amount": 337.6,
+      "Name": "INV-MFSP2608607-2026095",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 337.6
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2610978-PMI060",
+        "id": "616617000175896195"
+      },
+      "id": "616617000175915058",
+      "Total_Payable_Amount": 323.34,
+      "Name": "INV-MFSP2610978-20",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 323.34
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605027-MAD033",
+        "id": "616617000162236237"
+      },
+      "id": "616617000175931092",
+      "Total_Payable_Amount": 348.08,
+      "Name": "INV-MFSP2605027-2026-191",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 348.08
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608704-SEG012",
+        "id": "616617000170254668"
+      },
+      "id": "616617000175939350",
+      "Total_Payable_Amount": 206.8,
+      "Name": "INV-MFSP2608704-0135/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 206.8
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2610978-MAH006",
+        "id": "616617000175467201"
+      },
+      "id": "616617000175960012",
+      "Total_Payable_Amount": 251.22,
+      "Name": "INV-MFSP2610978- G-2026-80",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 251.22
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609767-MAD027",
+        "id": "616617000174327458"
+      },
+      "id": "616617000175961024",
+      "Total_Payable_Amount": 294.83,
+      "Name": "INV-MFSP2609767-59",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 294.83
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606218-GRO003",
+        "id": "616617000162754469"
+      },
+      "id": "616617000175961049",
+      "Total_Payable_Amount": 517.28,
+      "Name": "INV-MFSP2606218-A/26001595",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 517.28
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP149840E-ODB039",
+        "id": "616617000169799508"
+      },
+      "id": "616617000175977004",
+      "Total_Payable_Amount": 249,
+      "Name": "INV-MFSP149840E- K 113",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 249
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606143-TOL003",
+        "id": "616617000169828470"
+      },
+      "id": "616617000174959034",
+      "Total_Payable_Amount": 247.9,
+      "Name": "INV-MFSP2606143-144/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 247.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606257-SVQ123",
+        "id": "616617000169739400"
+      },
+      "id": "616617000174985002",
+      "Total_Payable_Amount": 497.42,
+      "Name": "INV-MFSP2606257-103/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 497.42
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605058-TOL070",
+        "id": "616617000168893034"
+      },
+      "id": "616617000175028113",
+      "Total_Payable_Amount": 275.9,
+      "Name": "INV-MFSP2605058-26129",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 275.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609848-TOL003",
+        "id": "616617000173801010"
+      },
+      "id": "616617000175028126",
+      "Total_Payable_Amount": 267.9,
+      "Name": "INV-MFSP2609848-145/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 267.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2607472-TOL060",
+        "id": "616617000170218440"
+      },
+      "id": "616617000175121308",
+      "Total_Payable_Amount": 267.9,
+      "Name": "INV-MFSP2607472-189/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 267.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608662-SVQ154",
+        "id": "616617000169730043"
+      },
+      "id": "616617000175177088",
+      "Total_Payable_Amount": 492.36,
+      "Name": "INV-MFSP2608662-33/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 492.36
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606143-SVQ123",
+        "id": "616617000169828467"
+      },
+      "id": "616617000175197117",
+      "Total_Payable_Amount": 416.16,
+      "Name": "INV-MFSP2606143-105/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 416.16
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608607-TOL060",
+        "id": "616617000170734113"
+      },
+      "id": "616617000175198233",
+      "Total_Payable_Amount": 267.9,
+      "Name": "INV-MFSP2608607-184/26",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 267.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2608704-TOL003",
+        "id": "616617000170252404"
+      },
+      "id": "616617000175338047",
+      "Total_Payable_Amount": 273.9,
+      "Name": "INV-MFSP2608704-147/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 273.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2609767-TOL003",
+        "id": "616617000174327460"
+      },
+      "id": "616617000175359060",
+      "Total_Payable_Amount": 267.9,
+      "Name": "INV-MFSP2609767-150/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 267.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP149840E-SVQ123",
+        "id": "616617000169799507"
+      },
+      "id": "616617000175873044",
+      "Total_Payable_Amount": 589.32,
+      "Name": "INV-MFSP149840E-109/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 589.32
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606193-SVQ123",
+        "id": "616617000162998058"
+      },
+      "id": "616617000175874013",
+      "Total_Payable_Amount": 491.84,
+      "Name": "INV-MFSP2606193-107/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 491.84
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606193-SVQ154",
+        "id": "616617000169827265"
+      },
+      "id": "616617000175883017",
+      "Total_Payable_Amount": 502.96,
+      "Name": "INV-MFSP2606193-37/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 502.96
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2606193-TOL003",
+        "id": "616617000162998072"
+      },
+      "id": "616617000175911015",
+      "Total_Payable_Amount": 251.9,
+      "Name": "INV-MFSP2606193-148/2026",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 251.9
+    },
+    {
+      "Status": "Paid",
+      "Supplier_Settlement": {
+        "name": "MFSP2605031-TOL070",
+        "id": "616617000172806053"
+      },
+      "id": "616617000176058065",
+      "Total_Payable_Amount": 259.9,
+      "Name": "INV-MFSP2605031-26138",
+      "Registration_Status": "Complete",
+      "Amount_Paid": 259.9
+    }
+  ],
+  "settlements": [
+    {
+      "Total_Paid": 296.4,
+      "Total_Invoice": 296.4,
+      "Admin_Status": "Paid",
+      "id": "616617000161081129"
+    },
+    {
+      "Total_Paid": 288.26,
+      "Total_Invoice": 288.26,
+      "Admin_Status": "Paid",
+      "id": "616617000162219160"
+    },
+    {
+      "Total_Paid": 897.65,
+      "Total_Invoice": 897.65,
+      "Admin_Status": "Paid",
+      "id": "616617000163375341"
+    },
+    {
+      "Total_Paid": 256.72,
+      "Total_Invoice": 256.72,
+      "Admin_Status": "Paid",
+      "id": "616617000167262017"
+    },
+    {
+      "Total_Paid": 291.5,
+      "Total_Invoice": 291.5,
+      "Admin_Status": "Paid",
+      "id": "616617000167506054"
+    },
+    {
+      "Total_Paid": 732.91,
+      "Total_Invoice": 732.91,
+      "Admin_Status": "Paid",
+      "id": "616617000167661054"
+    },
+    {
+      "Total_Paid": 584.15,
+      "Total_Invoice": 584.15,
+      "Admin_Status": "Paid",
+      "id": "616617000167683099"
+    },
+    {
+      "Total_Paid": 407.34,
+      "Total_Invoice": 407.34,
+      "Admin_Status": "Paid",
+      "id": "616617000167733178"
+    },
+    {
+      "Total_Paid": 614.8,
+      "Total_Invoice": 614.8,
+      "Admin_Status": "Paid",
+      "id": "616617000167790136"
+    },
+    {
+      "Total_Paid": 311.7,
+      "Total_Invoice": 311.7,
+      "Admin_Status": "Paid",
+      "id": "616617000167882064"
+    },
+    {
+      "Total_Paid": 256.52,
+      "Total_Invoice": 256.52,
+      "Admin_Status": "Paid",
+      "id": "616617000168030060"
+    },
+    {
+      "Total_Paid": 263.69,
+      "Total_Invoice": 263.69,
+      "Admin_Status": "Paid",
+      "id": "616617000168844099"
+    },
+    {
+      "Total_Paid": 366.71,
+      "Total_Invoice": 366.71,
+      "Admin_Status": "Paid",
+      "id": "616617000169083261"
+    },
+    {
+      "Total_Paid": 256.72,
+      "Total_Invoice": 256.72,
+      "Admin_Status": "Paid",
+      "id": "616617000169083263"
+    },
+    {
+      "Total_Paid": 275.6,
+      "Total_Invoice": 275.6,
+      "Admin_Status": "Paid",
+      "id": "616617000169739402"
+    },
+    {
+      "Total_Paid": 319.4,
+      "Total_Invoice": 319.4,
+      "Admin_Status": "Paid",
+      "id": "616617000169741388"
+    },
+    {
+      "Total_Paid": 364.43,
+      "Total_Invoice": 364.43,
+      "Admin_Status": "Paid",
+      "id": "616617000169793454"
+    },
+    {
+      "Total_Paid": 802.95,
+      "Total_Invoice": 802.95,
+      "Admin_Status": "Paid",
+      "id": "616617000169800358"
+    },
+    {
+      "Total_Paid": 142.04,
+      "Total_Invoice": 142.04,
+      "Admin_Status": "Paid",
+      "id": "616617000169833589"
+    },
+    {
+      "Total_Paid": 1021.47,
+      "Total_Invoice": 1021.47,
+      "Admin_Status": "Paid",
+      "id": "616617000169833590"
+    },
+    {
+      "Total_Paid": 710.5,
+      "Total_Invoice": 710.5,
+      "Admin_Status": "Paid",
+      "id": "616617000170218438"
+    },
+    {
+      "Total_Paid": 314.82,
+      "Total_Invoice": 314.82,
+      "Admin_Status": "Paid",
+      "id": "616617000170233073"
+    },
+    {
+      "Total_Paid": 202.42,
+      "Total_Invoice": 202.42,
+      "Admin_Status": "Paid",
+      "id": "616617000170259686"
+    },
+    {
+      "Total_Paid": 951.88,
+      "Total_Invoice": 951.88,
+      "Admin_Status": "Paid",
+      "id": "616617000170259863"
+    },
+    {
+      "Total_Paid": 650.2,
+      "Total_Invoice": 650.2,
+      "Admin_Status": "Paid",
+      "id": "616617000170271728"
+    },
+    {
+      "Total_Paid": 234.37,
+      "Total_Invoice": 234.37,
+      "Admin_Status": "Paid",
+      "id": "616617000170598009"
+    },
+    {
+      "Total_Paid": 256.72,
+      "Total_Invoice": 256.72,
+      "Admin_Status": "Paid",
+      "id": "616617000170997349"
+    },
+    {
+      "Total_Paid": 324.62,
+      "Total_Invoice": 324.62,
+      "Admin_Status": "Paid",
+      "id": "616617000171189043"
+    },
+    {
+      "Total_Paid": 701.15,
+      "Total_Invoice": 701.15,
+      "Admin_Status": "Paid",
+      "id": "616617000171190014"
+    },
+    {
+      "Total_Paid": 360.4,
+      "Total_Invoice": 360.4,
+      "Admin_Status": "Paid",
+      "id": "616617000171190015"
+    },
+    {
+      "Total_Paid": 374,
+      "Total_Invoice": 374,
+      "Admin_Status": "Paid",
+      "id": "616617000171190017"
+    },
+    {
+      "Total_Paid": 292.72,
+      "Total_Invoice": 292.72,
+      "Admin_Status": "Paid",
+      "id": "616617000171330005"
+    },
+    {
+      "Total_Paid": 601.75,
+      "Total_Invoice": 601.75,
+      "Admin_Status": "Paid",
+      "id": "616617000171533175"
+    },
+    {
+      "Total_Paid": 314.82,
+      "Total_Invoice": 314.82,
+      "Admin_Status": "Paid",
+      "id": "616617000171559352"
+    },
+    {
+      "Total_Paid": 614.8,
+      "Total_Invoice": 614.8,
+      "Admin_Status": "Paid",
+      "id": "616617000171800181"
+    },
+    {
+      "Total_Paid": 307.4,
+      "Total_Invoice": 307.4,
+      "Admin_Status": "Paid",
+      "id": "616617000171891230"
+    },
+    {
+      "Total_Paid": 315.88,
+      "Total_Invoice": 315.88,
+      "Admin_Status": "Paid",
+      "id": "616617000171941408"
+    },
+    {
+      "Total_Paid": 364.64,
+      "Total_Invoice": 364.64,
+      "Admin_Status": "Paid",
+      "id": "616617000172305001"
+    },
+    {
+      "Total_Paid": 171.08,
+      "Total_Invoice": 171.08,
+      "Admin_Status": "Paid",
+      "id": "616617000172340149"
+    },
+    {
+      "Total_Paid": 316.2,
+      "Total_Invoice": 316.2,
+      "Admin_Status": "Paid",
+      "id": "616617000172796160"
+    },
+    {
+      "Total_Paid": 206.7,
+      "Total_Invoice": 206.7,
+      "Admin_Status": "Paid",
+      "id": "616617000172796161"
+    },
+    {
+      "Total_Paid": 281.1,
+      "Total_Invoice": 281.1,
+      "Admin_Status": "Paid",
+      "id": "616617000173062060"
+    },
+    {
+      "Total_Paid": 403.8,
+      "Total_Invoice": 403.8,
+      "Admin_Status": "Paid",
+      "id": "616617000173062062"
+    },
+    {
+      "Total_Paid": 218.36,
+      "Total_Invoice": 218.36,
+      "Admin_Status": "Paid",
+      "id": "616617000173062063"
+    },
+    {
+      "Total_Paid": 315.6,
+      "Total_Invoice": 315.6,
+      "Admin_Status": "Paid",
+      "id": "616617000173062064"
+    },
+    {
+      "Total_Paid": 435.55,
+      "Total_Invoice": 435.55,
+      "Admin_Status": "Paid",
+      "id": "616617000173534409"
+    },
+    {
+      "Total_Paid": 424.58,
+      "Total_Invoice": 424.58,
+      "Admin_Status": "Paid",
+      "id": "616617000174118177"
+    },
+    {
+      "Total_Paid": 550.65,
+      "Total_Invoice": 550.65,
+      "Admin_Status": "Paid",
+      "id": "616617000174118178"
+    },
+    {
+      "Total_Paid": 216.7,
+      "Total_Invoice": 216.7,
+      "Admin_Status": "Paid",
+      "id": "616617000174297585"
+    },
+    {
+      "Total_Paid": 300.95,
+      "Total_Invoice": 300.95,
+      "Admin_Status": "Paid",
+      "id": "616617000174825079"
+    },
+    {
+      "Total_Paid": 348.08,
+      "Total_Invoice": 348.08,
+      "Admin_Status": "Paid",
+      "id": "616617000162236237"
+    },
+    {
+      "Total_Paid": 517.28,
+      "Total_Invoice": 517.28,
+      "Admin_Status": "Paid",
+      "id": "616617000162754469"
+    },
+    {
+      "Total_Paid": 538.6,
+      "Total_Invoice": 538.6,
+      "Admin_Status": "Paid",
+      "id": "616617000163487125"
+    },
+    {
+      "Total_Paid": 256,
+      "Total_Invoice": 256,
+      "Admin_Status": "Paid",
+      "id": "616617000166409012"
+    },
+    {
+      "Total_Paid": 445.2,
+      "Total_Invoice": 445.2,
+      "Admin_Status": "Paid",
+      "id": "616617000167683089"
+    },
+    {
+      "Total_Paid": 447.2,
+      "Total_Invoice": 447.2,
+      "Admin_Status": "Paid",
+      "id": "616617000169083260"
+    },
+    {
+      "Total_Paid": 222.6,
+      "Total_Invoice": 222.6,
+      "Admin_Status": "Paid",
+      "id": "616617000169083262"
+    },
+    {
+      "Total_Paid": 445.88,
+      "Total_Invoice": 445.88,
+      "Admin_Status": "Paid",
+      "id": "616617000169084008"
+    },
+    {
+      "Total_Paid": 242,
+      "Total_Invoice": 242,
+      "Admin_Status": "Paid",
+      "id": "616617000169739403"
+    },
+    {
+      "Total_Paid": 234.26,
+      "Total_Invoice": 234.26,
+      "Admin_Status": "Paid",
+      "id": "616617000169747451"
+    },
+    {
+      "Total_Paid": 222.6,
+      "Total_Invoice": 222.6,
+      "Admin_Status": "Paid",
+      "id": "616617000169796290"
+    },
+    {
+      "Total_Paid": 249,
+      "Total_Invoice": 249,
+      "Admin_Status": "Paid",
+      "id": "616617000169799508"
+    },
+    {
+      "Total_Paid": 329.98,
+      "Total_Invoice": 329.98,
+      "Admin_Status": "Paid",
+      "id": "616617000169827266"
+    },
+    {
+      "Total_Paid": 472.2,
+      "Total_Invoice": 472.2,
+      "Admin_Status": "Paid",
+      "id": "616617000169828466"
+    },
+    {
+      "Total_Paid": 233.71,
+      "Total_Invoice": 233.71,
+      "Admin_Status": "Paid",
+      "id": "616617000169828468"
+    },
+    {
+      "Total_Paid": 332.65,
+      "Total_Invoice": 332.65,
+      "Admin_Status": "Paid",
+      "id": "616617000169828471"
+    },
+    {
+      "Total_Paid": 242,
+      "Total_Invoice": 242,
+      "Admin_Status": "Paid",
+      "id": "616617000169833404"
+    },
+    {
+      "Total_Paid": 230.56,
+      "Total_Invoice": 230.56,
+      "Admin_Status": "Paid",
+      "id": "616617000169833592"
+    },
+    {
+      "Total_Paid": 222.6,
+      "Total_Invoice": 222.6,
+      "Admin_Status": "Paid",
+      "id": "616617000169923061"
+    },
+    {
+      "Total_Paid": 256.26,
+      "Total_Invoice": 256.26,
+      "Admin_Status": "Paid",
+      "id": "616617000169977061"
+    },
+    {
+      "Total_Paid": 481.26,
+      "Total_Invoice": 481.26,
+      "Admin_Status": "Paid",
+      "id": "616617000170227093"
+    },
+    {
+      "Total_Paid": 256.26,
+      "Total_Invoice": 256.26,
+      "Admin_Status": "Paid",
+      "id": "616617000170229099"
+    },
+    {
+      "Total_Paid": 502.52,
+      "Total_Invoice": 502.52,
+      "Admin_Status": "Paid",
+      "id": "616617000170233076"
+    },
+    {
+      "Total_Paid": 222.6,
+      "Total_Invoice": 222.6,
+      "Admin_Status": "Paid",
+      "id": "616617000170253440"
+    },
+    {
+      "Total_Paid": 247.11,
+      "Total_Invoice": 247.11,
+      "Admin_Status": "Paid",
+      "id": "616617000170253442"
+    },
+    {
+      "Total_Paid": 206.8,
+      "Total_Invoice": 206.8,
+      "Admin_Status": "Paid",
+      "id": "616617000170254668"
+    },
+    {
+      "Total_Paid": 186.56,
+      "Total_Invoice": 186.56,
+      "Admin_Status": "Paid",
+      "id": "616617000170345580"
+    },
+    {
+      "Total_Paid": 337.6,
+      "Total_Invoice": 337.6,
+      "Admin_Status": "Paid",
+      "id": "616617000170734109"
+    },
+    {
+      "Total_Paid": 256,
+      "Total_Invoice": 256,
+      "Admin_Status": "Paid",
+      "id": "616617000170734110"
+    },
+    {
+      "Total_Paid": 722.3,
+      "Total_Invoice": 722.3,
+      "Admin_Status": "Paid",
+      "id": "616617000170734112"
+    },
+    {
+      "Total_Paid": 356.08,
+      "Total_Invoice": 356.08,
+      "Admin_Status": "Paid",
+      "id": "616617000170997355"
+    },
+    {
+      "Total_Paid": 242,
+      "Total_Invoice": 242,
+      "Admin_Status": "Paid",
+      "id": "616617000171190019"
+    },
+    {
+      "Total_Paid": 206.7,
+      "Total_Invoice": 206.7,
+      "Admin_Status": "Paid",
+      "id": "616617000171533104"
+    },
+    {
+      "Total_Paid": 715.35,
+      "Total_Invoice": 715.35,
+      "Admin_Status": "Paid",
+      "id": "616617000171593075"
+    },
+    {
+      "Total_Paid": 512.52,
+      "Total_Invoice": 512.52,
+      "Admin_Status": "Paid",
+      "id": "616617000171601267"
+    },
+    {
+      "Total_Paid": 329.98,
+      "Total_Invoice": 329.98,
+      "Admin_Status": "Paid",
+      "id": "616617000171798187"
+    },
+    {
+      "Total_Paid": 169.6,
+      "Total_Invoice": 169.6,
+      "Admin_Status": "Paid",
+      "id": "616617000172776206"
+    },
+    {
+      "Total_Paid": 222.6,
+      "Total_Invoice": 222.6,
+      "Admin_Status": "Paid",
+      "id": "616617000173062059"
+    },
+    {
+      "Total_Paid": 289.54,
+      "Total_Invoice": 289.54,
+      "Admin_Status": "Paid",
+      "id": "616617000173062061"
+    },
+    {
+      "Total_Paid": 365.7,
+      "Total_Invoice": 365.7,
+      "Admin_Status": "Paid",
+      "id": "616617000173364218"
+    },
+    {
+      "Total_Paid": 498.14,
+      "Total_Invoice": 498.14,
+      "Admin_Status": "Paid",
+      "id": "616617000173364219"
+    },
+    {
+      "Total_Paid": 1134.57,
+      "Total_Invoice": 1134.57,
+      "Admin_Status": "Paid",
+      "id": "616617000173367297"
+    },
+    {
+      "Total_Paid": 577.43,
+      "Total_Invoice": 577.43,
+      "Admin_Status": "Paid",
+      "id": "616617000173496176"
+    },
+    {
+      "Total_Paid": 319.5,
+      "Total_Invoice": 319.5,
+      "Admin_Status": "Paid",
+      "id": "616617000174297584"
+    },
+    {
+      "Total_Paid": 200.8,
+      "Total_Invoice": 200.8,
+      "Admin_Status": "Paid",
+      "id": "616617000174327295"
+    },
+    {
+      "Total_Paid": 294.83,
+      "Total_Invoice": 294.83,
+      "Admin_Status": "Paid",
+      "id": "616617000174327458"
+    },
+    {
+      "Total_Paid": 61.48,
+      "Total_Invoice": 61.48,
+      "Admin_Status": "Paid",
+      "id": "616617000175142796"
+    },
+    {
+      "Total_Paid": 61.48,
+      "Total_Invoice": 61.48,
+      "Admin_Status": "Paid",
+      "id": "616617000175146076"
+    },
+    {
+      "Total_Paid": 251.22,
+      "Total_Invoice": 251.22,
+      "Admin_Status": "Paid",
+      "id": "616617000175467201"
+    },
+    {
+      "Total_Paid": 323.34,
+      "Total_Invoice": 323.34,
+      "Admin_Status": "Paid",
+      "id": "616617000175896195"
+    },
+    {
+      "Total_Paid": 491.84,
+      "Total_Invoice": 491.84,
+      "Admin_Status": "Paid",
+      "id": "616617000162998058"
+    },
+    {
+      "Total_Paid": 251.9,
+      "Total_Invoice": 251.9,
+      "Admin_Status": "Paid",
+      "id": "616617000162998072"
+    },
+    {
+      "Total_Paid": 275.9,
+      "Total_Invoice": 275.9,
+      "Admin_Status": "Paid",
+      "id": "616617000168893034"
+    },
+    {
+      "Total_Paid": 492.36,
+      "Total_Invoice": 492.36,
+      "Admin_Status": "Paid",
+      "id": "616617000169730043"
+    },
+    {
+      "Total_Paid": 497.42,
+      "Total_Invoice": 497.42,
+      "Admin_Status": "Paid",
+      "id": "616617000169739400"
+    },
+    {
+      "Total_Paid": 589.32,
+      "Total_Invoice": 589.32,
+      "Admin_Status": "Paid",
+      "id": "616617000169799507"
+    },
+    {
+      "Total_Paid": 502.96,
+      "Total_Invoice": 502.96,
+      "Admin_Status": "Paid",
+      "id": "616617000169827265"
+    },
+    {
+      "Total_Paid": 416.16,
+      "Total_Invoice": 416.16,
+      "Admin_Status": "Paid",
+      "id": "616617000169828467"
+    },
+    {
+      "Total_Paid": 247.9,
+      "Total_Invoice": 247.9,
+      "Admin_Status": "Paid",
+      "id": "616617000169828470"
+    },
+    {
+      "Total_Paid": 267.9,
+      "Total_Invoice": 267.9,
+      "Admin_Status": "Paid",
+      "id": "616617000170218440"
+    },
+    {
+      "Total_Paid": 273.9,
+      "Total_Invoice": 273.9,
+      "Admin_Status": "Paid",
+      "id": "616617000170252404"
+    },
+    {
+      "Total_Paid": 267.9,
+      "Total_Invoice": 267.9,
+      "Admin_Status": "Paid",
+      "id": "616617000170734113"
+    },
+    {
+      "Total_Paid": 259.9,
+      "Total_Invoice": 259.9,
+      "Admin_Status": "Paid",
+      "id": "616617000172806053"
+    },
+    {
+      "Total_Paid": 267.9,
+      "Total_Invoice": 267.9,
+      "Admin_Status": "Paid",
+      "id": "616617000173801010"
+    },
+    {
+      "Total_Paid": 267.9,
+      "Total_Invoice": 267.9,
+      "Admin_Status": "Paid",
+      "id": "616617000174327460"
+    }
+  ],
+  "note": "Read-only audit. No payment or allocation created or changed. Browser recovery must finish in the updated widget."
+}

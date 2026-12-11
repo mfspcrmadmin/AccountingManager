@@ -105,8 +105,8 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         }
 
         return {
-          name: String(file && (file.File_Name || file.file_Name || file.file_name || file.filename || file.fileName || file.name) || "Invoice file " + String(index + 1)),
-          id: String(file && (file.$file_id || file.file_id || file.file_Id || file.File_Id || file.id) || ""),
+          name: String(file && (file.File_Name__s || file.File_Name || file.file_Name || file.file_name || file.filename || file.fileName || file.name) || "Invoice file " + String(index + 1)),
+          id: String(file && (file.File_Id__s || file.$file_id || file.file_id || file.file_Id || file.File_Id || file.id) || ""),
           url: String(file && (file.url || file.file_url || file.preview_url || file.download_url) || ""),
           type: String(file && (file.type || file.mime_type || file.content_type) || "")
         };
@@ -160,7 +160,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function renderSelectedInvoiceAttachments(invoice) {
-      var files = normalizeInvoiceFiles(invoice && invoice.Invoice_File);
+      var files = normalizeInvoiceFiles(invoice && (invoice.Invoice_File && (!Array.isArray(invoice.Invoice_File) || invoice.Invoice_File.length) ? invoice.Invoice_File : invoice._prepaymentFiles));
 
       if (!elements.selectedInvoiceAttachmentsList) {
         return;
@@ -168,6 +168,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
       if (invoice && invoice._invoiceFileLoading) {
         elements.selectedInvoiceAttachmentsList.innerHTML = '<span class="selected-invoice-attachments-empty">Loading attachments...</span>';
+        return;
+      }
+
+      if (invoice && invoice._invoiceFileError) {
+        elements.selectedInvoiceAttachmentsList.innerHTML = '<span class="selected-invoice-attachments-empty" role="status">' + helpers.escapeHtml(invoice._invoiceFileError) + '</span>';
         return;
       }
 
@@ -539,12 +544,14 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         var supplierDisplay = view.getSupplierDisplay
           ? view.getSupplierDisplay(invoice)
           : { name: view.getSupplierName(invoice), code: "" };
-        var invoiceFiles = normalizeInvoiceFiles(invoice.Invoice_File);
+        var invoiceFiles = normalizeInvoiceFiles(invoice.Invoice_File && (!Array.isArray(invoice.Invoice_File) || invoice.Invoice_File.length) ? invoice.Invoice_File : invoice._prepaymentFiles);
         var attachmentMarkup = "";
 
-        if (listState.showAttachments && !Object.prototype.hasOwnProperty.call(invoice, "Invoice_File")) {
+        if (listState.showAttachments && !invoice._invoiceFilesResolved) {
           callbacks.onInvoiceFilesNeeded(invoice.id);
           attachmentMarkup = '<span class="table-inline-secondary">Loading...</span>';
+        } else if (listState.showAttachments && invoice._invoiceFileError) {
+          attachmentMarkup = '<span class="table-inline-secondary" role="status">' + helpers.escapeHtml(invoice._invoiceFileError) + '</span>';
         } else if (listState.showAttachments && !invoiceFiles.length) {
           attachmentMarkup = '<span class="table-inline-secondary">-</span>';
         } else if (listState.showAttachments) {
@@ -604,7 +611,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           var invoice = view.visibleRecords.find(function (record) {
             return record.id === invoiceId;
           });
-          var files = normalizeInvoiceFiles(invoice && invoice.Invoice_File);
+          var files = normalizeInvoiceFiles(invoice && (invoice.Invoice_File && (!Array.isArray(invoice.Invoice_File) || invoice.Invoice_File.length) ? invoice.Invoice_File : invoice._prepaymentFiles));
           var index = Number(button.getAttribute("data-invoice-file-index"));
 
           if (files[index]) {

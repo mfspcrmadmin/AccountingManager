@@ -1,0 +1,251 @@
+{
+  "date": "2026-10-19",
+  "mode": "read_only_live_CRM_sample",
+  "deployment": "User reports widget changes published; not independently inspected.",
+  "sample": {
+    "payments": 20,
+    "paymentAllocations": 35,
+    "invoices": 35,
+    "prepayments": 8,
+    "cardPurchases": 8,
+    "settlements": 35,
+    "settlementAllocations": 36,
+    "paymentModifiedDates": "2026-10-14 to 2026-10-16"
+  },
+  "checks": {
+    "paymentAmountsMatchAllocations": true,
+    "invoicePaidAmountsMatchPaidAllocations": true,
+    "noOverallocatedInvoicesInSample": true,
+    "sourceCurrenciesAndStatusesMatch": true,
+    "settlementInvoiceAndPaidTotalsMatchCurrentInvoiceShares": true
+  },
+  "findings": {
+    "paymentCounters": [
+      {
+        "type": "allocationCount",
+        "id": "616617000175054073",
+        "stored": 16,
+        "computed": 15
+      }
+    ],
+    "otherCounters": [
+      {
+        "payment": "616617000175054073",
+        "name": "PAY-20261015-124535",
+        "field": "Supplier_Count",
+        "stored": 16,
+        "directInvoiceCount": 15
+      },
+      {
+        "payment": "616617000175054073",
+        "name": "PAY-20261015-124535",
+        "field": "Booking_Count",
+        "stored": 16,
+        "directInvoiceCount": 15
+      },
+      {
+        "payment": "616617000175054073",
+        "name": "PAY-20261015-124535",
+        "field": "Settlement_Count",
+        "stored": 16,
+        "directInvoiceCount": 15
+      }
+    ],
+    "allocationInvoiceStatus": [
+      {
+        "id": "616617000174792401",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174843302",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174954180",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174957223",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174958133",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174961219",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174970123",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174973136",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174973150",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174977251",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000174977273",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054075",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054078",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054081",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054087",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054090",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054093",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054096",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054099",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054102",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054105",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054108",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054111",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054114",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054117",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175054120",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175104205",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175116252",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175151228",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175152163",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175157128",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175237106",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175237393",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175237406",
+        "stored": "Received",
+        "actual": "Paid"
+      },
+      {
+        "id": "616617000175237409",
+        "stored": "Received",
+        "actual": "Paid"
+      }
+    ],
+    "orphanSettlementAllocations": [
+      {
+        "Status": "Active",
+        "Allocated_Amount": 120,
+        "Vendor_Invoice": null,
+        "Vendor_Settlement": {
+          "name": "MFSP2609725-GRANCA",
+          "id": "616617000175130303"
+        },
+        "id": "616617000175117241"
+      }
+    ]
+  },
+  "limits": [
+    "Sample predates reported publication; does not establish new create/edit/delete execution.",
+    "No CRM records changed.",
+    "Workflows and deployed function source not inspected.",
+    "Mutation testing awaits identified test records/environment."
+  ],
+  "localVerification": "16 payment allocation consistency tests passed, including new regression for stale counters and invoice status copies."
+}

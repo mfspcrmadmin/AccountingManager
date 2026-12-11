@@ -28,12 +28,95 @@
     var sanitizeDownloadFileName = deps.sanitizeDownloadFileName;
     var hasValidEmailAddress = deps.hasValidEmailAddress;
 
+    function ensureSupplierHistoryLoaded(kind, append) {
+      var supplierId = state.supplierId;
+      if (!supplierId || !state.supplier) { return Promise.resolve(); }
+      var requests = state.supplierActivityRequests = state.supplierActivityRequests || {};
+      var loaded = state.supplierActivityLoaded = state.supplierActivityLoaded || {};
+      var loading = state.supplierActivityLoading = state.supplierActivityLoading || {};
+      var errors = state.supplierActivityErrors = state.supplierActivityErrors || {};
+      if (requests[kind]) { return requests[kind].promise; }
+      if (loaded[kind] && !append) { return Promise.resolve(state[kind === "invoices" ? "supplierInvoices" : "supplierPayments"]); }
+      var pages = state.supplierActivityPages = state.supplierActivityPages || {};
+      if (append && (!pages[kind] || !pages[kind].hasMore)) { return Promise.resolve(); }
+      var offset = append ? pages[kind].nextOffset : 0;
+      var pageOptions = { offset: offset, loadedIds: append ? (state[kind === "invoices" ? "supplierInvoices" : "supplierPayments"] || []).map(function (record) { return String(record.id); }) : [] };
+      var request = {};
+      requests[kind] = request;
+      function isCurrent() {
+        return state.supplierId === supplierId && state.supplierActivityRequests === requests && requests[kind] === request;
+      }
+      loading[kind] = true;
+      errors[kind] = false;
+      request.promise = Promise.resolve().then(function () { return kind === "invoices" ? loadInvoicesForSupplier(supplierId, pageOptions) : loadPaymentsForSupplier(supplierId, pageOptions); }).then(function (result) {
+        var records = Array.isArray(result) ? result : result.records;
+        if (isCurrent()) {
+          var key = kind === "invoices" ? "supplierInvoices" : "supplierPayments";
+          var combined = (append ? state[key] || [] : []).concat(records || []);
+          state[key] = combined.filter(function (record, index) { return combined.findIndex(function (other) { return String(other.id) === String(record.id); }) === index; });
+          pages[kind] = { hasMore: Boolean(result.hasMore), nextOffset: result.nextOffset || 0 };
+          loaded[kind] = true;
+        }
+        return records;
+      }).catch(function (error) {
+        if (isCurrent()) {
+          errors[kind] = true;
+          debugError("Supplier " + kind + " failed", error, { supplierId: supplierId });
+        }
+        throw error;
+      }).finally(function () {
+        if (isCurrent()) {
+          loading[kind] = false;
+          delete requests[kind];
+          renderAll();
+        }
+      });
+      renderAll();
+      return request.promise;
+    }
+
+    function ensureSupplierPaymentsLoaded() { return ensureSupplierHistoryLoaded("payments"); }
+    function ensureSupplierInvoicesLoaded() {
+      state.supplierActivityRequested = state.supplierActivityRequested || {};
+      state.supplierActivityRequested.invoices = true;
+      return ensureSupplierHistoryLoaded("invoices");
+    }
+    function refreshSupplierInvoices() {
+      if (deps.mfspWorkspace) { return deps.mfspWorkspace.invalidate(); }
+      var requested = state.supplierActivityRequested = state.supplierActivityRequested || {};
+      var loaded = state.supplierActivityLoaded = state.supplierActivityLoaded || {};
+      requested.invoices = Boolean(requested.invoices || loaded.invoices);
+      loaded.invoices = false;
+      if (state.supplierActivityRequests) { delete state.supplierActivityRequests.invoices; }
+      if (state.supplierActivityLoading) { state.supplierActivityLoading.invoices = false; }
+      if (state.supplierActivityErrors) { state.supplierActivityErrors.invoices = false; }
+      if (requested.invoices && state.currentTab === "suppliers" && state.supplierActivityTab === "invoices") { return ensureSupplierInvoicesLoaded(); }
+      return Promise.resolve();
+    }
+
+    function refreshSupplierPayments() {
+      if (deps.mfspWorkspace) { return deps.mfspWorkspace.invalidate(); }
+      // Invalidate hidden histories without fetching them. Superseded reads
+      // cannot overwrite a newer load, including reopening the same supplier.
+      state.supplierActivityLoaded = state.supplierActivityLoaded || {};
+      state.supplierActivityLoaded.payments = false;
+      if (state.supplierActivityRequests) { delete state.supplierActivityRequests.payments; }
+      if (state.supplierActivityLoading) { state.supplierActivityLoading.payments = false; }
+      if (state.supplierActivityErrors) { state.supplierActivityErrors.payments = false; }
+      if (state.currentTab === "suppliers" && state.supplierActivityTab === "payments") { return ensureSupplierPaymentsLoaded(); }
+      return Promise.resolve();
+    }
+
     async function refreshSupplierRelatedActivity(options) {
+      if (deps.mfspWorkspace) {
+        if (options && options.supplierId && String(options.supplierId) !== String(state.supplierId)) { return; }
+        return deps.mfspWorkspace.invalidate();
+      }
       var settings = options || {};
       var supplierId = String(settings.supplierId || state.supplierId || "").trim();
       var createdInvoiceId = String(settings.createdInvoiceId || "").trim();
       var supplierInvoices = [];
-      var supplierPayments = [];
+      var workspace = state.supplierActivityRequests;
       var createdInvoiceRecord;
 
       if (!supplierId) {
@@ -42,14 +125,10 @@
         return;
       }
 
-      await Promise.all([
-        loadInvoicesForSupplier(supplierId).then(function (records) {
-          supplierInvoices = records || [];
-        }),
-        loadPaymentsForSupplier(supplierId).then(function (records) {
-          supplierPayments = records || [];
-        })
-      ]);
+      if (supplierId !== state.supplierId) { return; }
+      await Promise.all([refreshSupplierInvoices(), refreshSupplierPayments()]);
+      if (state.supplierId !== supplierId || state.supplierActivityRequests !== workspace || !state.supplierActivityLoaded.invoices) { return; }
+      supplierInvoices = state.supplierInvoices || [];
 
       if (createdInvoiceId && !supplierInvoices.some(function (invoice) {
         return String(invoice && invoice.id || "") === createdInvoiceId;
@@ -71,8 +150,8 @@
         }
       }
 
+      if (state.supplierId !== supplierId || state.supplierActivityRequests !== workspace) { return; }
       state.supplierInvoices = supplierInvoices;
-      state.supplierPayments = supplierPayments;
     }
 
     function compareSupplierActivityExportValues(left, right, direction) {
@@ -1361,14 +1440,26 @@
     }
 
     function setSupplierActivityTab(tabName) {
+      if (deps.mfspWorkspace) { return deps.mfspWorkspace.activate(tabName); }
       state.supplierActivityTab = tabName === "payments" ? "payments" : "invoices";
       renderAll();
+      if (state.supplierActivityTab === "invoices" && state.supplierActivityRequested && state.supplierActivityRequested.invoices) {
+        return ensureSupplierInvoicesLoaded().catch(function () {});
+      }
+      if (state.supplierActivityTab === "payments") {
+        // The panel displays the error and selecting the tab again retries.
+        return ensureSupplierPaymentsLoaded().catch(function () {});
+      }
     }
 
     return {
       openSupplierPaymentLetterPreview: openSupplierPaymentLetterPreview,
       getPaymentLetterSuppliers: getPaymentLetterSuppliers,
       refreshSupplierRelatedActivity: refreshSupplierRelatedActivity,
+      refreshSupplierPayments: refreshSupplierPayments,
+      refreshSupplierInvoices: refreshSupplierInvoices,
+      loadInvoices: ensureSupplierInvoicesLoaded,
+      loadMore: function (kind) { if (kind !== "invoices" && kind !== "payments") { return Promise.resolve(); } return ensureSupplierHistoryLoaded(kind, true); },
       onSelectedPaymentSendLetterClick: onSelectedPaymentSendLetterClick,
       onSupplierInvoicesExportClick: onSupplierInvoicesExportClick,
       onSupplierPaymentsExportClick: onSupplierPaymentsExportClick,

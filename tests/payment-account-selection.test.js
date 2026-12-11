@@ -125,3 +125,27 @@ test('correction payments reject missing, mismatched or multiple invoice context
   ctx.state.paymentCreation.context.invoices.push({id:'other',pendingAmount:10});
   assert.match(ctx.validateInvoicePaymentSubmission().error, /corrected invoice/);
 });
+
+
+test('automatic supplier account preparation chooses the card helper only for a card source', async () => {
+  const start = source.indexOf('    async function ensureSupplierPaymentAccountForPayment(');
+  const end = source.indexOf('    async function resolvePaymentAccountsForPaymentCreate(', start);
+  for (const method of ['Card', 'Bank Transfer']) {
+    const calls = [];
+    const ctx = vm.createContext({
+      ENSURE_SUPPLIER_ACCOUNTING_ACCOUNT_FUNCTION: 'accounting',
+      ENSURE_SUPPLIER_PAYMENT_ACCOUNT_FUNCTION: 'ensuresupplierpaymentaccount',
+      crm: { executeFunction: async (name, args) => { calls.push({ name, args }); return name === 'accounting' ? {} : { payment_account_id: 'created' }; } },
+      getFunctionOutputObject: value => value, getFunctionResponseResult: () => ({}),
+      getPaymentAccountRecordById: id => id === 'own' ? { Owner_Type: 'Own', Method_Type: method } : null,
+      isOwnPaymentAccount: account => account.Owner_Type === 'Own',
+      ensureSupplierDefaultPaymentAccountAssigned: async () => {}, debugError: () => {}
+    });
+    vm.runInContext(source.slice(start, end), ctx);
+    assert.equal(await ctx.ensureSupplierPaymentAccountForPayment('supplier', 'own'), 'created');
+    assert.equal(calls[1].name, method === 'Card' ? 'ensuresuppliercardpaymentaccount' : 'ensuresupplierpaymentaccount');
+    assert.equal(calls[1].args.supplierId, 'supplier');
+    await assert.rejects(ctx.ensureSupplierPaymentAccountForPayment('supplier', 'missing'), /Own payment account/);
+    assert.equal(calls.filter(c => c.name !== 'accounting').length, 1);
+  }
+});

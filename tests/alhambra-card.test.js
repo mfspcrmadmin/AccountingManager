@@ -52,6 +52,15 @@ function fixture(){
   payment:()=>ns.saveCardPayment(deps,'1',{Name:'Card Alhambra',Payment_Date:'2026-10-16',Payment_Account:'5'}),
   context:()=>ns.alhambraCard.context(zoho,db.Card_Purchases[0])};
 }
+test('missing Iacpos settlement identifies the booking and blocks writes',async()=>{
+ const f=fixture();f.db.Supplier_Settlements=[];
+ f.db.Card_Purchases[0].MFSP_Reference='MFSP2607330';
+ await assert.rejects(f.commission(),/No available Iacpos settlement.*MFSP2607330.*Alhambra invoice is already linked/);
+ assert.equal(f.db.Supplier_Invoices.length,1);
+ assert.equal(f.db.Supplier_Payments.length,0);
+ assert.equal(f.store.size,0);
+});
+
 test('equal 44.54 invoice and charge keep the breakdown visible without creating a commission',async()=>{
  const f=fixture(),purchase=f.db.Card_Purchases[0];
  purchase.Amount=44.54;f.db.Supplier_Invoices[0].Total_Payable_Amount=44.54;

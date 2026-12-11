@@ -1,0 +1,155 @@
+{
+  "invoiceBefore": {
+    "Invoice_Amount_Excl_VAT": 265,
+    "Invoice_File": [
+      {
+        "Created_Time__s": "2026-10-14T10:50:06+02:00",
+        "File_Name__s": "Facturas_Claire Gracia_2026.xlsx - Factura058_ MFSP2606156.pdf",
+        "Modified_Time__s": "2026-10-14T10:50:06+02:00",
+        "Created_By__s": {
+          "name": "Ángela Cervantes",
+          "id": "616617000108458001",
+          "email": "angela@madeforspainandportugal.com"
+        },
+        "Size__s": 35332,
+        "id": "616617000174846143",
+        "Owner__s": {
+          "name": "Ángela Cervantes",
+          "id": "616617000108458001",
+          "email": "angela@madeforspainandportugal.com"
+        },
+        "Modified_By__s": {
+          "name": "Ángela Cervantes",
+          "id": "616617000108458001",
+          "email": "angela@madeforspainandportugal.com"
+        },
+        "File_Id__s": "4se1n438be1b670b64534b91e6f17315c9097"
+      }
+    ],
+    "Supplier_Settlement": {
+      "name": "MFSP2606156-PMI058",
+      "id": "616617000163487125"
+    },
+    "Additional_VAT_Amount": 0,
+    "Invoice_Date": "2026-10-09",
+    "Name": "INV-MFSP2606156- 058/2026",
+    "VAT_Amount": 55.65,
+    "Additional_IRPF_percentage": 0,
+    "Reimbursable_Expense": 236.5,
+    "Currency": "EUR",
+    "Edit_Status": null,
+    "IRPF_Amount": 18.55,
+    "$locked_for_me": false,
+    "Supplier": {
+      "name": "Claire Gracia",
+      "id": "616617000025676287"
+    },
+    "id": "616617000174846142",
+    "Invoice_Type": "Final Invoice",
+    "Status": "Received",
+    "Additional_VAT_percentage": 0,
+    "Modified_Time": "2026-10-14T10:50:06+02:00",
+    "Registration_Request": "{\"input\":\"{\\\"supplier_id\\\":\\\"616617000025676287\\\",\\\"invoice\\\":{\\\"Supplier\\\":{\\\"id\\\":\\\"616617000025676287\\\"},\\\"Supplier_Name\\\":\\\"Claire Gracia\\\",\\\"Supplier_Code\\\":\\\"PMI058\\\",\\\"Supplier_Settlement\\\":{\\\"id\\\":\\\"616617000163487125\\\"},\\\"Invoice_Date\\\":\\\"2026-10-09\\\",\\\"Invoice_Amount_Excl_VAT\\\":265,\\\"Invoice_Amount_Incl_VAT\\\":320.65,\\\"VAT_percentage\\\":21,\\\"VAT_Amount\\\":55.65,\\\"Additional_Amount_Excl_VAT\\\":0,\\\"Additional_Amount_Incl_VAT\\\":0,\\\"Additional_VAT_percentage\\\":0,\\\"Additional_VAT_Amount\\\":0,\\\"Additional_IRPF_percentage\\\":0,\\\"Additional_IRPF_Amount\\\":0,\\\"IRPF_percentage\\\":7,\\\"IRPF_Amount\\\":18.55,\\\"Reimbursable_Expense\\\":236.5,\\\"Invoice_Total\\\":302.1,\\\"Total_Payable_Amount\\\":538.6,\\\"Ezus_Supplier_Reference\\\":\\\"madeforspain-0601-supnew-PMI058\\\",\\\"Name\\\":\\\"INV-MFSP2606156-  058/2026\\\",\\\"Status\\\":\\\"Received\\\",\\\"Invoice_Type\\\":\\\"Final Invoice\\\",\\\"Booking\\\":{\\\"id\\\":\\\"616617000161610168\\\"},\\\"MFSP_Reference\\\":\\\"MFSP2606156\\\"},\\\"allocations\\\":[{\\\"settlement_id\\\":\\\"616617000163487125\\\",\\\"amount\\\":538.6}],\\\"amount_mode\\\":\\\"net\\\",\\\"confirmed_excess\\\":[\\\"616617000163487125\\\"],\\\"file_id\\\":\\\"a8020706796c7611560ff052f812177c2908ec79a7febb230594a4ebc1a5eab44d90f0eca0cefe6889c46be310a93a92\\\"}\",\"lines\":[{\"Booking_Service\":{\"id\":\"616617000162460031\"},\"Amount\":274.19,\"Line_Type\":\"Normal\",\"Service_Date\":\"2026-10-07\"},{\"Booking_Service\":{\"id\":\"616617000162460032\"},\"Amount\":87.55,\"Line_Type\":\"Normal\",\"Service_Date\":\"2026-10-07\"},{\"Booking_Service\":{\"id\":\"616617000162460033\"},\"Amount\":175.10,\"Line_Type\":\"Normal\",\"Service_Date\":\"2026-10-07\"}]}",
+    "Booking": {
+      "name": "Buchanan GR",
+      "id": "616617000161610168"
+    },
+    "VAT_percentage": 21,
+    "Total_Payable_Amount": 538.6,
+    "Invoice_Total": 302.1,
+    "Invoice_Amount_Incl_VAT": 320.65,
+    "Registration_Status": "Pending",
+    "Registration_Key": "dc082b68-d07b-424f-bd81-99529d3b51f7",
+    "IRPF_percentage": 7,
+    "Additional_Amount_Incl_VAT": 0,
+    "Locked__s": false,
+    "Additional_IRPF_Amount": 0,
+    "Amount_Paid": 0,
+    "Additional_Amount_Excl_VAT": 0
+  },
+  "settlementBefore": {
+    "Closure_Review_Status": "Pending review",
+    "Modified_Time": "2026-10-19T00:15:16+02:00",
+    "Total_Invoice": null,
+    "Admin_Status": "Pending Invoice",
+    "Booking": {
+      "name": "Buchanan GR",
+      "id": "616617000161610168"
+    },
+    "Name": "MFSP2606156-PMI058",
+    "Total_Service_Cost": 536.84,
+    "Total_Paid": null,
+    "Currency": "EUR",
+    "Locked__s": false,
+    "Credit_Note_Amount": null,
+    "$locked_for_me": false,
+    "Supplier": {
+      "name": "Claire Gracia",
+      "id": "616617000025676287"
+    },
+    "Service_Count": 3,
+    "id": "616617000163487125",
+    "Gross_Invoice_Amount": null
+  },
+  "allocationPayload": {
+    "Name": "616617000174846142-616617000163487125",
+    "Registration_Key": "616617000174846142-616617000163487125",
+    "Vendor_Invoice": {
+      "id": "616617000174846142"
+    },
+    "Vendor_Settlement": {
+      "id": "616617000163487125"
+    },
+    "Allocated_Amount": 538.6,
+    "Allocation_Date": "2026-10-09",
+    "Status": "Active",
+    "Allocation_Source": "Manual",
+    "Currency": "EUR"
+  },
+  "linePayloads": [
+    {
+      "Booking_Service": {
+        "id": "616617000162460031"
+      },
+      "Amount": 274.19,
+      "Line_Type": "Normal",
+      "Service_Date": "2026-10-07",
+      "Name": "616617000174846142-616617000162460031",
+      "Registration_Key": "616617000174846142-616617000162460031",
+      "Supplier_Invoice": {
+        "id": "616617000174846142"
+      },
+      "Currency": "EUR"
+    },
+    {
+      "Booking_Service": {
+        "id": "616617000162460032"
+      },
+      "Amount": 87.55,
+      "Line_Type": "Normal",
+      "Service_Date": "2026-10-07",
+      "Name": "616617000174846142-616617000162460032",
+      "Registration_Key": "616617000174846142-616617000162460032",
+      "Supplier_Invoice": {
+        "id": "616617000174846142"
+      },
+      "Currency": "EUR"
+    },
+    {
+      "Booking_Service": {
+        "id": "616617000162460033"
+      },
+      "Amount": 175.1,
+      "Line_Type": "Normal",
+      "Service_Date": "2026-10-07",
+      "Name": "616617000174846142-616617000162460033",
+      "Registration_Key": "616617000174846142-616617000162460033",
+      "Supplier_Invoice": {
+        "id": "616617000174846142"
+      },
+      "Currency": "EUR"
+    }
+  ],
+  "reason": "Complete the persisted registration plan after repeated-space name comparison interrupted creation.",
+  "paymentCreated": false
+}

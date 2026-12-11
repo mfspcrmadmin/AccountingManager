@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const window = {crypto:require('node:crypto')};
-for (const file of ['invoice-name.js', 'quick-settlement-refresh.js', 'quick-invoice-records.js', 'prepayments.js', 'prepayment-allocations.js', 'prepayment-workflow.js']) {
+for (const file of ['helpers.js', 'invoice-name.js', 'quick-settlement-refresh.js', 'quick-invoice-records.js', 'prepayments.js', 'prepayment-allocations.js', 'prepayment-workflow.js']) {
   vm.runInNewContext(fs.readFileSync('app/scripts/' + file, 'utf8'), { window, Intl });
 }
 const ns = window.AccountingManagerApp;
@@ -671,7 +671,7 @@ function workflowUI(f) {
   };
   f.api.getFile = async ({ id }) => { files.push(id); return new Blob(['PDF'], { type: 'application/pdf' }); };
   const context = { window: uiWindow, document, Intl, Blob };
-  for (const file of ['invoice-name.js', 'quick-settlement-refresh.js', 'quick-invoice-records.js', 'prepayments.js', 'prepayment-allocations.js', 'prepayment-workflow.js']) vm.runInNewContext(fs.readFileSync('app/scripts/' + file, 'utf8'), context);
+  for (const file of ['helpers.js', 'invoice-name.js', 'quick-settlement-refresh.js', 'quick-invoice-records.js', 'prepayments.js', 'prepayment-allocations.js', 'prepayment-workflow.js']) vm.runInNewContext(fs.readFileSync('app/scripts/' + file, 'utf8'), context);
   uiWindow.AccountingManagerApp.createPrepaymentsWorkspace = null;
   uiWindow.AccountingManagerApp.syncPrepaymentRequest = async () => {};
   vm.runInNewContext(fs.readFileSync('app/scripts/operations.js', 'utf8'), context);

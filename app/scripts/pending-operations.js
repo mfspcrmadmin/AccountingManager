@@ -87,12 +87,14 @@
       node.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths+'</svg>'; return node;
     }
     var summary = element('summary'), count = element('span', '', 'pending-count'), headerTitle = element('span', 'Pending operations', 'pending-title');
+    var overview = element('span', '', 'pending-overview'), reviewLabel = element('span', 'Review', 'pending-summary-review');
     var list = element('div', '', 'pending-list'), feedback = element('p', '', 'pending-feedback');
     var help = element('button', '', 'pending-help'), note = element('p', 'Saved in this browser. Opening an operation does not submit it again.', 'pending-help-text');
     help.type = 'button'; help.setAttribute('aria-label', 'About pending operations'); help.setAttribute('aria-expanded', 'false'); help.appendChild(icon('info'));
     note.id = host.id + '-help'; note.hidden = true; help.setAttribute('aria-controls', note.id);
     help.addEventListener('click', function(event) { event.preventDefault(); event.stopPropagation(); note.hidden = !note.hidden; help.setAttribute('aria-expanded', String(!note.hidden)); if (!note.hidden) host.open = true; });
     summary.appendChild(icon('document')); summary.appendChild(headerTitle); summary.appendChild(count); summary.appendChild(help); summary.appendChild(icon('chevron')); host.appendChild(summary);
+    summary.insertBefore(overview, help); summary.insertBefore(reviewLabel, help);
     host.appendChild(note); host.appendChild(list); host.appendChild(feedback); feedback.setAttribute('role','status');
     function refresh() {
       if (opening) return;
@@ -102,14 +104,17 @@
       if (signature === value) return;
       signature = value; rows = next; host.hidden = !rows.length;
       count.textContent = String(rows.length); count.setAttribute('aria-label', rows.length + ' pending operations');
+      var blockedCount = rows.filter(function (row) { return row.blocked; }).length;
+      overview.textContent = blockedCount ? blockedCount + ' need manual review' : rows.length === 1 ? rows[0].title + ' needs review' : 'Saved operations need review';
+      host.classList.toggle('has-recovery-error', blockedCount > 0);
       list.replaceChildren();
       rows.forEach(function (row) {
         var article = element('article'), body = element('div', '', 'pending-body'), title = element('strong', row.title), actions = element('div', '', 'pending-row-actions');
         var technical = element('details', '', 'pending-details'), technicalTitle = element('summary', 'Details'), detail = element('p', row.detail);
         technicalTitle.prepend(icon('chevron')); technical.appendChild(technicalTitle);
         if (row.id) technical.appendChild(element('p', 'Record ID: ' + row.id));
-        if (row.detail) technical.appendChild(detail);
         body.appendChild(title);
+        if (row.detail) { detail.className = 'pending-description'; body.appendChild(detail); }
         var reference = [row.reference, row.bookingReference].filter(Boolean).join(' / ');
         if (reference) body.appendChild(element('div', reference, 'pending-reference'));
         if (row.blocked) body.appendChild(element('p', row.type === 'error' ? 'Browser storage is unavailable.' : row.type === 'legacy-delete' ? 'Earlier deletion needs manual review.' : 'Saved recovery data could not be read.', 'pending-problem'));

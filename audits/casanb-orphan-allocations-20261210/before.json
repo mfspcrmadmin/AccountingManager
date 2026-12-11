@@ -1,0 +1,129 @@
+{
+  "supplier": "CASANB",
+  "supplier_id": "616617000161608007",
+  "date": "2026-12-10",
+  "reason": "Two active orphan invoice-to-settlement allocations remain from unavailable invoice 616617000181243028. The current invoice has a complete independent split; linking the orphans to it would double the amounts.",
+  "before": {
+    "orphan_allocations": [
+      {
+        "Status": "Active",
+        "Allocated_Amount": 285.98,
+        "Modified_Time": "2026-12-03T12:01:13+01:00",
+        "Created_Time": "2026-12-03T12:01:13+01:00",
+        "Vendor_Invoice": null,
+        "Vendor_Settlement": {
+          "name": "MFSP2607462-CASANB",
+          "id": "616617000166825087"
+        },
+        "id": "616617000181180116",
+        "Allocation_Source": "Manual",
+        "Name": "616617000181243028-616617000166825087"
+      },
+      {
+        "Status": "Active",
+        "Allocated_Amount": 285.97,
+        "Modified_Time": "2026-12-03T12:01:14+01:00",
+        "Created_Time": "2026-12-03T12:01:14+01:00",
+        "Vendor_Invoice": null,
+        "Vendor_Settlement": {
+          "name": "MFSP2609791-CASANB",
+          "id": "616617000172740269"
+        },
+        "id": "616617000181215122",
+        "Allocation_Source": "Manual",
+        "Name": "616617000181243028-616617000172740269"
+      }
+    ],
+    "current_invoice": {
+      "id": "616617000182088213",
+      "Name": "INV-2026/237",
+      "Status": "Paid",
+      "total": 571.95,
+      "paid": 571.95
+    },
+    "current_splits": [
+      {
+        "Status": "Active",
+        "Allocated_Amount": 285.97,
+        "Vendor_Invoice": {
+          "name": "INV-2026/237",
+          "id": "616617000182088213"
+        },
+        "Vendor_Settlement": {
+          "name": "MFSP2607462-CASANB",
+          "id": "616617000166825087"
+        },
+        "id": "616617000182028471",
+        "Name": "616617000182088213-616617000166825087"
+      },
+      {
+        "Status": "Active",
+        "Allocated_Amount": 285.98,
+        "Vendor_Invoice": {
+          "name": "INV-2026/237",
+          "id": "616617000182088213"
+        },
+        "Vendor_Settlement": {
+          "name": "MFSP2609791-CASANB",
+          "id": "616617000172740269"
+        },
+        "id": "616617000182054118",
+        "Name": "616617000182088213-616617000172740269"
+      }
+    ],
+    "settlements": [
+      {
+        "Closure_Review_Status": "Pending review",
+        "Total_Paid": 285.97,
+        "Total_Invoice": 285.97,
+        "Currency": "EUR",
+        "Supplier": {
+          "name": "Casa de Santo Antonio de Britiande",
+          "id": "616617000161608007"
+        },
+        "Booking": {
+          "name": "Mr & Mrs Ishakian",
+          "id": "616617000165900027"
+        },
+        "id": "616617000166825087",
+        "Name": "MFSP2607462-CASANB",
+        "Total_Service_Cost": 381.32
+      },
+      {
+        "Closure_Review_Status": "Pending review",
+        "Total_Paid": 285.98,
+        "Total_Invoice": 285.98,
+        "Currency": "EUR",
+        "Supplier": {
+          "name": "Casa de Santo Antonio de Britiande",
+          "id": "616617000161608007"
+        },
+        "Booking": {
+          "name": "Duane & Carol Thomson",
+          "id": "616617000171604155"
+        },
+        "id": "616617000172740269",
+        "Name": "MFSP2609791-CASANB",
+        "Total_Service_Cost": 381.32
+      }
+    ],
+    "payment": {
+      "id": "616617000182131020",
+      "Name": "PAY-20261210-090627",
+      "Status": "Paid",
+      "Payment_Amount": 32782.97,
+      "Allocation_Count": 43
+    }
+  },
+  "changes": [
+    {
+      "id": "616617000181180116",
+      "Status": "Void"
+    },
+    {
+      "id": "616617000181215122",
+      "Status": "Void"
+    }
+  ],
+  "after_verified": false
+}

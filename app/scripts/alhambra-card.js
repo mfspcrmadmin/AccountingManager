@@ -16,6 +16,9 @@
   function key(purchase) { return "card-" + id(purchase) + "-commission"; }
   function linkKey(purchase) { return "accounting-manager:alhambra-commission-id:" + id(purchase); }
   function eligible(purchase) { return id(purchase.Supplier) === supplier && purchase.Transaction_Type === "Purchase"; }
+  function missingSettlementMessage(purchase) {
+    return 'No available Iacpos settlement was found for booking ' + (purchase.MFSP_Reference || purchase.Booking && purchase.Booking.name || id(purchase.Booking)) + '. The Alhambra invoice is already linked. An Iacpos settlement is required to create the separate booking-fee invoice and record the combined card payment. Ask Accounting to check or create that settlement, then reopen this card purchase.';
+  }
   async function context(zoho, purchase, storage, knownId, includeUnsplit) {
     if (!eligible(purchase) || !id(purchase.Vendor_Invoice)) { return null; }
     var api = zoho.CRM.API, invoice = await get(api, "Supplier_Invoices", id(purchase.Vendor_Invoice));
@@ -63,6 +66,8 @@
       if (storage.getItem(recoveryKey) !== revised) { throw Error("Could not save the revised final invoice request."); }
     }
     if (!plan) {
+      if (!ctx.settlements.records.length) { throw Error(missingSettlementMessage(purchase)); }
+      if (!/^\d+$/.test(String(input.settlementId || ""))) { throw Error("Select the Iacpos settlement in Iacpos invoice details before creating the booking-fee invoice and recording payment."); }
       var reference = String(input.reference || "").trim(), date = String(input.date || ""), vat = Number(input.vat == null ? 0 : input.vat);
       if (!reference || reference.length > 120 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
           !Number.isFinite(vat) || vat < 0 || vat > 100 || Math.abs(vat*100-Math.round(vat*100)) > .000001) { throw Error("Enter a valid Iacpos invoice reference and date. VAT is optional; use a percentage between 0 and 100."); }
@@ -177,7 +182,7 @@
           '</select></label></fieldset>';
         host.querySelector("[data-commission-settlement]").value = commission ? id(commission.Supplier_Settlement) : ctx.settlements.selectedId;
         if (saved || ctx.commission) { host.querySelector("fieldset").disabled = true; }
-        if (!ctx.settlements.records.length) { host.innerHTML += '<p role="alert">No available Iacpos settlement was found for this booking. Recalculate its settlements before continuing.</p>'; }
+        if (!ctx.settlements.records.length) { host.innerHTML += '<p role="alert">' + esc(missingSettlementMessage(purchase)) + '</p>'; }
       }
       if (ctx.commission) {
         var associated = document.getElementById("card-purchase-associated-invoices");

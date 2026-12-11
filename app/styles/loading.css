@@ -1,0 +1,58 @@
+@layer widget-controls {
+  /* Shared loading treatment, independent of inline-feedback containers. */
+  .accounting-widget .widget-loading-spinner,
+  .accounting-widget [data-loading-state] > .inline-feedback-spinner:not([hidden]),
+  .accounting-widget [data-loading-state]::before {
+    display: inline-block;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #f1dfd0;
+    border-top-color: var(--accent-strong, #b45309);
+    border-right-color: var(--accent-strong, #b45309);
+    border-radius: 50%;
+    vertical-align: -4px;
+    animation: widget-loading-spin .85s linear infinite;
+  }
+  .accounting-widget [data-loading-state]::before {
+    content: "";
+    margin-right: 9px;
+  }
+  /* Existing explicit spinners remain the single indicator. */
+  .accounting-widget [data-loading-state]:has([class*="spinner"]:not([hidden]))::before,
+  .accounting-widget [data-loading-state]:has(.table-loading-indicator)::before {
+    content: none;
+  }
+  .accounting-widget :is(.empty-state.widget-loading, [data-loading-state="panel"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 120px;
+    padding: 24px 18px;
+    box-sizing: border-box;
+    border: 1px solid #eee3d9;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fffdfa, #faf6f1);
+    color: var(--muted, #667085);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .accounting-widget :is(.empty-state.widget-loading, [data-loading-state="panel"]) .widget-loading-spinner,
+  .accounting-widget [data-loading-state="panel"]::before {
+    width: 26px;
+    height: 26px;
+    border-width: 3px;
+    margin: 0;
+  }
+  .accounting-widget :is(.widget-loading, [data-loading-state])[hidden] {
+    display: none !important;
+  }
+  @keyframes widget-loading-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .accounting-widget .widget-loading-spinner,
+    .accounting-widget [data-loading-state] > .inline-feedback-spinner,
+    .accounting-widget [data-loading-state]::before { animation: none; }
+  }
+}

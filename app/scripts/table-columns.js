@@ -3,7 +3,7 @@
   var tables = {};
   var storageKey = "accounting-manager.table-columns.v1";
   var dialog = null;
-  var dragKey = null;
+  var dragCleanup = null;
 
   function readPreferences() {
     try { return JSON.parse(global.localStorage.getItem(storageKey) || "{}"); } catch (error) { return {}; }
@@ -138,9 +138,9 @@
   }
 
   function closeDialog() {
+    if (dragCleanup) dragCleanup(true);
     if (dialog && dialog.parentNode) { dialog.parentNode.removeChild(dialog); }
     dialog = null;
-    dragKey = null;
   }
 
   function renderDialog(tableKey) {
@@ -168,7 +168,7 @@
         var icon = isVisible
           ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>'
           : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5c1.2 0 2.3.2 3.3.6M21.5 12s-3.5 5-9.5 5c-1.2 0-2.3-.2-3.3-.6"/><path d="m3 3 18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-        return '<div class="table-column-config-row" draggable="true" data-column-key="' + key + '"><span class="table-column-drag-handle" aria-hidden="true">&#8942;&#8942;</span><strong>' + labels[key] + '</strong><button type="button" data-column-toggle="' + key + '" title="' + (isVisible ? "Hide column" : "Show column") + '" aria-label="' + (isVisible ? "Hide column" : "Show column") + '" aria-pressed="' + isVisible + '">' + icon + "</button></div>";
+        return '<div class="table-column-config-row" tabindex="0" title="Drag to reorder, or use Up and Down arrow keys" data-column-key="' + key + '"><span class="table-column-drag-handle" aria-hidden="true">&#8942;&#8942;</span><strong>' + labels[key] + '</strong><button type="button" data-column-toggle="' + key + '" title="' + (isVisible ? "Hide column" : "Show column") + '" aria-label="' + (isVisible ? "Hide column" : "Show column") + '" aria-pressed="' + isVisible + '">' + icon + "</button></div>";
       }).join("");
     }
     repaint();
@@ -197,27 +197,98 @@
         definition.onChange();
       }
     });
-    list.addEventListener("dragstart", function (event) { var row = event.target.closest("[data-column-key]"); dragKey = row && row.getAttribute("data-column-key"); });
-    list.addEventListener("dragover", function (event) { event.preventDefault(); });
-    list.addEventListener("drop", function (event) {
+    list.addEventListener("keydown", function (event) {
+      var row = event.target.closest('[data-column-key]');
+      if (!row || event.target.closest('button') || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
-      var row = event.target.closest("[data-column-key]");
-      var targetKey = row && row.getAttribute("data-column-key");
-      if (!dragKey || !targetKey || dragKey === targetKey) { return; }
-      draft.splice(draft.indexOf(dragKey), 1);
-      draft.splice(draft.indexOf(targetKey), 0, dragKey);
+      var index = draft.indexOf(row.getAttribute('data-column-key'));
+      var next = Math.max(0, Math.min(draft.length - 1, index + (event.key === 'ArrowUp' ? -1 : 1)));
+      draft.splice(next, 0, draft.splice(index, 1)[0]);
       repaint();
+      list.children[next].focus();
+    });
+    list.addEventListener("pointerdown", function (event) {
+      var row = event.target.closest('[data-column-key]');
+      if (!row || event.button !== 0 || event.target.closest('button') || dragCleanup) return;
+      if (event.pointerType === 'touch' && !event.target.closest('.table-column-drag-handle')) return;
+      event.preventDefault();
+      var originalDraft = draft.slice(), ghost = null, frame = null;
+      var startX = event.clientX, startY = event.clientY, x = startX, y = startY;
+      var rect = row.getBoundingClientRect(), offsetX = startX - rect.left, offsetY = startY - rect.top;
+      list.setPointerCapture(event.pointerId);
+      function position() {
+        ghost.style.transform = 'translate3d(' + (x - offsetX) + 'px,' + (y - offsetY) + 'px,0)';
+        var hit = document.elementFromPoint(x, y);
+        var target = hit && hit.closest('[data-column-key]');
+        if (target && target !== row && target.parentNode === list) {
+          var targetRect = target.getBoundingClientRect();
+          list.insertBefore(row, y < targetRect.top + targetRect.height / 2 ? target : target.nextSibling);
+          draft = Array.from(list.children).map(function (item) { return item.getAttribute('data-column-key'); });
+        }
+      }
+      function scroll() {
+        if (!ghost) return;
+        var bounds = list.getBoundingClientRect();
+        if (x >= bounds.left && x <= bounds.right) {
+          var delta = y < bounds.top + 36 ? -10 : y > bounds.bottom - 36 ? 10 : 0;
+          if (delta) { list.scrollTop += delta; position(); }
+        }
+        frame = global.requestAnimationFrame(scroll);
+      }
+      function move(moveEvent) {
+        x = moveEvent.clientX; y = moveEvent.clientY;
+        if (!ghost && Math.hypot(x - startX, y - startY) < 4) return;
+        if (!ghost) {
+          ghost = row.cloneNode(true);
+          ghost.classList.add('table-column-drag-ghost');
+          ghost.setAttribute('aria-hidden', 'true');
+          ghost.inert = true;
+          ghost.removeAttribute('tabindex');
+          ghost.style.width = rect.width + 'px';
+          ghost.style.height = rect.height + 'px';
+          dialog.appendChild(ghost);
+          row.classList.add('is-drag-placeholder');
+          list.classList.add('is-reordering');
+          frame = global.requestAnimationFrame(scroll);
+        }
+        position();
+      }
+      function cleanup(cancelled) {
+        global.cancelAnimationFrame(frame);
+        list.removeEventListener('pointermove', move);
+        list.removeEventListener('pointerup', finish);
+        list.removeEventListener('pointercancel', cancel);
+        list.removeEventListener('lostpointercapture', cancel);
+        document.removeEventListener('keydown', escape);
+        if (ghost) ghost.remove();
+        row.classList.remove('is-drag-placeholder');
+        list.classList.remove('is-reordering');
+        dragCleanup = null;
+        if (list.hasPointerCapture(event.pointerId)) list.releasePointerCapture(event.pointerId);
+        if (cancelled) { draft = originalDraft; repaint(); }
+        else row.focus({ preventScroll: true });
+      }
+      function finish() { cleanup(false); }
+      function cancel() { cleanup(true); }
+      function escape(keyEvent) { if (keyEvent.key === 'Escape') { keyEvent.preventDefault(); cancel(); } }
+      dragCleanup = cleanup;
+      list.addEventListener('pointermove', move);
+      list.addEventListener('pointerup', finish);
+      list.addEventListener('pointercancel', cancel);
+      list.addEventListener('lostpointercapture', cancel);
+      document.addEventListener('keydown', escape);
     });
   }
 
   ns.tableColumns = {
-    configure: function (key, columns, onChange) {
+    configure: function (key, columns, onChange, defaultVisible) {
       var saved = readPreferences()[key];
       var definition = tables[key] || {};
       definition.columns = columns;
       if (!definition.initialized) {
         definition.order = normalizeOrder(definition, saved && saved.order ? saved.order : columns.map(function (column) { return column.key; }));
-        definition.visible = normalizeOrder(definition, saved && saved.visible ? saved.visible : definition.order).filter(function (columnKey) { return (saved && saved.visible ? saved.visible : definition.order).indexOf(columnKey) !== -1; });
+        var initialVisible = saved && saved.visible ? saved.visible : defaultVisible || definition.order;
+        definition.visible = definition.order.filter(function (columnKey) { return initialVisible.indexOf(columnKey) !== -1; });
         definition.initialized = true;
         definition.widths = Object.assign({}, saved && saved.widths || {});
       }
@@ -228,6 +299,19 @@
         global.cancelAnimationFrame(definition.resizeFrame);
         definition.resizeFrame = global.requestAnimationFrame(function () { setupColumnWidths(key); });
       }
+    },
+    setVisible: function (key, visible) {
+      var definition = tables[key];
+      if (!definition) { return; }
+      var next = definition.order.filter(function (columnKey) { return visible.indexOf(columnKey) !== -1; });
+      if (!next.length) { return; }
+      var previous = definition.visible;
+      definition.visible = next;
+      try { writePreferences(); } catch (error) { definition.visible = previous; throw error; }
+      definition.onChange();
+    },
+    allColumns: function (key) {
+      return tables[key] ? tables[key].columns.map(function (column) { return column.key; }) : [];
     },
     refreshWidths: function (key) {
       var definition = tables[key];

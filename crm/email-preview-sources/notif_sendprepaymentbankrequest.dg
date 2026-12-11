@@ -1,4 +1,4 @@
-string standalone.notif_sendPrepaymentBankRequest(String action, String prepaymentIds, String recipientEmails, String reviewToken, String ccEmails, String emailBody)
+string standalone.notif_sendPrepaymentBankRequest(String action, String prepaymentIds, String recipientEmails, String reviewToken, String ccEmails, String emailBody, String emailSubject)
 {
 result = Map();
 result.put("success",false);
@@ -49,6 +49,11 @@ try
 				}
 				copyRecipients.add(copyAddress);
 			}
+		}
+		if(ifnull(emailSubject,"").trim() == "" || emailSubject.contains("\n") || emailSubject.contains("\r"))
+		{
+			result.put("message","Enter a valid email subject before sending.");
+			return result.toString();
 		}
 		bodyText = ifnull(emailBody,"").replaceAll("<[^>]*>","").replaceAll("&nbsp;"," ",true).trim();
 		if(bodyText == "")
@@ -301,7 +306,7 @@ try
 	html = emailBody;
 	mailRecipients = recipients.distinct();
 	mailCopies = copyRecipients.distinct();
-	mailSubject = result.get("subject");
+	mailSubject = emailSubject.trim();
 	sendmail
 	[
 		from :"crmadmin@madeforspainandportugal.com"

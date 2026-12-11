@@ -1,4 +1,36 @@
 @layer widget-views {
+.accounting-widget .quick-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.accounting-widget .quick-access > .button { white-space: nowrap; }
+#invoice-create-panel > .panel-header > div:first-child { flex: 1; min-width: 0; }
+#invoice-create-panel .invoice-supplier-picker { position: relative; flex: 1 1 300px; max-width: 460px; min-width: 0; }
+#invoice-create-panel .invoice-supplier-search { display: flex; gap: 6px; align-items: center; }
+#invoice-create-panel .invoice-supplier-input { position: relative; flex: 1; min-width: 0; }
+#invoice-create-panel .invoice-supplier-input input { padding-right: 36px; }
+#invoice-create-panel .invoice-supplier-input-spinner { position: absolute; right: 12px; top: 0; bottom: 0; margin-block: auto; pointer-events: none; }
+#invoice-create-panel .invoice-supplier-input-spinner[hidden] { display: none !important; }
+#invoice-create-panel .invoice-supplier-picker[aria-busy="true"] input::-webkit-search-cancel-button { visibility: hidden; }
+#invoice-create-panel .invoice-supplier-search input { width: 100%; min-width: 0; height: 36px; box-sizing: border-box; font-size: 13px; }
+#invoice-create-panel .invoice-supplier-search button { display: inline-flex; align-items: center; justify-content: center; width: 36px; min-width: 36px; height: 36px; padding: 8px; }
+#invoice-create-panel .invoice-supplier-search svg { width: 18px; height: 18px; }
+#invoice-create-panel .invoice-supplier-account-info { display: inline-flex; align-items: center; flex: 0 0 auto; }
+#invoice-create-panel .invoice-supplier-account-info .supplier-accounting-info { margin: 0; }
+#invoice-create-panel .invoice-supplier-status { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 10px; margin: 18px 24px; padding: 18px 22px; border: 1px solid #e6e9ee; border-radius: 12px; background: #f8fafc; color: #475467; font-size: 13px; line-height: 1.6; text-align: center; overflow-wrap: anywhere; }
+#invoice-create-panel .invoice-supplier-status:not(.is-searching)::before { content: 'i'; display: inline-grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; border: 1px solid #cbd5e1; border-radius: 50%; color: #64748b; font-size: 13px; font-weight: 600; }
+#invoice-create-panel.is-awaiting-supplier .invoice-supplier-status:not(.is-searching) { flex: 1; min-height: 140px; }
+#invoice-create-panel:has(.invoice-supplier-status:not([hidden]):not(.is-searching)) .invoice-supplier-empty { display: none; }
+#invoice-create-panel .invoice-supplier-status.is-searching { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#invoice-create-panel .invoice-supplier-results { position: absolute; z-index: 20; top: calc(100% + 6px); inset-inline: 0; max-height: min(320px, 42dvh); overflow-y: auto; overscroll-behavior: contain; border: 1px solid #dfe3e8; border-radius: 9px; background: #fff; padding: 5px; box-shadow: 0 8px 24px #17212e20; }
+#invoice-create-panel .invoice-supplier-results button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 10px 12px; text-align: left; border: 0; border-radius: 5px; background: transparent; color: #26313d; cursor: pointer; font-size: 13px; overflow-wrap: anywhere; }
+#invoice-create-panel .invoice-supplier-results button span { color: var(--muted); font-size: 11px; }
+#invoice-create-panel .invoice-supplier-results button:hover { background: #fff7ed; }
+#invoice-create-panel .invoice-supplier-results button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; background: #fff7ed; }
+#invoice-create-panel .invoice-supplier-empty { display: grid; place-items: center; flex: 1; min-height: 180px; padding: 24px; color: var(--muted); font-size: 13px; text-align: center; background: #fafbfc; }
+#invoice-create-panel.is-awaiting-supplier { max-height: min(500px, calc(100dvh - 24px)); }
+@media (max-width: 650px) {
+  #invoice-create-panel .invoice-supplier-picker { flex-basis: 100%; max-width: none; }
+  .accounting-widget .quick-access { gap: 6px; }
+  .accounting-widget .quick-access > .button { padding-inline: 10px; font-size: 12px; }
+}
 /* Supplier invoice only: the other invoice entry points retain their own layout. */
 /* Create and Edit share the supplier form, tax, service and attachment components. */
 :is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog) {
@@ -457,3 +489,15 @@
 :is(#invoice-create-panel, .invoice-edit-dialog).invoice-edit-background .invoice-edit-background-note { display: block; margin: 0; font-size: 12px; color: #626c78; }
 
 }
+
+/* Completion of standalone supplier invoice/refund creation. */
+.invoice-created-dialog { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 32px; border: 1px solid var(--line, #e2e8f0); border-radius: 22px; background: var(--surface, #fff); color: var(--text, #1e293b); box-shadow: 0 24px 80px #0f172a30; text-align: center; }
+.invoice-created-dialog::backdrop { background: #0f172a66; backdrop-filter: blur(5px); }
+.invoice-created-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 20px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 30px; }
+.invoice-created-eyebrow { color: #15803d; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.invoice-created-dialog h2 { margin: 8px 0 12px; font-size: 25px; }
+.invoice-created-dialog p { line-height: 1.6; overflow-wrap: anywhere; }
+.invoice-created-dialog #invoice-created-description { color: var(--muted, #64748b); }
+.invoice-created-warning { padding: 12px; border-radius: 10px; background: #fffbeb; color: #92400e; font-size: 13px; }
+.invoice-created-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.invoice-created-actions .button { min-height: 42px; }

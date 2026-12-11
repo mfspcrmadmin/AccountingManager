@@ -75,7 +75,7 @@ try
         if(invoice.get("Currency") != "EUR") { throw "Collection currency needs review. No exchange rate was assumed."; }
         if(ifnull(invoice.get("Collection_Source"),"").contains("Historical manual confirmation")) { throw "Historical collection evidence is preserved. Reconcile any new detailed receipts in CRM before replacing this manual confirmation."; }
         collections = standalone.tripInvoice_collections(bookingId,invoice.get("id").toString()).toMap();
-        if(collections.get("success") != true) { throw collections.get("message"); }
+        if(collections.get("success") != true) { if(collections.get("resolution") != null) { result.put("resolution",collections.get("resolution")); } throw collections.get("message"); }
         evidence = collections.get("evidence");
         collectionSnapshotData = {"invoice":invoice.get("id"),"modified":invoice.get("Modified_Time"),"evidence":evidence};
         collectionSnapshot = collectionSnapshotData.toString();
@@ -191,6 +191,7 @@ try
         collections = standalone.tripInvoice_collections(bookingId,"").toMap();
         if(collections.get("success") != true)
         {
+            if(collections.get("resolution") != null) { result.put("resolution",collections.get("resolution")); }
             if(collections.get("historical_eligible") != true) { throw collections.get("message"); }
             if(action == "inspect")
             {

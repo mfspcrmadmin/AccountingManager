@@ -1,0 +1,660 @@
+{
+  "tripId": "616617000157853376",
+  "tripName": "IT Test - Angela",
+  "capturedOn": "2026-10-19",
+  "purpose": "User-authorized payment create/edit/delete tests",
+  "mutationsPerformed": false,
+  "trip": {
+    "data": [
+      {
+        "Deal_Name": "IT Test - Angela",
+        "id": "616617000157853376"
+      }
+    ],
+    "info": {
+      "count": 1,
+      "more_records": false
+    }
+  },
+  "settlements": {
+    "data": [
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Balliu",
+          "id": "616617000003268826"
+        },
+        "id": "616617000159706371",
+        "Name": "TEST2026-003-ZBALLI"
+      },
+      {
+        "Total_Paid": 0,
+        "Total_Invoice": 0,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "The Madrid Edition",
+          "id": "616617000003263910"
+        },
+        "id": "616617000159706374",
+        "Name": "TEST2026-003-EDITI"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Renfe Viajeros Sociedad Mercantil Estatal, S.A.",
+          "id": "616617000003267366"
+        },
+        "id": "616617000160869123",
+        "Name": "TEST2026-003-RENFET"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Transfer Generalife",
+          "id": "616617000003259140"
+        },
+        "id": "616617000160908708",
+        "Name": "TEST2026-003-TRGENE"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Ready Cars & Vans",
+          "id": "616617000003267271"
+        },
+        "id": "616617000160908709",
+        "Name": "TEST2026-003-READYC"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": {
+          "name": "Bodegas Lustau",
+          "id": "616617000003256170"
+        },
+        "id": "616617000160908710",
+        "Name": "TEST2026-003-LUSTAU"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": {
+          "name": "Yeguada de Cartuja Hierro del Bocado",
+          "id": "616617000160259006"
+        },
+        "id": "616617000160908711",
+        "Name": "TEST2026-003-YEGHIE"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": null,
+        "id": "616617000160944090",
+        "Name": "TEST2026-003-HAMMAMAGP"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": {
+          "name": "URSO Hotel & Spa",
+          "id": "616617000003259280"
+        },
+        "id": "616617000161717158",
+        "Name": "TEST2026-003-URSOHO"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Clevertours Viagens e Turismo, Lda.",
+          "id": "616617000003254105"
+        },
+        "id": "616617000161717161",
+        "Name": "TEST2026-003-CLEVER"
+      },
+      {
+        "Total_Paid": 0,
+        "Total_Invoice": 0,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Carlos Lucena García",
+          "id": "616617000003257325"
+        },
+        "id": "616617000161862518",
+        "Name": "TEST2026-003-ODB057"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Sinagoga de Córdoba",
+          "id": "616617000003258580"
+        },
+        "id": "616617000161862519",
+        "Name": "TEST2026-003-SINAGO"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Catedral-Mezquita Córdoba",
+          "id": "616617000003263435"
+        },
+        "id": "616617000161862520",
+        "Name": "TEST2026-003-CATCOR"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": null,
+        "id": "616617000161862521",
+        "Name": "TEST2026-003-GENERALGUIDECRDOBA"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Execujet Porto",
+          "id": "616617000003258615"
+        },
+        "id": "616617000161872290",
+        "Name": "TEST2026-003-SKYVAL"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": null,
+        "id": "616617000162635077",
+        "Name": "TEST2026-003-NOSUPPLIER"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": {
+          "name": "Casa de Sefarad",
+          "id": "616617000003258330"
+        },
+        "id": "616617000163266011",
+        "Name": "TEST2026-003-SEFARA"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": null,
+        "id": "616617000163266012",
+        "Name": "TEST2026-003-FATIMATEST"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": {
+          "name": "Living Doñana",
+          "id": "616617000158433116"
+        },
+        "id": "616617000164258082",
+        "Name": "TEST2026-003-LIVDON"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "World Cuisine - PIlar Latorre",
+          "id": "616617000003268711"
+        },
+        "id": "616617000164372015",
+        "Name": "TEST2026-003-WORLDC"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Museo Dalí",
+          "id": "616617000003254555"
+        },
+        "id": "616617000164372016",
+        "Name": "TEST2026-003-DALIMU"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Manel Xarles Pruenca - AGT",
+          "id": "616617000003255375"
+        },
+        "id": "616617000164372017",
+        "Name": "TEST2026-003-GRO003"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "No Services",
+        "Supplier": {
+          "name": "Cool Tourspain",
+          "id": "616617000155566109"
+        },
+        "id": "616617000164700265",
+        "Name": "TEST2026-003-COOLT"
+      },
+      {
+        "Total_Paid": 0,
+        "Total_Invoice": 0,
+        "Admin_Status": "To Be Paid",
+        "Supplier": {
+          "name": "Hammam Al Ándalus Málaga",
+          "id": "616617000164736218"
+        },
+        "id": "616617000164781113",
+        "Name": "TEST2026-003-HAMMAMAGP"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Kulinarea",
+          "id": "616617000163500021"
+        },
+        "id": "616617000165002134",
+        "Name": "TEST2026-003-KULINA"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Viajes Abreu SAU",
+          "id": "616617000003261745"
+        },
+        "id": "616617000166492042",
+        "Name": "TEST2026-003-ABREUV"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Test Agency Super",
+          "id": "616617000166846056"
+        },
+        "id": "616617000166815081",
+        "Name": "AGCOM-TEST2026-003-616617000134914453"
+      },
+      {
+        "Total_Paid": null,
+        "Total_Invoice": null,
+        "Admin_Status": "Pending Invoice",
+        "Supplier": {
+          "name": "Casa del Marqués Bodega",
+          "id": "616617000165999010"
+        },
+        "id": "616617000167088112",
+        "Name": "TEST2026-003-CAMAR"
+      }
+    ],
+    "info": {
+      "count": 28,
+      "more_records": false
+    }
+  },
+  "invoices": {
+    "data": [
+      {
+        "Status": "Paid",
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-ODB057",
+          "id": "616617000161862518"
+        },
+        "Supplier": {
+          "name": "Carlos Lucena García",
+          "id": "616617000003257325"
+        },
+        "id": "616617000164356150",
+        "Total_Payable_Amount": 79.59,
+        "Name": "TEST-ACC",
+        "Amount_Paid": 59.59
+      }
+    ],
+    "info": {
+      "count": 1,
+      "more_records": false
+    }
+  },
+  "allocations": {
+    "data": [
+      {
+        "Allocated_Amount": 79.59,
+        "Invoice_Status": "Received",
+        "Supplier_Payment.Status": "Paid",
+        "Payment_Status": "Paid",
+        "Supplier_Payment": {
+          "name": "PAY-20260708-160751",
+          "id": "616617000164356163"
+        },
+        "id": "616617000164356165"
+      }
+    ],
+    "info": {
+      "count": 1,
+      "more_records": false
+    }
+  },
+  "services": {
+    "data": [
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-EDITI",
+          "id": "616617000159706374"
+        },
+        "id": "616617000157893004",
+        "Name": "1/7"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-NOSUPPLIER",
+          "id": "616617000162635077"
+        },
+        "id": "616617000159234718",
+        "Name": "5/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-NOSUPPLIER",
+          "id": "616617000162635077"
+        },
+        "id": "616617000161679194",
+        "Name": "3/3"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-NOSUPPLIER",
+          "id": "616617000162635077"
+        },
+        "id": "616617000161679195",
+        "Name": "3/4"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-TRGENE",
+          "id": "616617000160908708"
+        },
+        "id": "616617000161841711",
+        "Name": "6/7"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-GENERALGUIDECRDOBA",
+          "id": "616617000161862521"
+        },
+        "id": "616617000161841712",
+        "Name": "6/4"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-CATCOR",
+          "id": "616617000161862520"
+        },
+        "id": "616617000161841713",
+        "Name": "6/5"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-SINAGO",
+          "id": "616617000161862519"
+        },
+        "id": "616617000161841714",
+        "Name": "6/6"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-ODB057",
+          "id": "616617000161862518"
+        },
+        "id": "616617000161841715",
+        "Name": "6/3"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-RENFET",
+          "id": "616617000160869123"
+        },
+        "id": "616617000161841716",
+        "Name": "6/2"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-READYC",
+          "id": "616617000160908709"
+        },
+        "id": "616617000161841717",
+        "Name": "6/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-TRGENE",
+          "id": "616617000160908708"
+        },
+        "id": "616617000162164170",
+        "Name": "5/2"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-RENFET",
+          "id": "616617000160869123"
+        },
+        "id": "616617000162164171",
+        "Name": "5/3"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-READYC",
+          "id": "616617000160908709"
+        },
+        "id": "616617000162164172",
+        "Name": "5/4"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-ZBALLI",
+          "id": "616617000159706371"
+        },
+        "id": "616617000164414013",
+        "Name": "7/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-GRO003",
+          "id": "616617000164372017"
+        },
+        "id": "616617000164414014",
+        "Name": "7/2"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-DALIMU",
+          "id": "616617000164372016"
+        },
+        "id": "616617000164414015",
+        "Name": "7/3"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-WORLDC",
+          "id": "616617000164372015"
+        },
+        "id": "616617000164414016",
+        "Name": "7/4"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-SKYVAL",
+          "id": "616617000161872290"
+        },
+        "id": "616617000164621198",
+        "Name": "3/2"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-HAMMAMAGP",
+          "id": "616617000164781113"
+        },
+        "id": "616617000164629244",
+        "Name": "2/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-KULINA",
+          "id": "616617000165002134"
+        },
+        "id": "616617000164967141",
+        "Name": "4/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-ABREUV",
+          "id": "616617000166492042"
+        },
+        "id": "616617000165382145",
+        "Name": "9/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-ABREUV",
+          "id": "616617000166492042"
+        },
+        "id": "616617000165382146",
+        "Name": "9/2"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-CAMAR",
+          "id": "616617000167088112"
+        },
+        "id": "616617000167089145",
+        "Name": "1/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-CAMAR",
+          "id": "616617000167088112"
+        },
+        "id": "616617000167089146",
+        "Name": "1/2"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-CAMAR",
+          "id": "616617000167088112"
+        },
+        "id": "616617000167089147",
+        "Name": "1/3"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-CAMAR",
+          "id": "616617000167088112"
+        },
+        "id": "616617000167089148",
+        "Name": "1/4"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-TRGENE",
+          "id": "616617000160908708"
+        },
+        "id": "616617000167089149",
+        "Name": "1/5"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-CLEVER",
+          "id": "616617000161717161"
+        },
+        "id": "616617000167089150",
+        "Name": "3/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-NOSUPPLIER",
+          "id": "616617000162635077"
+        },
+        "id": "616617000167089151",
+        "Name": "8/1"
+      },
+      {
+        "Payment_Status": null,
+        "Supplier_Settlement": {
+          "name": "TEST2026-003-NOSUPPLIER",
+          "id": "616617000162635077"
+        },
+        "id": "616617000168957043",
+        "Name": "1/6"
+      }
+    ],
+    "info": {
+      "count": 31,
+      "more_records": false
+    }
+  },
+  "prepayments": {
+    "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+  },
+  "cards": {
+    "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+  },
+  "existingIssue": "TEST-ACC Amount_Paid=59.59 but Paid payment allocation=79.59; present before test execution.",
+  "blocker": "CRM tools available are read-only; cua inventory has no browsers and iab creation returned Browser is not available. Await browser access or guided UI actions."
+}

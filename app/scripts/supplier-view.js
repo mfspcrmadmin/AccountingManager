@@ -7,6 +7,20 @@
     var clear = root.querySelector('#clear-supplier-search');
     var feedback = root.querySelector('#supplier-copy-feedback');
     var feedbackTimer;
+    root.querySelectorAll('.supplier-sync-details').forEach(function (details) {
+      var summary = details.querySelector('summary');
+      function updateExpanded() { summary.setAttribute('aria-expanded', String(details.open)); }
+      details.addEventListener('toggle', updateExpanded);
+      details.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && details.open) {
+          event.preventDefault();
+          details.open = false;
+          updateExpanded();
+          summary.focus();
+        }
+      });
+      updateExpanded();
+    });
     function updateClear() { clear.hidden = !search.value; }
     search.addEventListener('input', updateClear);
     search.addEventListener('change', updateClear);
@@ -57,6 +71,25 @@
           } finally { input.remove(); button.focus({ preventScroll: true }); }
         }
         feedback.textContent = 'Copied to clipboard';
+        if (button.classList.contains('supplier-reference-copy') && button.getAttribute('data-supplier-copy') === text) {
+          var copyLabel = button.querySelector('[data-supplier-code-label]');
+          var copyTitle = button.getAttribute('data-copy-title') || 'Copy supplier code';
+          var copyConfirmation = button.getAttribute('data-copy-confirmation') || 'Copied supplier code';
+          global.clearTimeout(button._supplierCodeCopyTimer);
+          button.style.minWidth = button.getBoundingClientRect().width + 'px';
+          button.classList.add('is-copied');
+          if (copyLabel) { copyLabel.textContent = 'Copied'; }
+          button.title = 'Copied';
+          button.setAttribute('aria-label', copyConfirmation);
+          button._supplierCodeCopyTimer = global.setTimeout(function () {
+            if (!button.isConnected || button.getAttribute('data-supplier-copy') !== text) { return; }
+            button.classList.remove('is-copied');
+            button.style.minWidth = '';
+            if (copyLabel) { copyLabel.textContent = text; }
+            button.title = copyTitle;
+            button.setAttribute('aria-label', copyTitle);
+          }, 1800);
+        }
       } catch (error) {
         feedback.textContent = 'Could not copy. Select the value and copy it manually.';
       }

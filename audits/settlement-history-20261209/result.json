@@ -1,0 +1,116 @@
+{
+  "trips": [
+    {
+      "Deal_Name": "John & Elizabeth Murphy",
+      "Stage": "24h Review",
+      "MFSP_Reference": "MFSP2608533",
+      "id": "616617000166571151"
+    },
+    {
+      "Deal_Name": "David Bruce and Mark Renshaw",
+      "Stage": "Trip Accounting Closure",
+      "MFSP_Reference": "MFOF2607010",
+      "id": "616617000168062093"
+    }
+  ],
+  "IanBefore": {
+    "Closure_Review_Status": "Pending review",
+    "Owner": {
+      "name": "Made for Spain and Portugal",
+      "id": "616617000000365001",
+      "email": "crmadmin@madeforspainandportugal.com"
+    },
+    "$currency_symbol": "€",
+    "Total_Invoice": null,
+    "$field_states": null,
+    "Booking_Status": "FID Sent",
+    "Admin_Status": "Pending Invoice",
+    "$sharing_permission": "full_access",
+    "Name": "MFOF2607010-LIS214",
+    "Last_Activity_Time": "2026-11-25T10:23:10+01:00",
+    "Total_Service_Cost": 598.69,
+    "Total_Paid": null,
+    "Unsubscribed_Mode": null,
+    "$process_flow": false,
+    "Exchange_Rate": 1,
+    "Currency": "EUR",
+    "$locked_for_me": false,
+    "id": "616617000174334313",
+    "Agent": null,
+    "$approval": {
+      "delegate": false,
+      "add_approver": false,
+      "takeover": false,
+      "approve": false,
+      "reject": false,
+      "recall": false,
+      "resubmit": false
+    },
+    "Settlement_Type": "Supplier Services",
+    "Created_Time": "2026-10-10T02:03:34+02:00",
+    "IATA": null,
+    "$wizard_connection_path": null,
+    "$editable": true,
+    "Booking": {
+      "name": "David Bruce and Mark Renshaw",
+      "id": "616617000168062093"
+    },
+    "Last_Service_Date": "2026-11-20",
+    "Created_By": {
+      "name": "Made for Spain and Portugal",
+      "id": "616617000000365001",
+      "email": "crmadmin@madeforspainandportugal.com"
+    },
+    "$zia_owner_assignment": "owner_recommendation_unavailable",
+    "Gross_Invoice_Amount": null,
+    "Agency_Name": null,
+    "$review_process": {
+      "approve": false,
+      "reject": false,
+      "resubmit": false
+    },
+    "MFSP_Reference": "MFOF2607010",
+    "$layout_id": {
+      "display_label": "Standard",
+      "name": "Standard",
+      "id": "616617000159338201"
+    },
+    "Supplier_Name": "Ian Savitz",
+    "Modified_By": {
+      "name": "Made for Spain and Portugal",
+      "id": "616617000000365001",
+      "email": "crmadmin@madeforspainandportugal.com"
+    },
+    "$review": null,
+    "Unpaid_Invoiced_Amount": null,
+    "First_Service_Date": "2026-11-20",
+    "Credit_Note_Amount": null,
+    "Supplier": {
+      "name": "Ian Savitz",
+      "id": "616617000003265681"
+    },
+    "Ezus_Supplier_Reference": "madeforspain-0601-supnew-LIS019",
+    "$zia_visions": null,
+    "Modified_Time": "2026-11-25T10:23:10+01:00",
+    "Unsubscribed_Time": null,
+    "Record_Status__s": "Available",
+    "Last_Recalculated_At": "2026-11-13T01:03:07+01:00",
+    "$orchestration": false,
+    "$in_merge": false,
+    "Technical_Key": "616617000168062093:616617000003265681",
+    "Locked__s": false,
+    "Supplier_Key_Source": "CRM Supplier",
+    "Service_Count": 4,
+    "Tag": [],
+    "$approval_state": "approved",
+    "$pathfinder": false
+  },
+  "IanAfter": {
+    "Supplier": "616617000003256110",
+    "Technical_Key": "616617000168062093:616617000003256110"
+  },
+  "historicalSettlementPolicy": "Unused references ignored; when current services link a settlement, unlinked historical settlements do not make that reference ambiguous. Existing financial links retained.",
+  "testsPassed": 44,
+  "publishedFunctionId": "616617000174104005",
+  "liveRecalculation": "Not executed; published code and persisted Ian repair read back. Reference conflicts checked against live input snapshots: none in either trip."
+}

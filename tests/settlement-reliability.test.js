@@ -78,6 +78,11 @@ function harness(options = {}) {
       update('Admin_Process_Jobs',id,changes); return inside({error:false});
     },
     jobs_query(query) {
+      const finance = query.match(/from (Supplier_Invoices|Inv_Set_Allocations|Supplier_Pay_Allocations) where (Supplier_Settlement|Vendor_Settlement) = '([^']+)'/);
+      if (finance) {
+        if (options.financeReadFailure) throw Error('Financial relationship read failed');
+        return inside({data:Object.values(database[finance[1]] || {}).filter(r=>String(r[finance[2]]?.id || r[finance[2]])===finance[3]),more_records:false});
+      }
       const key = query.match(/Active_Key = '([^']+)'/);
       const booking = query.match(/Booking = '([^']+)'/);
       return inside({data: key ? Object.values(database.Admin_Process_Jobs || {}).filter(r=>r.Active_Key===key[1]):
@@ -116,6 +121,141 @@ function seed() {
     Booking_Services:{'3':{id:'3',Booking:{id:'1'},Supplier:{id:'2'},Total_Purchase_Price:100}},
     Supplier_Settlements:{},Admin_Process_Jobs:{},Supplier_Invoices:{'4':{id:'4',Amount:50}}};
 }
+function supplierChangeSeed() {
+  const database=seed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='new-ezus';
+  database.Booking_Services['3'].Supplier_Settlement={id:'7'};
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:old',Supplier:{id:'old'},Ezus_Supplier_Reference:'old-ezus',Settlement_Type:'Supplier Services',Admin_Status:'Pending Invoice',Total_Service_Cost:100};
+  return database;
+}
+test('supplier replacement relinks an empty settlement, retains history and is idempotent',()=>{
+  const f=harness({database:supplierChangeSeed()}); const run=f.load('settlements_recalculateCore');
+  assert.equal(run('1').error,false);
+  const target=f.database.Booking_Services['3'].Supplier_Settlement.id;
+  assert.notEqual(target,'7');
+  assert.equal(f.database.Supplier_Settlements[target].Technical_Key,'1:2');
+  assert.equal(f.database.Supplier_Settlements[target].Total_Service_Cost,100);
+  assert.equal(f.database.Supplier_Settlements['7'].Supplier.id,'old');
+  assert.equal(f.database.Supplier_Settlements['7'].Admin_Status,'No Services');
+  assert.equal(f.database.Supplier_Settlements['7'].Total_Service_Cost,0);
+  assert.equal(run('1').error,false);
+  assert.equal(Object.keys(f.database.Supplier_Settlements).length,2);
+});
+test('supplier replacement reuses the destination settlement and preserves other old-supplier services',()=>{
+  const database=supplierChangeSeed();
+  database.Booking_Services['8']={id:'8',Booking:'1',Supplier:{id:'old'},Ezus_Supplier_Reference:'old-ezus',Total_Purchase_Price:50,Supplier_Settlement:{id:'7'}};
+  database.Supplier_Settlements['9']={id:'9',Booking:'1',Supplier:{id:'2'},Technical_Key:'1:2'};
+  const f=harness({database}); assert.equal(f.load('settlements_recalculateCore')('1').error,false);
+  assert.equal(f.database.Booking_Services['3'].Supplier_Settlement.id,'9');
+  assert.equal(f.database.Supplier_Settlements['7'].Total_Service_Cost,50);
+  assert.equal(Object.keys(f.database.Supplier_Settlements).length,2);
+});
+for (const [module,field] of [['Supplier_Invoices','Supplier_Settlement'],['Inv_Set_Allocations','Vendor_Settlement'],['Supplier_Pay_Allocations','Supplier_Settlement']]) {
+  test('supplier replacement blocks stale empty totals when '+module+' exists',()=>{
+    const database=supplierChangeSeed(); database[module] ||= {};
+    database[module]['88']={id:'88',[field]:{id:'7'}};
+    const f=harness({database});
+    assert.throws(()=>f.load('settlements_recalculateCore')('1'),/invoices or payments exist/);
+    assert.equal(f.calls.length,0);
+    assert.equal(f.database.Booking_Services['3'].Supplier_Settlement.id,'7');
+  });
+}
+test('financial read failure prevents supplier relinking before writes',()=>{
+  const f=harness({database:supplierChangeSeed(),financeReadFailure:true});
+  assert.throws(()=>f.load('settlements_recalculateCore')('1'),/Financial relationship read failed/);
+  assert.equal(f.calls.length,0);
+});
+test('historical Ezus-only duplicate does not block the current paid supplier settlement',()=>{
+  const database=seed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='vinum';
+  database.Booking_Services['3'].Supplier_Settlement={id:'8'};
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:vinum',Ezus_Supplier_Reference:'vinum',Service_Count:0};
+  database.Supplier_Settlements['8']={id:'8',Booking:'1',Technical_Key:'1:2',Supplier:{id:'2'},Ezus_Supplier_Reference:'vinum',Total_Invoice:48,Total_Paid:48,Admin_Status:'Paid'};
+  database.Supplier_Invoices['4'].Supplier_Settlement={id:'8'};
+  const f=harness({database}); const run=f.load('settlements_recalculateCore');
+  assert.equal(run('1').error,false); assert.equal(run('1').error,false);
+  assert.equal(f.database.Booking_Services['3'].Supplier_Settlement.id,'8');
+  assert.equal(f.database.Supplier_Settlements['8'].Total_Paid,48);
+  assert.equal(f.database.Supplier_Settlements['7'].Service_Count,0);
+  assert.deepEqual(f.database.Supplier_Invoices,database.Supplier_Invoices);
+  assert.equal(Object.keys(f.database.Supplier_Settlements).length,2);
+});
+test('duplicate unused historical references do not block unrelated service calculations',()=>{
+  const database=seed();
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:old-crm',Ezus_Supplier_Reference:'ana'};
+  database.Supplier_Settlements['8']={id:'8',Booking:'1',Technical_Key:'1:ana',Ezus_Supplier_Reference:'ana'};
+  const f=harness({database}); assert.equal(f.load('settlements_recalculateCore')('1').error,false);
+  assert.equal(f.database.Supplier_Settlements['7'].Service_Count,0);
+  assert.equal(f.database.Supplier_Settlements['8'].Service_Count,0);
+});
+test('same Ezus reference on two currently linked supplier identities still blocks before writes',()=>{
+  const database=seed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='same';
+  database.Booking_Services['3'].Supplier_Settlement={id:'7'};
+  database.Booking_Services['4']={id:'4',Booking:'1',Supplier:{id:'other'},Ezus_Supplier_Reference:'same',Supplier_Settlement:{id:'8'}};
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:2',Ezus_Supplier_Reference:'same'};
+  database.Supplier_Settlements['8']={id:'8',Booking:'1',Technical_Key:'1:other',Ezus_Supplier_Reference:'same'};
+  const f=harness({database});
+  assert.throws(()=>f.load('settlements_recalculateCore')('1'),/Supplier identity changed/);
+  assert.equal(f.calls.length,0);
+});
+
+test('a CRM supplier-ID change with the same Ezus reference relinks an empty settlement safely',()=>{
+  const database=supplierChangeSeed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='old-ezus';
+  const f=harness({database}); const run=f.load('settlements_recalculateCore');
+  assert.equal(run('1').error,false); assert.equal(run('1').error,false);
+  const target=f.database.Booking_Services['3'].Supplier_Settlement.id;
+  assert.notEqual(target,'7');
+  assert.equal(f.database.Supplier_Settlements[target].Technical_Key,'1:2');
+  assert.equal(f.database.Supplier_Settlements['7'].Supplier.id,'old');
+  assert.equal(f.database.Supplier_Settlements['7'].Service_Count,0);
+});
+test('same-reference supplier-ID changes preserve financially linked settlements until review',()=>{
+  const database=supplierChangeSeed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='old-ezus';
+  database.Supplier_Invoices['4'].Supplier_Settlement={id:'7'};
+  const f=harness({database});
+  assert.throws(()=>f.load('settlements_recalculateCore')('1'),/invoices or payments exist/);
+  assert.equal(f.calls.length,0);
+});
+
+test('supplier ID change cannot create another settlement for the same Ezus identity',()=>{
+  const database=seed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='madeforspain-0601-supnew-PIXARO';
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:old',Settlement_Type:'Supplier Services',Ezus_Supplier_Reference:'madeforspain-0601-supnew-PIXARO'};
+  const f=harness({database});
+  assert.throws(()=>f.load('settlements_recalculateCore')('1'),/Supplier identity changed/);
+  assert.equal(Object.keys(f.database.Supplier_Settlements).length,1);
+  assert.equal(f.database.Booking_Services['3'].Supplier_Settlement,undefined);
+});
+test('changing both supplier identities cannot strand a paid settlement or relink its services',()=>{
+  const database=seed();
+  database.Booking_Services['3'].Ezus_Supplier_Reference='new-ezus';
+  database.Booking_Services['3'].Supplier_Settlement={id:'7'};
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:old',Supplier:{id:'old'},Ezus_Supplier_Reference:'old-ezus',Admin_Status:'Paid',Total_Invoice:1300,Total_Paid:1300};
+  const f=harness({database});
+  assert.throws(()=>f.load('settlements_recalculateCore')('1'),/Supplier identity changed.*reconcile linked settlement/);
+  assert.equal(f.calls.length,0);
+  assert.equal(f.database.Booking_Services['3'].Supplier_Settlement.id,'7');
+  assert.equal(f.database.Supplier_Settlements['7'].Total_Paid,1300);
+});
+
+test('a reconciled paid settlement keeps its ID and financial history across repeated recalculations',()=>{
+  const database=seed();
+  database.Booking_Services['3'].Supplier_Settlement={id:'7'};
+  database.Booking_Services['3'].Total_Purchase_Price=1400;
+  database.Supplier_Settlements['7']={id:'7',Booking:'1',Technical_Key:'1:2',Supplier:{id:'2'},Admin_Status:'Paid',Total_Invoice:1300,Total_Paid:1300};
+  database.Supplier_Invoices['4'].Supplier={id:'historical-supplier'};
+  database.Supplier_Invoices['4'].Supplier_Settlement={id:'7'};
+  const f=harness({database}); const run=f.load('settlements_recalculateCore');
+  assert.equal(run('1').error,false); assert.equal(run('1').error,false);
+  assert.deepEqual(Object.keys(f.database.Supplier_Settlements),['7']);
+  assert.equal(f.database.Supplier_Settlements['7'].Total_Service_Cost,1400);
+  assert.equal(f.database.Supplier_Settlements['7'].Total_Paid,1300);
+  assert.deepEqual(f.database.Supplier_Invoices,database.Supplier_Invoices);
+});
+
 test('repeated recalc reuses settlement, links services and rebuilds financial totals without touching invoices',()=>{
   const f=harness({database:seed()}); const run=f.load('settlements_recalculateCore');
   assert.equal(run('1').error,false); assert.equal(run('1').error,false);

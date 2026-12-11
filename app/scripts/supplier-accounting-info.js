@@ -6,7 +6,7 @@
   function value(input) { return String(input == null ? "" : input).trim(); }
   function requestHtml(id) {
     var state = requests.get(String(id));
-    return '<span class="supplier-account-request"><button type="button" class="button secondary" data-supplier-account-request="' + esc(id) + '"' + (state ? ' disabled' : '') + '>Request Accounting Account</button><span role="status">' + esc(state && state.message || '') + '</span></span>';
+    return '<span class="supplier-account-request"><button type="button" class="button secondary" aria-label="Request accounting account" data-supplier-account-request="' + esc(id) + '"' + (state ? ' disabled' : '') + '>Request account</button><span role="status" aria-live="polite">' + esc(state && state.message || '') + '</span></span>';
   }
   function infoHtml(id) {
     if (!id) { return ""; }
@@ -37,8 +37,8 @@
     function button(action, label, path, hidden) {
       return '<button type="button" data-account-' + action + ' title="' + label + '" aria-label="' + label + '"' + (hidden ? ' hidden' : '') + '>' + accountIcon(path) + '</button>';
     }
-    return '<div class="supplier-account-editor" data-supplier-account-editor="' + esc(id) + '"><div class="supplier-account-editor-row"><input type="text" readonly tabindex="-1" aria-label="Accounting account" placeholder="Not provided" maxlength="255" data-account-value value="' + esc(value(account)) + '"><div class="supplier-account-editor-actions">' +
-      button('edit', 'Edit accounting account', 'm16 3 5 5M4 20l4-1L21 6a2.1 2.1 0 0 0-3-3L5 16l-1 4Z', false) +
+    return '<div class="supplier-account-editor" data-supplier-account-editor="' + esc(id) + '"><div class="supplier-account-editor-row"><span class="supplier-account-display' + (value(account) ? '' : ' is-missing') + '" data-account-display>' + (value(account) ? esc(value(account)) : 'Not assigned') + '</span><input type="text" readonly hidden tabindex="-1" aria-label="Accounting account" placeholder="Enter accounting account" maxlength="255" data-account-value value="' + esc(value(account)) + '"><div class="supplier-account-editor-actions">' +
+      button('edit', value(account) ? 'Edit accounting account' : 'Add accounting account', 'm16 3 5 5M4 20l4-1L21 6a2.1 2.1 0 0 0-3-3L5 16l-1 4Z', false) +
       button('save', 'Save accounting account', 'm5 12 4 4L19 6', true) +
       button('cancel', 'Cancel editing', 'm6 6 12 12M18 6 6 18', true) +
       '</div></div><span class="supplier-account-editor-status" role="status" aria-live="polite"></span></div>';
@@ -58,6 +58,8 @@
     var input = editor.querySelector('[data-account-value]');
     editor.classList.toggle('is-editing', editing);
     input.readOnly = !editing;
+    input.hidden = !editing;
+    editor.querySelector('[data-account-display]').hidden = editing;
     input.tabIndex = editing ? 0 : -1;
     editor.querySelector('[data-account-edit]').hidden = editing;
     editor.querySelector('[data-account-save]').hidden = !editing;
@@ -86,6 +88,12 @@
     try {
       var account = await saveAccount(global.ZOHO, id, input.value);
       input.value = account; input.defaultValue = account;
+      var display = editor.querySelector('[data-account-display]');
+      display.textContent = account || 'Not assigned';
+      display.classList.toggle('is-missing', !account);
+      var editControl = editor.querySelector('[data-account-edit]');
+      editControl.title = account ? 'Edit accounting account' : 'Add accounting account';
+      editControl.setAttribute('aria-label', editControl.title);
       setEditing(editor, false); status.textContent = '';
       global.document.querySelectorAll('[data-supplier-account-info]').forEach(function (details) { if (details.getAttribute('data-supplier-account-info') === id) { delete details.dataset.loaded; } });
       global.document.dispatchEvent(new global.CustomEvent('supplier-accounting-account-saved', { detail: { id: id, account: account } }));

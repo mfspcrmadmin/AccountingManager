@@ -1,0 +1,117 @@
+/* Final, scoped refinements over the shared control system. */
+@layer widget-controls {
+  body.accounting-widget { --font-size-ui: 14px; --font-size-caption: 13px; }
+  /* Keep filter focus inside the field instead of stacking an outer outline and halo. */
+  .accounting-widget .table-filter-bar :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+    outline: none;
+    border-color: var(--accent-strong);
+    box-shadow: inset 0 0 0 1px var(--accent-strong);
+  }
+  .accounting-widget #tab-suppliers #supplier-workspace-main > .supplier-context-panel,
+  .accounting-widget #tab-suppliers #supplier-activity-panel {
+    padding-top: 16px;
+    box-sizing: border-box;
+  }
+  .accounting-widget #invoice-create-supplier-search:focus {
+    outline: none;
+    border-color: var(--accent-strong);
+    box-shadow: inset 0 0 0 1px var(--accent-strong);
+  }
+  .accounting-widget .workspace-copy { margin: 6px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .accounting-widget .quick-actions-toggle { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; width: max-content; min-width: 140px; padding: 8px 16px; font-size: 13px; }
+  .accounting-widget .quick-actions-toggle svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .accounting-widget .page-header { flex-wrap: wrap; gap: 8px 20px; padding: 8px; margin-bottom: 20px; border: 1px solid #e8ebef; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px rgb(16 24 40 / 3%); }
+  .accounting-widget .page-header .tab-nav { flex: 1 1 auto; gap: 4px; }
+  .accounting-widget .page-header .tab-button { min-height: 40px; padding: 9px 15px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; color: #667085; box-shadow: none; }
+  .accounting-widget .page-header .tab-button:hover { background: #f5f6f8; color: #344054; }
+  .accounting-widget .page-header .tab-button.is-active { color: #a94b08; background: #fff1e4; box-shadow: none; }
+  .accounting-widget .quick-actions-group { display: inline-flex; align-items: center; padding-left: 12px; margin-left: 4px; border-left: 1px solid #d5dce5; }
+  .accounting-widget .quick-actions-toggle { min-height: 40px; border-color: transparent; border-radius: 8px; background: #eef2f6; color: #475467; box-shadow: none; font-weight: 600; white-space: nowrap; }
+  .accounting-widget .quick-actions-toggle:hover { background: #e3e9f0; border-color: transparent; color: #243247; }
+  .accounting-widget .quick-actions-toggle:focus-visible { outline: 2px solid #64748b; outline-offset: 3px; }
+  .accounting-widget #tab-suppliers { background: transparent; }
+  .accounting-widget #tab-suppliers .suppliers-rail { padding: 20px 24px; border: 1px solid #e8ebef; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px rgb(16 24 40 / 3%); }
+  .accounting-widget #tab-suppliers #search-panel { margin: 0; gap: 16px 32px; justify-content: flex-start; background: transparent; }
+  .accounting-widget #tab-suppliers .supplier-page-title { font-size: 22px; font-weight: 650; letter-spacing: -.025em; color: #1d2939; }
+  .accounting-widget #tab-suppliers .supplier-search-area { flex: 0 1 480px; width: 480px; }
+  .accounting-widget #tab-suppliers .suppliers-rail .supplier-rail-search { width: 100%; padding: 2px 6px; border: 1px solid #e0e5ec; border-radius: 12px; background: #f8fafc; transition: border-color 120ms, box-shadow 120ms; }
+  .accounting-widget #tab-suppliers .suppliers-rail .supplier-rail-search:focus-within { border-color: #d97706; box-shadow: 0 0 0 3px #d9770614; }
+  .accounting-widget #tab-suppliers :is(.supplier-toolbar-field, #supplier-search) { background: transparent; }
+  .accounting-widget #tab-suppliers #supplier-search { min-height: 42px; padding: 10px 12px; font-size: 14px; }
+  .accounting-widget #tab-suppliers :is(#load-supplier, .supplier-search-clear) { background: transparent; border-radius: 8px; color: #667085; }
+  .accounting-widget #tab-suppliers #search-results-card { padding: 10px; border-radius: 12px; border-color: #e4e7ec; box-shadow: 0 12px 28px rgb(16 24 40 / 10%); }
+  .accounting-widget #tab-suppliers .supplier-onboarding { background: transparent; }
+  .accounting-widget .booking-view-switch {
+    display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+    border: 1px solid #e9edf2; border-radius: 10px; background: #f2f4f7;
+  }
+  .accounting-widget .booking-view-switch button {
+    min-height: 30px; padding: 5px 12px; border: 0; border-radius: 7px;
+    background: transparent; color: #667085; font: inherit; font-size: 12px;
+    font-weight: 600; line-height: 1.4; cursor: pointer; white-space: nowrap;
+  }
+  .accounting-widget .booking-view-switch button:hover { color: #344054; background: #e9edf2; }
+  .accounting-widget .booking-view-switch [aria-pressed="true"] {
+    background: #fff; color: #344054; box-shadow: 0 1px 3px rgb(16 24 40 / 12%);
+  }
+  .accounting-widget .bookings-panel-header { flex-wrap: wrap; }
+  .accounting-widget .bookings-panel-header .inline-actions { flex-wrap: wrap; }
+  .accounting-widget #booking-view-feedback:empty { display: none; }
+  .accounting-widget .results-table { font-size: 13px; }
+  .accounting-widget .results-table :is(th, td) { line-height: 1.5; }
+  .accounting-widget .results-table th { font-size: 13px; }
+  .accounting-widget .numeric-cell { font-variant-numeric: tabular-nums; }
+  /* The original message remains the single accessible source of truth. */
+  .accounting-widget [data-empty-state] {
+    box-sizing: border-box; min-height: 160px; margin: 16px 0;
+    padding: 32px 24px; border: 1px solid #e9edf2; border-radius: 14px;
+    background: linear-gradient(180deg, #fafbfc, #fff); box-shadow: none;
+    text-align: center; color: #667085; font-size: 14px; line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .accounting-widget [data-empty-state]:not(td):not([hidden]) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  }
+  .accounting-widget [data-empty-state]::before {
+    content: ''; display: block; flex: 0 0 auto; width: 30px; height: 25px;
+    margin: 12px auto 20px; border: 1.5px solid #c98c55; border-radius: 6px;
+    background: linear-gradient(#d7a77e, #d7a77e) 6px 7px / 16px 1.5px no-repeat,
+      linear-gradient(#e0bc9c, #e0bc9c) 6px 13px / 11px 1.5px no-repeat, #fff8f1;
+    box-shadow: 0 0 0 12px #fff3e8; animation: none; transform: none;
+  }
+  .accounting-widget [data-empty-state] :is(h3, strong) { margin: 0; color: #344054; font-size: 14px; font-weight: 600; }
+  .accounting-widget [data-empty-state] p { max-width: 52ch; margin: 0; color: #667085; font-size: 13px; }
+  .accounting-widget td[data-empty-state] { height: 140px; border-radius: 0; border-inline: 0; margin: 0; }
+  .accounting-widget :is(.compact-empty, .sidebar-stack [data-empty-state], .supplier-rail-section [data-empty-state])[data-empty-state] { min-height: 124px; padding: 24px 16px; }
+  .accounting-widget [data-empty-state][hidden] { display: none !important; }
+  .accounting-widget [data-prepayments-message][data-empty-state] ~ .prepayment-bank-toolbar { display: none; }
+  .accounting-widget .prepayments-workspace:has([data-prepayments-message][data-empty-state]) .prepayments-summary { display: none; }
+  .accounting-widget .operations-panel:has([data-prepayments-message][data-empty-state]) { min-height: 0; }
+  .accounting-widget .pending-overview { color: var(--muted); font-size: 13px; flex: 1; }
+  .accounting-widget .pending-summary-review { color: var(--accent-strong); font-size: 13px; font-weight: 650; }
+  .accounting-widget .pending-help { margin-left: 0; }
+  .accounting-widget .pending-operations.has-recovery-error { border-color: #e9cba6; }
+  .accounting-widget .pending-operations :is(.pending-description, .pending-body strong, .pending-reference, .pending-status) { font-size: 13px; white-space: normal; }
+  .accounting-widget .pending-description { color: var(--muted); max-width: 75ch; }
+  .accounting-widget .pending-row-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .accounting-widget .pending-operations .button { min-height: 36px; font-size: 13px; }
+  .accounting-widget :is(.selected-payment-hero, #selected-invoice-content .compact-hero-card) { position: sticky; top: 0; z-index: 3; background: var(--panel-strong); border-bottom: 1px solid var(--line); }
+  .accounting-widget .dialog-context { margin: 0 0 10px; padding: 8px 12px; color: var(--muted); background: var(--panel-soft); border-radius: var(--radius-sm); font-size: 13px; line-height: 1.5; }
+  @media (min-width: 1100px) {
+    .accounting-widget #payments-browser-workspace #payments-list-layout.is-detail-open { grid-template-columns: minmax(0, 2.3fr) minmax(330px, 1fr); }
+    .accounting-widget .invoices-workspace:not(.is-summary-collapsed) { grid-template-columns: minmax(0, 2.3fr) minmax(340px, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .accounting-widget #tab-suppliers .suppliers-rail { padding: 18px; }
+    .accounting-widget #tab-suppliers .supplier-search-area { flex-basis: 100%; width: 100%; }
+    .accounting-widget .pending-operations > summary { flex-wrap: wrap; }
+    .accounting-widget .pending-overview { order: 2; flex-basis: 100%; }
+    .accounting-widget .pending-summary-review { margin-left: auto; }
+    .accounting-widget .pending-row-actions { justify-content: flex-start; }
+    .accounting-widget .page-header .tab-nav { flex-basis: 100%; }
+    .accounting-widget .quick-access { margin-left: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .accounting-widget *, .accounting-widget *::before, .accounting-widget *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+}

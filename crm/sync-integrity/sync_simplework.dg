@@ -1,0 +1,197 @@
+string standalone.sync_simplework(String bookingId, Map argsMap, Map writeContext)
+{
+res = {"error":true,"success":false,"completed":false,"writes_started":false};
+try 
+{
+	booking = zoho.crm.getRecordById("Deals",bookingId);
+	if(ifnull(booking.get("id"),"").toString() != bookingId)
+	{
+		res.put("message","CRM Booking could not be found.");
+		return res.toString();
+	}
+	ezusProjectAPI = ifnull(booking.get("Ezus_Project_ID"),"").toString().trim();
+	if(!ezusProjectAPI.matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))
+	{
+		res.put("message","A valid Ezus project reference is required.");
+		return res.toString();
+	}
+	options = ifnull(argsMap.get("options"),Map());
+	syncProject = ifnull(options.get("syncProject"),true);
+	syncTravelers = ifnull(options.get("syncTravelers"),ifnull(options.get("syncTravellers"),true));
+	syncServices = ifnull(options.get("syncServices"),true);
+	if(options.get("dryRun") == true || options.get("dryRun") == "true" || argsMap.get("dryRun") == true || argsMap.get("dryRun") == "true")
+	{
+		res.put("message","Dry run is not supported.");
+		return res.toString();
+	}
+	skipDeletes = ifnull(options.get("skipDeletes"),false);
+	token = standalone.getEzusToken();
+	if(token == "")
+	{
+		res.put("message","Could not obtain an Ezus token.");
+		return res.toString();
+	}
+	projectGetRes = standalone.getEZUSProjectByIdWithToken(ezusProjectAPI,token).toMap();
+	if(projectGetRes.get("error") != false || projectGetRes.get("result") == null)
+	{
+		res.put("message","The Ezus project could not be read. No synchronization was confirmed.");
+		return res.toString();
+	}
+	projectData = projectGetRes.get("result");
+	currentAlternativeId = standalone.extractEzusProjectMainAlternativeId(projectData).toString().trim();
+	storedAlternativeId = ifnull(booking.get("Ezus_Alternative_Id"),"").toString().trim();
+	bookingServiceStatusField = "Status_EZUS";
+	shouldPersistAlternativeAfterServices = false;
+	if(syncServices && storedAlternativeId != "" && currentAlternativeId != "" && !storedAlternativeId.equalsIgnoreCase(currentAlternativeId))
+	{
+		blockingStatuses = List();
+		pageNumbers = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15".toList(",");
+		stopLoadingServices = false;
+		for each  pageNumText in pageNumbers
+		{
+			if(stopLoadingServices == false)
+			{
+				try 
+				{
+					pageNum = pageNumText.toLong();
+					servicePage = zoho.crm.searchRecords("Booking_Services","(Booking:equals:" + bookingId + ")",pageNum,200);
+					if(!isnull(servicePage) && !servicePage.isEmpty())
+					{
+						for each  bookingService in servicePage
+						{
+							bookingServiceStatus = ifnull(bookingService.get(bookingServiceStatusField),"").toString().trim();
+							if(!bookingServiceStatus.equalsIgnoreCase("Unassigned"))
+							{
+								if(bookingServiceStatus == "")
+								{
+									blockingStatuses.add("(empty)");
+								}
+								else
+								{
+									blockingStatuses.add(bookingServiceStatus);
+								}
+								stopLoadingServices = true;
+								break;
+							}
+						}
+						if(servicePage.size() < 200)
+						{
+							stopLoadingServices = true;
+						}
+					}
+					else
+					{
+						stopLoadingServices = true;
+					}
+				}
+				catch (eLoadBookingServices)
+				{
+					res.put("error",true);
+					res.put("message","Could not validate Booking Services before syncing. Details: " + eLoadBookingServices.toString());
+					return res;
+				}
+			}
+		}
+		if(blockingStatuses.size() > 0)
+		{
+			res.put("error",true);
+			res.put("alternativeChangeBlocked",true);
+			res.put("message","Ezus main alternative has changed " + storedAlternativeId + " a " + currentAlternativeId + " and the Booking has Booking Services with Unassigned status. No se va a sincronizar para evitar borrar estados existentes.");
+			return res;
+		}
+	}
+	if(syncServices && currentAlternativeId != "" && !storedAlternativeId.equalsIgnoreCase(currentAlternativeId))
+	{
+		shouldPersistAlternativeAfterServices = true;
+	}
+	writeContext.put("phase","services");
+	if(syncProject)
+	{
+		parsed = standalone.parseEzusProjectToZohoBooking(projectData);
+		if(parsed.get("error") == true || parsed.get("result") == null)
+		{
+			res.put("message",ifnull(parsed.get("message"),"The Ezus booking data could not be parsed."));
+			return res.toString();
+		}
+		payload = parsed.get("result");
+		payload.put("id",bookingId);
+		res.put("writes_started",true);
+		written = standalone.sync_checkedwrite("Deals",payload,writeContext,"update").toMap();
+		if(ifnull(written.get("id"),"").toString() != bookingId || written.get("status") == "error")
+		{
+			res.put("message","The booking update was not fully confirmed. Check CRM before synchronizing again.");
+			return res.toString();
+		}
+	}
+	if(syncTravelers)
+	{
+		lock = standalone.sync_simplelock("check",bookingId,writeContext).toMap();
+		if(lock.get("success") != true)
+		{
+			return lock.toString();
+		}
+		res.put("writes_started",true);
+		travelers = standalone.synctravellersfromezuswithtoken(bookingId,ezusProjectAPI,token,skipDeletes);
+		if(travelers.get("error") != false)
+		{
+			res.put("message","Traveler synchronization was not fully confirmed. Check CRM before synchronizing again.");
+			return res.toString();
+		}
+	}
+	if(syncServices)
+	{
+		booking = zoho.crm.getRecordById("Deals",bookingId);
+		if(booking.get("Ezus_Project_ID") != ezusProjectAPI)
+		{
+			res.put("message","The Ezus project link changed. Synchronization stopped.");
+			return res.toString();
+		}
+		booking.put("_sync_write",writeContext);
+		booking.put("_sync_blocks",false);
+		res.put("writes_started",true);
+		services = standalone.syncservicesfromezuswithtoken(bookingId,booking,token,skipDeletes);
+		if(services.get("error") != false)
+		{
+			services.put("writes_started",true);
+			services.put("completed",false);
+			services.put("success",false);
+			return services.toString();
+		}
+		// Confirm reconciliation, not merely creation of its asynchronous job.
+		reconciliation = standalone.wmc_recalculatesuppliersettlementsforbooking(bookingId);
+		if(reconciliation.get("error") != false || reconciliation.get("calculation_completed") == false)
+		{
+			res.put("code","SYNC_SETTLEMENT_RECONCILIATION_PENDING");
+			res.put("services_synchronized",true);
+			res.put("settlements_reconciled",false);
+			res.put("booking_id",bookingId);
+			res.put("message","Services were synchronized, but settlement reconciliation was not confirmed. " + ifnull(reconciliation.get("message"),"Check the settlement calculation status."));
+			return res.toString();
+		}
+		if(shouldPersistAlternativeAfterServices)
+		{
+			alternative = standalone.sync_checkedwrite("Deals",{"id":bookingId,"Ezus_Alternative_Id":currentAlternativeId},writeContext,"update").toMap();
+			if(ifnull(alternative.get("id"),"").toString() != bookingId || alternative.get("status") == "error")
+			{
+				res.put("message","Services were synchronized but the alternative link was not confirmed. Check CRM.");
+				return res.toString();
+			}
+		}
+	}
+	finalized = {"id":bookingId,"Last_Ezus_Sync_At":standalone.jobs_formatDateTimeForCRM(zoho.currenttime.toString("yyyy-MM-dd'T'HH:mm:ssZ","Europe/Madrid")),"Last_Ezus_Sync_By":argsMap.get("_sync_actor").get("email")};
+	// Preserve the historical operation ID: this execution has no recovery record.
+	res.put("writes_started",true);
+	finalResult = standalone.sync_checkedwrite("Deals",finalized,writeContext,"update").toMap();
+	if(ifnull(finalResult.get("id"),"").toString() != bookingId || finalResult.get("status") == "error")
+	{
+		res.put("message","Synchronization finished but the last-sync fields were not confirmed. Check CRM.");
+		return res.toString();
+	}
+	res = {"error":false,"success":true,"completed":true,"booking_id":bookingId,"settlements_reconciled":syncServices,"message":"Synchronization completed."};
+}
+catch (e)
+{
+	res.put("message","Synchronization stopped before its full result could be confirmed. Check CRM before trying again.");
+}
+return res.toString();
+}

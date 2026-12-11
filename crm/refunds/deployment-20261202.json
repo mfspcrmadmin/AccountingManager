@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "booking_field": {"api_name":"Refund_Fees_FX_Differences","id":"616617000180956257","type":"currency","decimal_place":2,"layouts":["616617000000032043","616617000135016286"]},
+  "functions": {
+    "booking_refunds_read": {"id":"616617000180932310","published":true,"internal_only":true},
+    "booking_refunds_manage": {"id":"616617000180944350","published":true,"internal_only":true},
+    "widget_recordlease": {"id":"616617000178011001","published":true,"change":"added authenticated booking_refunds_manage operation route"}
+  },
+  "creator": {"owner":"madeforspainandportugal","app":"administration-manager","form":"Refund_Form","report":"All_Refunds","pending_user_creation":[{"link_name":"Refund_Fees_FX_Differences","type":"DECIMAL","decimal_places":2},{"link_name":"Refund_Review_History","type":"MULTI_LINE"}],"blocker_codes":[30150,11600]},
+  "widget": {"source_implemented":true,"packaged":false,"uploaded":false,"live_acceptance":false},
+  "verification": {"focused_tests_passed":50,"javascript_syntax":"passed","live_refund_writes":0,"preview_artifacts_created":0},
+  "accounting_entries_implemented":false
+}

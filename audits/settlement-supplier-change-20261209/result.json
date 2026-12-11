@@ -1,0 +1,13 @@
+{
+  "booking_reference": "MFOF2606124",
+  "booking_id": "616617000159713179",
+  "service_id": "616617000180559356",
+  "settlement_id": "616617000180728089",
+  "repair": {"supplier_id": "616617000003262575", "supplier_name": "Jordi Nuño Bou", "technical_key": "616617000159713179:616617000003262575", "cost_preserved": 472, "id_preserved": true},
+  "confirmed_empty_relationships": ["Supplier_Invoices.Supplier_Settlement", "Inv_Set_Allocations.Vendor_Settlement", "Supplier_Pay_Allocations.Supplier_Settlement"],
+  "function_id": "616617000174104005",
+  "function_publication": "SUCCESS; downloaded and verified ignoring CRM whitespace formatting",
+  "tests_passed": 41,
+  "live_recalculation": "Not executed: browser unavailable and existing job 616617000181762003 remains Processing with lock expiry 2026-12-09T09:31:50+01:00. No active lock or queue state modified.",
+  "scope": "Supplier replacement with changed Ezus identity and empty financial relationships. Same-Ezus supplier merges and existing financial relationships remain guarded. No synchronization changes."
+}

@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-13",
+  "records": [
+    {
+      "Invoice_PDF_Hash": "7c23d6ca6fe05f1e81ac341839e7ba0710ffa1799ef2d07323a1653e04545b4f",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 4746,
+      "Currency": "EUR",
+      "id": "616617000178214122",
+      "Invoice_PDF_File_ID": "40bdc29210cf49605cf72dd008b91863b312e2f68f9904bd0accbcb5789f315b2ba65a65d589c968569f624e2671c7c8",
+      "Invoice_Date": "2026-07-31",
+      "Subject": "FV-2026-000001",
+      "Invoice_PDF_Attachment_ID": "616617000178372317"
+    },
+    {
+      "Invoice_PDF_Hash": "13a1900ba07e7c298878c84e8066404170f0cca0ec5c188f1575d12f39560798",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 3329,
+      "Currency": "EUR",
+      "id": "616617000178367011",
+      "Invoice_PDF_File_ID": "eb023fcd85a9e74840025431805f39fb68455c61494fe3f1eda76841c57f853e0b147f3d9581e47e2635cecb4d239192",
+      "Invoice_Date": "2026-07-31",
+      "Subject": "FV-2026-000003",
+      "Invoice_PDF_Attachment_ID": "616617000178373314"
+    }
+  ],
+  "verification": [
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178214122"
+      },
+      "id": "616617000178377374",
+      "Note_Title": "Invoice PDF replacement verified 20261113",
+      "Note_Content": "{\"success\":true,\"invoice\":\"FV-2026-000001\",\"pdf_file_id\":\"40bdc29210cf49605cf72dd008b91863b312e2f68f9904bd0accbcb5789f315b2ba65a65d589c968569f624e2671c7c8\",\"attachment_id\":\"616617000178372317\",\"same_name_attachment_count\":1,\"stored_bytes\":160712,\"template_version\":\"2\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178367011"
+      },
+      "id": "616617000178408415",
+      "Note_Title": "Invoice PDF replacement verified 20261113",
+      "Note_Content": "{\"success\":true,\"invoice\":\"FV-2026-000003\",\"pdf_file_id\":\"eb023fcd85a9e74840025431805f39fb68455c61494fe3f1eda76841c57f853e0b147f3d9581e47e2635cecb4d239192\",\"attachment_id\":\"616617000178373314\",\"same_name_attachment_count\":1,\"stored_bytes\":160494,\"template_version\":\"2\"}"
+    }
+  ],
+  "scheduleRemoved": true,
+  "temporaryFunctionsRemoved": true,
+  "backup": "records-before.json; original ZFS file IDs retained in CRM audit notes"
+}

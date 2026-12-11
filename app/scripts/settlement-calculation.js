@@ -12,9 +12,17 @@
     if (!/^[0-9]+$/.test(value)) { throw new Error("Invalid CRM record identifier."); }
     return value;
   }
-  async function readAll(crm, query) {
+  function checkReading(shouldRead) {
+    if (shouldRead && !shouldRead()) {
+      var error = new Error('Calculation status check paused.');
+      error.calculationPaused = true;
+      throw error;
+    }
+  }
+  async function readAll(crm, query, shouldRead) {
     var result = [];
     for (var offset = 0; offset < 5000; offset += 200) {
+      checkReading(shouldRead);
       var page = await crm.coql(query + " limit " + offset + ", 200", { strict: true });
       if (!Array.isArray(page)) { throw new Error("CRM returned an incomplete calculation status response."); }
       result = result.concat(page);
@@ -22,8 +30,8 @@
     }
     throw new Error("Too many records to verify the complete calculation status. Narrow the supplier's records in CRM.");
   }
-  ns.readSupplierCalculationSettlements = function (crm, supplierId) {
-    return readAll(crm, "select " + fields + " from Supplier_Settlements where Supplier = '" + validId(supplierId) + "' order by id asc");
+  ns.readSupplierCalculationSettlements = function (crm, supplierId, shouldRead) {
+    return readAll(crm, "select " + fields + " from Supplier_Settlements where Supplier = '" + validId(supplierId) + "' order by id asc", shouldRead);
   };
   ns.reconcileCalculationSettlements = function (creation, records) {
     var byId = {};
@@ -38,10 +46,10 @@
     creation.selectedSettlement = byId[selectedId] || creation.selectedSettlements[0] || null;
     return previous.length !== creation.selectedSettlements.length;
   };
-  async function snapshot(crm, supplierId, manualSuccess, selectedIds) {
+  async function snapshot(crm, supplierId, manualSuccess, selectedIds, shouldRead) {
     var inputs = await Promise.all([
-      ns.readSupplierCalculationSettlements(crm, supplierId),
-      selectedIds ? Promise.resolve([]) : readAll(crm, "select id,Booking from Booking_Services where Supplier = '" + validId(supplierId) + "' order by id asc")
+      ns.readSupplierCalculationSettlements(crm, supplierId, shouldRead),
+      selectedIds ? Promise.resolve([]) : readAll(crm, "select id,Booking from Booking_Services where Supplier = '" + validId(supplierId) + "' order by id asc", shouldRead)
     ]);
     var settlements = inputs[0];
     var bookings = {};
@@ -58,7 +66,7 @@
     for (var offset = 0; offset < ids.length; offset += 50) {
       var values = ids.slice(offset, offset + 50).map(function (value) { return "'" + value + "'"; }).join(",");
       if (selectedIds) {
-        var bookingRecords = await readAll(crm, "select id,MFSP_Reference,Deal_Name from Deals where id in (" + values + ") order by id asc");
+        var bookingRecords = await readAll(crm, "select id,MFSP_Reference,Deal_Name from Deals where id in (" + values + ") order by id asc", shouldRead);
         bookingRecords.forEach(function (record) {
           if (bookings[id(record)]) {
             bookings[id(record)].mfsp = record.MFSP_Reference || "";
@@ -66,9 +74,10 @@
           }
         });
       }
-      var jobs = await readAll(crm, "select id,Booking,Status,Source_Function,Created_Time,Modified_Time,Last_Run_At,Completed_At,Next_Run_At,Last_Error,Last_Result_JSON,Lock_Expires_At from Admin_Process_Jobs where (Job_Type = 'Supplier Settlement Recalc' and Booking in (" + values + ")) order by Created_Time desc, id desc");
+      var jobs = await readAll(crm, "select id,Booking,Status,Source_Function,Created_Time,Modified_Time,Last_Run_At,Completed_At,Next_Run_At,Last_Error,Last_Result_JSON,Lock_Expires_At from Admin_Process_Jobs where (Job_Type = 'Supplier Settlement Recalc' and Booking in (" + values + ")) order by Created_Time desc, id desc", shouldRead);
       jobs.forEach(function (job) { if (bookings[id(job.Booking)]) { bookings[id(job.Booking)].jobs.push(job); } });
     }
+    checkReading(shouldRead);
     var rows = ids.map(function (bookingId) {
       var item = bookings[bookingId];
       var business = item.jobs.filter(function (job) {
@@ -111,35 +120,72 @@
     var view = { rows: [], loading: false, error: "" };
     var schedule = deps.setTimeout || global.setTimeout.bind(global);
     var cancel = deps.clearTimeout || global.clearTimeout.bind(global);
+    var doc = deps.document || global.document;
+    var resumeNeeded = false, listening = false;
+    function hidden() { return Boolean(doc && doc.hidden); }
+    function clearTimer() { if (timer !== null) { cancel(timer); timer = null; } }
+    function pendingWork() {
+      return !view.error && (view.rows || []).some(function (row) {
+        return row.status === 'running' || row.status === 'pending' && !row.onHold;
+      });
+    }
+    function scheduleNext() {
+      clearTimer();
+      if (!supplierId || retrying || inFlight || !pendingWork()) { return; }
+      if (hidden()) { resumeNeeded = true; return; }
+      timer = schedule(function () { clearTimer(); return refresh(); }, 30000);
+    }
+    function visibilityChanged() {
+      if (!supplierId) { return; }
+      if (hidden()) {
+        if (timer !== null || inFlight || pendingWork()) { resumeNeeded = true; }
+        clearTimer();
+      } else if (resumeNeeded) {
+        resumeNeeded = false;
+        return refresh();
+      }
+    }
     function emit() {
       (view.rows || []).forEach(function (row) { row.recovery = actions[row.bookingId] || null; });
       deps.onChange(view, retrying);
     }
     function stop() {
       generation++; supplierId = ""; retrying = ""; manualSuccess = {}; actions = {}; inFlight = null;
-      if (timer !== null) { cancel(timer); timer = null; }
+      clearTimer(); resumeNeeded = false;
+      if (listening) { doc.removeEventListener('visibilitychange', visibilityChanged); listening = false; }
       view = { rows: [], loading: false, error: "" };
     }
     async function refresh() {
       if (!supplierId || inFlight) { return inFlight; }
-      if (timer !== null) { cancel(timer); timer = null; }
+      clearTimer();
+      if (hidden()) { resumeNeeded = true; view.loading = false; emit(); return; }
+      resumeNeeded = false;
       var token = generation, currentSupplier = supplierId;
       view.loading = true; emit();
       var request = (async function () {
         try {
-          var next = await snapshot(deps.crm, currentSupplier, manualSuccess, selectedIds);
+          var next = await snapshot(deps.crm, currentSupplier, manualSuccess, selectedIds, function () { return token === generation && !hidden(); });
           if (token !== generation) { return; }
           await deps.onSnapshot(next, function () { return token === generation; });
           if (token !== generation) { return; }
           view = next; emit();
         } catch (error) {
           if (token !== generation) { return; }
-          view = { rows: [], supplierId: currentSupplier, loading: false, error: "Calculation status could not be verified. " + (error.message || "Check CRM permissions and retry.") };
+          if (error.calculationPaused) {
+            resumeNeeded = true;
+            view.loading = false;
+          } else {
+            resumeNeeded = false;
+            view = { rows: [], supplierId: currentSupplier, loading: false, error: "Calculation status could not be verified. " + (error.message || "Check CRM permissions and retry.") };
+          }
           emit();
         } finally {
           if (token === generation) {
             inFlight = null;
-            timer = schedule(refresh, 30000);
+            if (resumeNeeded && !hidden() && !view.error) {
+              resumeNeeded = false;
+              await refresh();
+            } else { scheduleNext(); }
           }
         }
       }());
@@ -155,12 +201,14 @@
       selectedIds = nextIds; selectionKey = nextKey;
       if (!value) { return; }
       supplierId = value;
+      if (doc && doc.addEventListener) { doc.addEventListener('visibilitychange', visibilityChanged); listening = true; }
       view = { supplierId: value, rows: [], loading: true, error: "" }; emit();
       return refresh();
     }
     async function retry(bookingId) {
       var row = view.rows.find(function (item) { return item.bookingId === bookingId; });
-      if (retrying || !row || !row.canRetry || view.error) { return; }
+      if (hidden() || retrying || !row || !row.canRetry || view.error) { return; }
+      clearTimer();
       var token = generation;
       view.actionError = "";
       actions[bookingId] = { status: "running", message: "Recovering calculation. Waiting for CRM to confirm completion..." };

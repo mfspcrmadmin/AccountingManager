@@ -87,6 +87,7 @@
       doc.setDrawColor(222,226,231);doc.line(18,281,192,281);doc.setTextColor.apply(doc,muted);doc.setFontSize(6.5);
       doc.text('Made for Spain, S.A. | C.I.C. MA 1154 | CIF A-82318908',18,286);
       doc.text('C/ Castell\u00f3, 23 - Planta 2 IZQ - 28001 Madrid, Spain | T: 910 633 600',18,290);
+      doc.text('Inscrita en el Registro Mercantil de Madrid, Tomo 14821, Folio 195, Secci\u00f3n 8\u00aa, Hoja M-246456',18,294);
       doc.text('Page '+page+' / '+doc.getNumberOfPages(),192,290,{align:'right'});
     }
     return new Blob([doc.output('arraybuffer')],{type:'application/pdf'});

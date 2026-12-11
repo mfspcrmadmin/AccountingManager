@@ -1,6 +1,32 @@
 (function (global) {
 var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
+  // Share schemas across clients and SDK-only workflows in this widget session.
+  // Failed reads are evicted so an explicit retry can reach CRM again.
+  var fieldRequestsByMeta = new WeakMap();
+  ns.getCachedFields = function (meta, entity) {
+    if (!meta || typeof meta.getFields !== "function") { return Promise.reject(new Error("CRM field metadata is unavailable.")); }
+    var moduleName = String(entity || "").trim();
+    if (!moduleName) { return Promise.reject(new Error("A module is required for field metadata.")); }
+    var requests = fieldRequestsByMeta.get(meta);
+    if (!requests) { requests = new Map(); fieldRequestsByMeta.set(meta, requests); }
+    if (!requests.has(moduleName)) {
+      var request = Promise.resolve().then(function () {
+        return meta.getFields({ Entity: moduleName });
+      }).then(function (response) {
+        if (!response || !Array.isArray(response.fields)) {
+          throw new Error(response && response.message || "CRM did not return valid field metadata for " + moduleName + ".");
+        }
+        return response;
+      }).catch(function (error) {
+        requests.delete(moduleName);
+        throw error;
+      });
+      requests.set(moduleName, request);
+    }
+    return requests.get(moduleName);
+  };
+
   ns.createCrmClient = function (zoho, helpers) {
     function debugLog(label, payload) {
       // Keep regular CRM traffic out of the browser console. Targeted diagnostics
@@ -283,9 +309,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         debugLog("getFields request", {
           Entity: entity
         });
-        return await getMeta().getFields({
-          Entity: entity
-        });
+        return await ns.getCachedFields(getMeta(), entity);
       } catch (error) {
         debugError("getFields failed", error, {
           Entity: entity
@@ -403,7 +427,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
     }
 
-    async function executeFunction(functionName, args) {
+    async function executeFunction(functionName, args, options) {
       var request = {
         arguments: JSON.stringify(args || {})
       };
@@ -413,6 +437,13 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
           functionName: functionName,
           request: request
         });
+        if (["syncprojectfromezus", "sync_runprojectfromezus"].includes(functionName)) {
+          var completed = await ns.executeSyncFunction(zoho.CRM, functionName, args, options);
+          return { code: "SUCCESS", details: { output: JSON.stringify(completed) } };
+        }
+        if (functionName === "widget_workflowrecovery") {
+          return await ns.executeWorkflowOperation(zoho.CRM, JSON.parse(args.requestBody || "{}"));
+        }
         return await zoho.CRM.FUNCTIONS.execute(functionName, request);
       } catch (error) {
         debugError("executeFunction failed", error, {

@@ -10,6 +10,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   await page.evaluate(fn=>{
    window.global=window; window.elements={invoiceCreateForm:document.getElementById('form')};
    window.state={supplierId:'1',isLoading:false,invoiceCreation:{isOpen:true}};
+   window.getInvoiceSupplierId=()=>state.supplierId;
    window.registrationRecovery=null; window.submitInProgress=false; window.calls=0;
    window.pending={operationKey:'key',invoiceId:'7',requestJson:JSON.stringify({invoice:{Name:'Invoice-1'}})};
    window.registration={pending:()=>pending,discard:async()=>{calls++; await new Promise(r=>window.finish=r);return {success:true};}};

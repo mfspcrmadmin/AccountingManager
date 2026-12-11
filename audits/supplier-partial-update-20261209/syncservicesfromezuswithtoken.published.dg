@@ -1,0 +1,1779 @@
+string standalone.syncservicesfromezuswithtoken(String bookingId, Map booking, String token, Bool skipDeletes)
+{
+res = Map();
+res.put("writes_started",false);
+stepDeleteJobsEnqueued = 0;
+stepDeleteJobsDeduped = 0;
+stepDeleteJobErrors = List();
+supplierSettlementJobRes = Map();
+stepSyncErrors = List();
+serviceSyncErrors = List();
+agentCommissionDetailsField = "Agent_Commission_Details";
+agentCommissionAmountField = "Final_Commission";
+agentCommissionAmountTotal = 0.0;
+agentCommissionDetailsText = "";
+if(isnull(booking) || booking.isEmpty())
+{
+	booking = zoho.crm.getRecordById("Deals",bookingId);
+}
+if(isnull(booking) || booking.isEmpty())
+{
+	res.put("error",true);
+	res.put("message","CRM Booking could not be found.");
+	return res;
+}
+writeContext = ifnull(booking.get("_sync_write"),ifnull(booking.get("_sync_audit"),Map()));
+if(ifnull(writeContext.get("operation_id"),"").toString() == "")
+{
+	res.put("error",true);
+	res.put("code","SYNC_CONTEXT_REQUIRED");
+	res.put("message","Use the synchronization coordinator. No service writer was started without a claimed operation.");
+	return res;
+}
+blockMode = booking.get("_sync_blocks") == true;
+blockStage = "";
+blockStart = 0;
+blockEnd = 0;
+blockTask = Map();
+blockPlan = Map();
+blockCompleted = 0;
+writeContext.put("origin","ezus_import");
+ezusProjectRef = ifnull(booking.get("Ezus_Project_ID"),"");
+if(!ezusProjectRef.toString().trim().matches("(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))
+{
+	res.put("error",true);
+	res.put("code","INVALID_EZUS_PROJECT_ID");
+	if(ifnull(ifnull(booking.get("Migrated_To_Booking"),Map()).get("id"),"").toString() != "")
+	{
+		res.put("message","This historical booking has been migrated. Open its linked Ezus booking to synchronize.");
+	}
+	else
+	{
+		res.put("message","The Ezus project reference stored for this booking is missing or invalid. Check the project link before synchronizing.");
+	}
+	return res;
+}
+bookingStage = ifnull(booking.get("Stage"),"");
+bookingOwnerId = "";
+bookingOwner = booking.get("Owner");
+if(!isnull(bookingOwner))
+{
+	bookingOwnerId = ifnull(bookingOwner.get("id"),"");
+}
+if(ezusProjectRef == "")
+{
+	res.put("error",true);
+	res.put("message","Ezus Project ID in CRM is null or empty.");
+	return res;
+}
+blockPreflightClaim = Map();
+if(blockMode)
+{
+	preflightStatus = ifnull(booking.get("_sync_block_status"),Map());
+	preflightValid = false;
+	try 
+	{
+		preflightValid = preflightStatus.get("success") == true && preflightStatus.get("booking_id") == bookingId && preflightStatus.get("operation_id") == writeContext.get("operation_id") && preflightStatus.get("kind") == writeContext.get("kind") && preflightStatus.get("state") == "Pending" && preflightStatus.get("phases") != null;
+		preflightStates = Map();
+		preflightPlanCount = 0;
+		for each  preflightRow in ifnull(preflightStatus.get("phases"),List())
+		{
+			preflightPhase = ifnull(preflightRow.get("phase"),"").toString();
+			preflightState = ifnull(preflightRow.get("state"),"").toString();
+			if(preflightPhase == "" || preflightStates.containKey(preflightPhase))
+			{
+				preflightValid = false;
+			}
+			preflightStates.put(preflightPhase,preflightState);
+			if(preflightPhase == "services_plan" && preflightState == "Completed")
+			{
+				preflightPlanCount = preflightPlanCount + 1;
+			}
+		}
+		preflightValid = preflightValid && preflightPlanCount == 1;
+	}
+	catch (preflightError)
+	{
+		preflightValid = false;
+	}
+	if(preflightValid)
+	{
+		blockPreflightClaim = standalone.widget_operationcheckpoint("claim",bookingId,writeContext.get("kind").toString(),writeContext.get("operation_id").toString(),"services_plan","{}").toMap();
+		if(blockPreflightClaim.get("success") != true)
+		{
+			return blockPreflightClaim;
+		}
+		if(blockPreflightClaim.get("skip") != true)
+		{
+			res.put("error",true);
+			res.put("message","The completed service manifest could not be confirmed. No service writer was started.");
+			return res;
+		}
+		blockPreflightClaim.put("booking_id",bookingId);
+		preflightPlan = blockPreflightClaim.get("checkpoint").get("plan");
+		preflightDone = preflightPlan != null;
+		preflightTasks = List();
+		if(preflightDone)
+		{
+			preflightDone = preflightPlan.get("version") == 1 || preflightPlan.get("version") == 2;
+			preflightTasks = ifnull(preflightPlan.get("tasks"),List());
+		}
+		preflightDone = preflightDone && preflightTasks.size() > 0 && preflightTasks.size() <= 160;
+		preflightTaskNames = Map();
+		for each  preflightTask in preflightTasks
+		{
+			preflightTaskName = ifnull(preflightTask.get("phase"),"").toString();
+			if(!preflightTaskName.matches("^services_b[0-9]+$") || preflightTaskNames.containKey(preflightTaskName) || preflightStates.get(preflightTaskName) != "Completed")
+			{
+				preflightDone = false;
+			}
+			preflightTaskNames.put(preflightTaskName,true);
+		}
+		for each  preflightName in preflightStates.keys()
+		{
+			if(preflightName.startsWith("services_b") && !preflightTaskNames.containKey(preflightName))
+			{
+				preflightDone = false;
+			}
+		}
+		if(preflightDone)
+		{
+			res.put("error",false);
+			res.put("blocks_complete",true);
+			res.put("service_blocks",{"completed":preflightTasks.size(),"total":preflightTasks.size()});
+			return res;
+		}
+	}
+}
+servicesRead = standalone.sync_getbookingindex("Booking_Services",bookingId).toMap();
+if(servicesRead.get("error") != false)
+{
+	return servicesRead;
+}
+currentBSListRelated = servicesRead.get("records");
+BSByItemRefMap = Map();
+BSIdsToDeleteMap = Map();
+if(!isnull(currentBSListRelated) && !currentBSListRelated.isEmpty())
+{
+	for each  bs in currentBSListRelated
+	{
+		itemRef = ifnull(bs.get("Ezus_Item_Reference"),"");
+		if(itemRef != "")
+		{
+			BSByItemRefMap.put(itemRef,bs);
+		}
+		BSIdsToDeleteMap.put(bs.get("id"),true);
+	}
+}
+if(blockMode && booking.get("_sync_source_enabled") == true && booking.get("_sync_source_retirement") != true)
+{
+	stepsGetRes = standalone.sync_itinerarysnapshot({"booking_id":bookingId,"operation_id":writeContext.get("operation_id"),"kind":writeContext.get("kind"),"project_ref":ezusProjectRef,"alternative_ref":booking.get("_sync_source_alternative"),"token":token}).toMap();
+	if(stepsGetRes.get("source_pending") == true && stepsGetRes.get("error") == false)
+	{
+		res.put("error",false);
+		res.put("source_pending",true);
+		res.put("captured_pages",stepsGetRes.get("captured_pages"));
+		res.put("message",stepsGetRes.get("message"));
+		return res.toString();
+	}
+}
+else
+{
+	stepsGetRes = standalone.sync_ezusitinerary({"project_ref":ezusProjectRef,"booking_id":bookingId,"operation_id":writeContext.get("operation_id"),"kind":writeContext.get("kind"),"attempt_id":writeContext.get("attempt_id"),"token":token,"simple_context":if(writeContext.get("mode") == "simple_sync_v1",writeContext,null)}).toMap();
+}
+if(stepsGetRes.get("error").equals(true))
+{
+	res.put("error",true);
+	res.put("message",stepsGetRes.get("message"));
+	for each  retryField in {"code","retry_policy_version","retry_scope","retryable","retry_after_seconds","retry_budget_remaining","http_status"}
+	{
+		if(stepsGetRes.get(retryField) != null)
+		{
+			res.put(retryField,stepsGetRes.get(retryField));
+		}
+	}
+	return res.toString();
+}
+sourceSteps = stepsGetRes.get("result");
+if(stepsGetRes.get("source_complete") != true)
+{
+	skipDeletes = true;
+	writeContext.put("source_completeness","incomplete");
+	effectiveOptions = ifnull(writeContext.get("options"),Map());
+	effectiveOptions.put("skipDeletes",true);
+	writeContext.put("options",effectiveOptions);
+	res.put("source_completeness_warning","Source item counts were not fully verified; no services or steps will be retired.");
+}
+else
+{
+	writeContext.put("source_completeness","complete");
+}
+if(isnull(sourceSteps) || sourceSteps.isEmpty())
+{
+	res.put("error",true);
+	res.put("message","Services sync stopped: EZUS returned no steps for project " + ezusProjectRef + ". No services or steps were changed. Check the project and its main alternative in EZUS.");
+	return res;
+}
+stepModule = "Booking_Steps";
+stepsRead = standalone.sync_getbookingindex(stepModule,bookingId).toMap();
+if(stepsRead.get("error") != false)
+{
+	return stepsRead;
+}
+currentStepList = stepsRead.get("records");
+stepByKey = Map();
+stepIdsToInactivate = Map();
+if(!isnull(currentStepList) && !currentStepList.isEmpty())
+{
+	for each  stRec in currentStepList
+	{
+		k = ifnull(stRec.get("Step_Reference"),"");
+		if(k != "")
+		{
+			stepByKey.put(k,stRec);
+		}
+		stepIdsToInactivate.put(stRec.get("id"),stRec);
+	}
+}
+toCreateSteps = List();
+toUpdateSteps = List();
+stepsWithPCMCount = 0;
+sourceStepRefs = Map();
+for each  sourceStep in sourceSteps
+{
+	sourceRef = ifnull(sourceStep.get("reference"),"").toString().trim();
+	if(sourceRef == "" || sourceStepRefs.containKey(sourceRef))
+	{
+		res.put("error",true);
+		res.put("message","EZUS returned missing or duplicate step references. No itinerary changes were made.");
+		return res;
+	}
+	sourceStepRefs.put(sourceRef,true);
+}
+if(blockMode)
+{
+	blockOperation = writeContext.get("operation_id").toString();
+	blockKind = writeContext.get("kind").toString();
+	for each  keepRef in sourceStepRefs.keys()
+	{
+		keepRecord = stepByKey.get(keepRef);
+		if(keepRecord != null)
+		{
+			stepIdsToInactivate.remove(keepRecord.get("id"));
+		}
+	}
+	blockRequest = {"booking_id":bookingId,"context":writeContext,"source_steps":sourceSteps,"services_by_ref":BSByItemRefMap,"service_ids":BSIdsToDeleteMap,"steps_by_ref":stepByKey,"stale_steps":stepIdsToInactivate,"skip_deletes":skipDeletes,"operation_status":booking.get("_sync_block_status"),"plan_claim":blockPreflightClaim};
+	blockRequest.put("source_snapshot_version",if(booking.get("_sync_source_enabled") == true,1,0));
+	blockControl = standalone.sync_serviceblockclaim(blockRequest).toMap();
+	if(blockControl.get("error") != false || blockControl.get("block_task") == null)
+	{
+		return blockControl;
+	}
+	blockTask = blockControl.get("block_task");
+	blockPlan = blockControl.get("block_plan");
+	blockClaim = blockControl.get("block_claim");
+	blockCompleted = blockControl.get("block_completed");
+	blockStage = blockTask.get("mode");
+	blockStart = blockTask.get("start").toLong();
+	blockEnd = blockTask.get("end").toLong();
+	res.put("block_phase",blockTask.get("phase"));
+	res.put("block_step_id",blockClaim.get("step_id"));
+	writeContext.put("attempt_id",blockClaim.get("step_id"));
+}
+blockStepIndex = 0;
+for each  step in stepsGetRes.get("result")
+{
+	blockStepSelected = !blockMode || blockStage == "steps" && blockStepIndex >= blockStart && blockStepIndex < blockEnd;
+	blockStepIndex = blockStepIndex + 1;
+	if(!blockStepSelected)
+	{
+		continue;
+	}
+	stepRef = ifnull(step.get("reference"),"");
+	if(stepRef != "")
+	{
+		stepMap = standalone.buildbookingstepmapfromezusstep(step,bookingId);
+		normalizedStepMap = Map();
+		for each  stepMapKey in stepMap.keys()
+		{
+			normalizedStepMap.put(stepMapKey,stepMap.get(stepMapKey));
+		}
+		textTimeFields = {"Car_PickUp_Time","Departure_City_Car_PickUp_Time","Arrival_City_Car_PickUp_Time","Flight_Departure_Time","Flight_Arrival_Time","Train_Departure_Time","Train_Arrival_Time","Ship_Departure_Time","Ship_Arrival_Time"};
+		for each  textTimeField in textTimeFields
+		{
+			rawTimeText = ifnull(normalizedStepMap.get(textTimeField),"").toString().trim();
+			if(rawTimeText != "")
+			{
+				if(rawTimeText.contains("T") && rawTimeText.length() >= 16)
+				{
+					rawTimeText = rawTimeText.subString(11,16);
+				}
+				else if(rawTimeText.contains(" ") && rawTimeText.length() >= 16)
+				{
+					rawTimeText = rawTimeText.subString(11,16);
+				}
+				rawTimeParts = rawTimeText.toList(":");
+				if(rawTimeParts.size() >= 2)
+				{
+					try 
+					{
+						hour24 = rawTimeParts.get(0).toLong();
+						minuteText = rawTimeParts.get(1);
+						if(minuteText.contains(" "))
+						{
+							minuteText = minuteText.getPrefix(" ");
+						}
+						if(hour24 >= 0 && hour24 <= 23)
+						{
+							meridiem = "AM";
+							if(hour24 >= 12)
+							{
+								meridiem = "PM";
+							}
+							hour12 = hour24 % 12;
+							if(hour12 == 0)
+							{
+								hour12 = 12;
+							}
+							normalizedStepMap.put(textTimeField,hour12 + ":" + minuteText + " " + meridiem);
+						}
+					}
+					catch (eTimeFormat)
+					{
+					}
+				}
+			}
+		}
+		if(stepMap.get("Name").containsIgnoreCase("eGRX") || stepMap.get("Name").containsIgnoreCase("eMAD"))
+		{
+		}
+		stepMap = normalizedStepMap;
+		if(ifnull(stepMap.get("PCM_Code"),"") != "")
+		{
+			stepsWithPCMCount = stepsWithPCMCount + 1;
+		}
+		existingStep = stepByKey.get(stepRef);
+		if(isnull(existingStep))
+		{
+			toCreateSteps.add(stepMap);
+		}
+		else
+		{
+			stepMap.put("id",existingStep.get("id"));
+			toUpdateSteps.add(stepMap);
+			stepIdsToInactivate.remove(existingStep.get("id"));
+		}
+	}
+}
+batch = List();
+for each  rec in toCreateSteps
+{
+	batch.add(rec);
+	if(batch.size() == 100)
+	{
+		res.put("writes_started",true);
+		stepCreateRes = standalone.sync_checkedbatch(stepModule,batch,writeContext,"create").toJSONList();
+		if(isnull(stepCreateRes) || stepCreateRes.size() != batch.size())
+		{
+			stepSyncErrors.add("Incomplete stepCreateRes");
+			res.put("error",true);
+			res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+			res.put("stepSyncErrors",stepSyncErrors);
+			return res;
+		}
+		if(!isnull(stepCreateRes))
+		{
+			i = 0;
+			for each  stepCreateItemRes in stepCreateRes
+			{
+				stepCreateCode = ifnull(stepCreateItemRes.get("code"),"").toString();
+				stepCreateStatus = ifnull(stepCreateItemRes.get("status"),"").toString();
+				if(stepCreateCode != "SUCCESS" || stepCreateStatus != "success")
+				{
+					stepSyncErrors.add("STEP_CREATE result was not confirmed. No fallback writer was issued. " + stepCreateItemRes.toString());
+					res.put("error",true);
+					res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+					res.put("stepSyncErrors",stepSyncErrors);
+					return res;
+				}
+				i = i + 1;
+			}
+		}
+		batch = List();
+	}
+}
+if(batch.size() > 0)
+{
+	res.put("writes_started",true);
+	stepCreateRes = standalone.sync_checkedbatch(stepModule,batch,writeContext,"create").toJSONList();
+	if(isnull(stepCreateRes) || stepCreateRes.size() != batch.size())
+	{
+		stepSyncErrors.add("Incomplete stepCreateRes");
+		res.put("error",true);
+		res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+		res.put("stepSyncErrors",stepSyncErrors);
+		return res;
+	}
+	if(!isnull(stepCreateRes))
+	{
+		i = 0;
+		for each  stepCreateItemRes in stepCreateRes
+		{
+			stepCreateCode = ifnull(stepCreateItemRes.get("code"),"").toString();
+			stepCreateStatus = ifnull(stepCreateItemRes.get("status"),"").toString();
+			if(stepCreateCode != "SUCCESS" || stepCreateStatus != "success")
+			{
+				stepSyncErrors.add("STEP_CREATE result was not confirmed. No fallback writer was issued. " + stepCreateItemRes.toString());
+				res.put("error",true);
+				res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+				res.put("stepSyncErrors",stepSyncErrors);
+				return res;
+			}
+			i = i + 1;
+		}
+	}
+}
+batch = List();
+for each  rec in toUpdateSteps
+{
+	batch.add(rec);
+	if(batch.size() == 100)
+	{
+		res.put("writes_started",true);
+		stepUpdateRes = standalone.sync_checkedbatch(stepModule,batch,writeContext,"update").toJSONList();
+		if(isnull(stepUpdateRes) || stepUpdateRes.size() != batch.size())
+		{
+			stepSyncErrors.add("Incomplete stepUpdateRes");
+			res.put("error",true);
+			res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+			res.put("stepSyncErrors",stepSyncErrors);
+			return res;
+		}
+		if(!isnull(stepUpdateRes))
+		{
+			i = 0;
+			for each  stepUpdateItemRes in stepUpdateRes
+			{
+				stepUpdateCode = ifnull(stepUpdateItemRes.get("code"),"").toString();
+				stepUpdateStatus = ifnull(stepUpdateItemRes.get("status"),"").toString();
+				if(stepUpdateCode != "SUCCESS" || stepUpdateStatus != "success")
+				{
+					stepSyncErrors.add("STEP_UPDATE result was not confirmed. No fallback writer was issued. " + stepUpdateItemRes.toString());
+					res.put("error",true);
+					res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+					res.put("stepSyncErrors",stepSyncErrors);
+					return res;
+				}
+				i = i + 1;
+			}
+		}
+		batch = List();
+	}
+}
+if(batch.size() > 0)
+{
+	res.put("writes_started",true);
+	stepUpdateRes = standalone.sync_checkedbatch(stepModule,batch,writeContext,"update").toJSONList();
+	if(isnull(stepUpdateRes) || stepUpdateRes.size() != batch.size())
+	{
+		stepSyncErrors.add("Incomplete stepUpdateRes");
+		res.put("error",true);
+		res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+		res.put("stepSyncErrors",stepSyncErrors);
+		return res;
+	}
+	if(!isnull(stepUpdateRes))
+	{
+		i = 0;
+		for each  stepUpdateItemRes in stepUpdateRes
+		{
+			stepUpdateCode = ifnull(stepUpdateItemRes.get("code"),"").toString();
+			stepUpdateStatus = ifnull(stepUpdateItemRes.get("status"),"").toString();
+			if(stepUpdateCode != "SUCCESS" || stepUpdateStatus != "success")
+			{
+				stepSyncErrors.add("STEP_UPDATE result was not confirmed. No fallback writer was issued. " + stepUpdateItemRes.toString());
+				res.put("error",true);
+				res.put("message","Step synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+				res.put("stepSyncErrors",stepSyncErrors);
+				return res;
+			}
+			i = i + 1;
+		}
+	}
+}
+if(blockMode && blockStage == "steps")
+{
+	if(stepSyncErrors.size() > 0)
+	{
+		res.put("error",true);
+		res.put("message","The itinerary block was not confirmed.");
+		res.put("stepSyncErrors",stepSyncErrors);
+		return res;
+	}
+	return standalone.sync_serviceblockclaim({"action":"complete","booking_id":bookingId,"context":writeContext,"task":blockTask,"claim":blockClaim,"plan":blockPlan,"completed":blockCompleted}).toMap();
+}
+stepIdByKey = Map();
+if(blockMode && (blockStage == "items" || blockStage == "commission" || blockStage == "delete_services" || blockStage == "delete_steps") && toCreateSteps.isEmpty() && toUpdateSteps.isEmpty())
+{
+	stepsReadback = stepsRead;
+}
+else
+{
+	stepsReadback = standalone.sync_getbookingindex(stepModule,bookingId).toMap();
+}
+if(stepsReadback.get("error") != false)
+{
+	res.put("error",true);
+	res.put("message","Step readback failed before the service block.");
+	return res;
+}
+stepList2 = stepsReadback.get("records");
+if(!isnull(stepList2) && !stepList2.isEmpty())
+{
+	for each  st2 in stepList2
+	{
+		k2 = ifnull(st2.get("Step_Reference"),"");
+		if(k2 != "")
+		{
+			stepIdByKey.put(k2,st2.get("id"));
+		}
+	}
+}
+supplierModule = "Vendors";
+supplierEzusApiField = "Ezus_Supplier_API";
+supplierTpReferenceField = "TP_Reference";
+serviceSupplierLookupField = "Supplier";
+supplierRefsSet = Map();
+supplierIdByRef = Map();
+supplierTpRefsSet = Map();
+supplierIdByTpRef = Map();
+supplierRecordById = Map();
+operationDetailCache = blockMode && booking.get("_sync_source_enabled") == true;
+productCache = Map();
+supplierCache = Map();
+toCreate = List();
+toUpdate = List();
+dayCount = 1;
+dayItemCount = 1;
+extraCount = 1;
+cancelledCount = 1;
+CurrentServiceDate = "-";
+blockItemIndex = 0;
+for each  step in stepsGetRes.get("result")
+{
+	stepRef = ifnull(step.get("reference"),"");
+	if(stepRef != "")
+	{
+		stepId = stepIdByKey.get(stepRef);
+		startDateRaw = ifnull(step.get("date_start"),"");
+		stepDateStr = "";
+		stepDateObj = null;
+		serviceDateTimeISO = "";
+		serviceDateTimeResolved = false;
+		if(startDateRaw != "")
+		{
+			if(startDateRaw.contains(" "))
+			{
+				stepDateStr = startDateRaw.getPrefix(" ");
+			}
+			else if(startDateRaw.contains("T"))
+			{
+				stepDateStr = startDateRaw.getPrefix("T");
+			}
+			else
+			{
+				stepDateStr = startDateRaw;
+			}
+			try 
+			{
+				stepDateObj = stepDateStr.toDate("yyyy-MM-dd");
+			}
+			catch (e)
+			{
+				stepDateObj = null;
+			}
+		}
+		if(!isnull(stepDateObj))
+		{
+			if(CurrentServiceDate == "-" || CurrentServiceDate == "")
+			{
+				CurrentServiceDate = stepDateStr;
+			}
+			else if(CurrentServiceDate != stepDateStr)
+			{
+				dayCount = dayCount + 1;
+				dayItemCount = 1;
+				CurrentServiceDate = stepDateStr;
+			}
+		}
+		items = step.get("items");
+		if(!isnull(items) && !items.isEmpty())
+		{
+			for each  item in items
+			{
+				blockItemSelected = !blockMode || blockStage == "items" && blockItemIndex >= blockStart && blockItemIndex < blockEnd;
+				blockItemIndex = blockItemIndex + 1;
+				itemRef = ifnull(item.get("reference"),"");
+				if(itemRef == "")
+				{
+					continue;
+				}
+				isOptional = false;
+				if(!isnull(item.get("is_optional")) && item.get("is_optional") == true)
+				{
+					isOptional = true;
+				}
+				if(isOptional == true)
+				{
+					existingOptionalBS = BSByItemRefMap.get(itemRef);
+					if(!isnull(existingOptionalBS))
+					{
+						existingOptionalStatus = ifnull(existingOptionalBS.get("Status_EZUS"),"").toString().trim();
+						if(!existingOptionalStatus.equalsIgnoreCase("Unassigned"))
+						{
+							BSIdsToDeleteMap.remove(existingOptionalBS.get("id"));
+							if(existingOptionalStatus.equalsIgnoreCase("Cancelled") || existingOptionalStatus.equalsIgnoreCase("Canceled"))
+							{
+								cancelledOptionalUpdate = Map();
+								cancelledOptionalUpdate.put("id",existingOptionalBS.get("id"));
+								cancelledOptionalUpdate.put("Name","c/" + cancelledCount);
+								if(blockItemSelected)
+								{
+									toUpdate.add(cancelledOptionalUpdate);
+								}
+								cancelledCount = cancelledCount + 1;
+							}
+						}
+					}
+					continue;
+				}
+				stepType = ifnull(step.get("type"),"");
+				stepCategory = ifnull(step.get("category"),"");
+				stepName = ifnull(step.get("name"),"");
+				itemName = ifnull(item.get("name"),"");
+				isAgentCommissionExtra = false;
+				if(stepType.equalsIgnoreCase("extra"))
+				{
+					if(stepCategory.equalsIgnoreCase("Agent Commission") || stepName.equalsIgnoreCase("Agent Commission") || itemName.equalsIgnoreCase("Agent Commission") || stepCategory.equalsIgnoreCase("Referral Fee") || stepName.equalsIgnoreCase("Referral Fee") || itemName.equalsIgnoreCase("Referral Fee"))
+					{
+						isAgentCommissionExtra = true;
+					}
+				}
+				if(isAgentCommissionExtra == true)
+				{
+					itemNotes = ifnull(item.get("notes"),"").toString();
+					if(itemNotes != "")
+					{
+						if(agentCommissionDetailsText == "")
+						{
+							agentCommissionDetailsText = itemNotes;
+						}
+						else
+						{
+							agentCommissionDetailsText = agentCommissionDetailsText + "\n" + itemNotes;
+						}
+					}
+					itemSalesPriceText = ifnull(item.get("sales_price"),"").toString();
+					itemQuantityText = ifnull(item.get("quantity"),"").toString();
+					itemSalesPrice = 0.0;
+					itemQuantity = 0.0;
+					if(itemSalesPriceText != "")
+					{
+						try 
+						{
+							itemSalesPrice = itemSalesPriceText.toDecimal();
+						}
+						catch (eAgentCommissionSalesPrice)
+						{
+							itemSalesPrice = 0.0;
+						}
+					}
+					if(itemQuantityText != "")
+					{
+						try 
+						{
+							itemQuantity = itemQuantityText.toDecimal();
+						}
+						catch (eAgentCommissionQuantity)
+						{
+							itemQuantity = 0.0;
+						}
+					}
+					agentCommissionAmountTotal = agentCommissionAmountTotal + itemSalesPrice * itemQuantity;
+					continue;
+				}
+				existingBS = BSByItemRefMap.get(itemRef);
+				serviceStatus = "";
+				if(!isnull(existingBS))
+				{
+					serviceStatus = ifnull(existingBS.get("Status_EZUS"),"").toString().trim();
+				}
+				if(stepCategory.equalsIgnoreCase("Hotel not booked MfS&P") || stepCategory.equalsIgnoreCase("Hotel NBTM"))
+				{
+					serviceStatus = "Confirmed";
+				}
+				if(serviceStatus.equalsIgnoreCase("Cancelled") || serviceStatus.equalsIgnoreCase("Canceled"))
+				{
+					Sequence = "c/" + cancelledCount;
+					cancelledCount = cancelledCount + 1;
+				}
+				else if(stepType == "extra")
+				{
+					Sequence = "e/" + extraCount;
+					extraCount = extraCount + 1;
+				}
+				else
+				{
+					Sequence = dayCount + "/" + dayItemCount;
+					dayItemCount = dayItemCount + 1;
+				}
+				if(existingBS != null)
+				{
+					BSIdsToDeleteMap.remove(existingBS.get("id"));
+				}
+				if(!blockItemSelected)
+				{
+					continue;
+				}
+				if(!serviceDateTimeResolved)
+				{
+					serviceDateTimeResolved = true;
+					if(startDateRaw != "")
+					{
+						ds = startDateRaw;
+						if(ds != "" && (ds.contains(" ") || ds.contains("T")))
+						{
+							dateOnly = ds;
+							if(ds.contains(" "))
+							{
+								dateOnly = ds.subString(0,10);
+							}
+							else if(ds.contains("T"))
+							{
+								dateOnly = ds.subString(0,10);
+							}
+							try 
+							{
+								tz = standalone.tzSpainByDate(ds);
+								dsISO = standalone.ezusToCRMDateTime(ds,tz);
+								if(dsISO != "")
+								{
+									serviceDateTimeISO = dsISO;
+								}
+							}
+							catch (eDateTime)
+							{
+								serviceDateTimeISO = "";
+							}
+						}
+					}
+				}
+				serviceCRMMap = Map();
+				serviceCRMMap.put("Booking_Status",ifnull(bookingStage,""));
+				serviceCRMMap.put("Ezus_Step_Reference",stepRef);
+				serviceCRMMap.put("Ezus_Item_Reference",itemRef);
+				serviceCRMMap.put("Name",Sequence);
+				if(!isnull(stepId))
+				{
+					serviceCRMMap.put("Step",stepId);
+				}
+				serviceCRMMap.put("Number_of_Pax",ifnull(step.get("people"),""));
+				productDescription = ifnull(item.get("name"),"");
+				serviceCRMMap.put("Product_Description",productDescription);
+				excludedDescriptionTerms = {"taxi","dieta","extra","water","agua","fee","commission","refreshment","alquiler"};
+				productDescriptionNormalized = " " + productDescription.toLowerCase().replaceAll("[^\\p{L}\\p{M}\\p{N}]+"," ") + " ";
+				shouldExcludeService = true;
+				for each  excludedTerm in excludedDescriptionTerms
+				{
+					if(productDescriptionNormalized.contains(" " + excludedTerm + " "))
+					{
+						shouldExcludeService = false;
+						break;
+					}
+				}
+				serviceCRMMap.put("Requires_Operational_Management",shouldExcludeService);
+				serviceCRMMap.put("Purchase_Price",ifnull(item.get("purchase_price"),""));
+				serviceCRMMap.put("Sales_Price",ifnull(item.get("sales_price"),""));
+				rawQuantity = ifnull(item.get("quantity"),"").toString().trim();
+				quantityIsInteger = false;
+				normalizedQuantity = 0;
+				if(rawQuantity != "")
+				{
+					try 
+					{
+						quantityDecimal = rawQuantity.toDecimal();
+						roundedQuantity = round(quantityDecimal,0);
+						if(quantityDecimal == roundedQuantity)
+						{
+							normalizedQuantity = roundedQuantity.toLong();
+							quantityIsInteger = true;
+						}
+					}
+					catch (eQuantity)
+					{
+						quantityIsInteger = false;
+					}
+				}
+				if(quantityIsInteger == false)
+				{
+					res.put("error",true);
+					res.put("invalidQuantity",true);
+					res.put("message","Invalid EZUS quantity '" + rawQuantity + "' for service '" + itemName + "' (item " + itemRef + ", step " + stepRef + "). Quantity must be a whole number.");
+					return res;
+				}
+				serviceCRMMap.put("Quantity",normalizedQuantity);
+				itemNotes = ifnull(item.get("notes"),"");
+				guestsNotes = "";
+				distributionNotes = "";
+				beddingNotes = "";
+				if(itemNotes != "" && stepType.equalsIgnoreCase("accommodation"))
+				{
+					if(itemNotes.contains(":"))
+					{
+						guestsNotes = itemNotes.getPrefix(":");
+						notesAfterGuests = itemNotes.replaceAll("^[^:]*:","");
+						if(notesAfterGuests.contains("/"))
+						{
+							distributionNotes = notesAfterGuests.getPrefix("/");
+							beddingNotes = notesAfterGuests.replaceAll("^[^/]*/","");
+						}
+						else
+						{
+							distributionNotes = notesAfterGuests;
+						}
+					}
+					else if(itemNotes.contains("/"))
+					{
+						distributionNotes = itemNotes.getPrefix("/");
+						beddingNotes = itemNotes.replaceAll("^[^/]*/","");
+					}
+					else
+					{
+						guestsNotes = itemNotes;
+					}
+				}
+				transferDirection = "Unspecified";
+				transferNotes = itemNotes.toString().trim().toLowerCase().replaceAll("[\\r\\n\\t]"," ");
+				if(transferNotes.matches("^:arr($|[ :;,./()-].*)"))
+				{
+					transferDirection = "Arrival";
+				}
+				else if(transferNotes.matches("^:dep($|[ :;,./()-].*)"))
+				{
+					transferDirection = "Departure";
+				}
+				serviceCRMMap.put("Transfer_Direction",transferDirection);
+				if(itemNotes.length() > 32000)
+				{
+					serviceCRMMap.put("Item_Notes",itemNotes.subString(0,32000));
+				}
+				else
+				{
+					serviceCRMMap.put("Item_Notes",itemNotes);
+				}
+				if(guestsNotes.length() > 255)
+				{
+					serviceCRMMap.put("Guests",guestsNotes.subString(0,255));
+				}
+				else
+				{
+					serviceCRMMap.put("Guests",guestsNotes);
+				}
+				if(distributionNotes.length() > 255)
+				{
+					serviceCRMMap.put("Distribution",distributionNotes.subString(0,255));
+				}
+				else
+				{
+					serviceCRMMap.put("Distribution",distributionNotes);
+				}
+				if(beddingNotes.length() > 255)
+				{
+					serviceCRMMap.put("Bedding",beddingNotes.subString(0,255));
+				}
+				else
+				{
+					serviceCRMMap.put("Bedding",beddingNotes);
+				}
+				if(bookingOwnerId != null && bookingOwnerId != "")
+				{
+					serviceCRMMap.put("Booking_Owner",bookingOwnerId);
+				}
+				if(!isnull(stepDateObj))
+				{
+					serviceCRMMap.put("Service_Date",stepDateObj);
+				}
+				else if(CurrentServiceDate != "-" && CurrentServiceDate != "")
+				{
+					try 
+					{
+						serviceCRMMap.put("Service_Date",CurrentServiceDate.toDate("yyyy-MM-dd"));
+					}
+					catch (e2)
+					{
+					}
+				}
+				if(serviceDateTimeISO != "")
+				{
+					serviceCRMMap.put("Service_Date_Time",serviceDateTimeISO);
+				}
+				serviceCRMMap.put("Ezus_Supplier_Reference","");
+				serviceCRMMap.put(serviceSupplierLookupField,null);
+				serviceCRMMap.put("Supplier_Name","");
+				itemSupplierRef = ifnull(item.get("supplier_reference"),"");
+				if(itemSupplierRef != "")
+				{
+					serviceCRMMap.put("Ezus_Supplier_Reference",itemSupplierRef);
+					if(isnull(supplierRefsSet.get(itemSupplierRef)))
+					{
+						supplierRefsSet.put(itemSupplierRef,true);
+					}
+					supplierTpRefCandidate = "";
+					if(itemSupplierRef.contains("-supnew-"))
+					{
+						supplierTpRefCandidate = itemSupplierRef.replaceAll("^.*-supnew-","");
+					}
+					if(supplierTpRefCandidate != "")
+					{
+						if(isnull(supplierTpRefsSet.get(supplierTpRefCandidate)))
+						{
+							supplierTpRefsSet.put(supplierTpRefCandidate,true);
+						}
+					}
+				}
+				productRef = ifnull(item.get("product_reference"),"");
+				if(productRef != "")
+				{
+					serviceCRMMap.put("Ezus_Product_Reference",productRef);
+					product = productCache.get(productRef);
+					if(isnull(product))
+					{
+						product = Map();
+						try 
+						{
+							if(operationDetailCache)
+							{
+								productGetRes = standalone.sync_ezusdetail({"entity":"product","reference":productRef,"token":token,"context":writeContext}).toMap();
+								if(productGetRes.get("error") != false)
+								{
+									res.put("error",true);
+									res.put("code",productGetRes.get("code"));
+									res.put("message",productGetRes.get("message"));
+									for each  retryField in {"retry_policy_version","retry_scope","retryable","retry_after_seconds","retry_budget_remaining","http_status"}
+									{
+										if(productGetRes.get(retryField) != null)
+										{
+											res.put(retryField,productGetRes.get(retryField));
+										}
+									}
+									return res.toString();
+								}
+							}
+							else
+							{
+								productGetRes = standalone.getEzusProductByIdWithToken(productRef,token);
+							}
+							if(!isnull(productGetRes) && productGetRes.get("error") == false)
+							{
+								product = productGetRes.get("result");
+								if(isnull(product))
+								{
+									product = Map();
+								}
+							}
+							else
+							{
+							}
+						}
+						catch (eProductFetch)
+						{
+							if(operationDetailCache)
+							{
+								res.put("error",true);
+								res.put("code","EZUS_DETAIL_UNCONFIRMED");
+								res.put("message","Product detail could not be confirmed. No service writer was started.");
+								return res.toString();
+							}
+						}
+						productCache.put(productRef,product);
+					}
+					if(!isnull(product) && !product.isEmpty())
+					{
+						productDestination = product.get("destination");
+						if(!isnull(productDestination) && !productDestination.isEmpty())
+						{
+							serviceCRMMap.put("Destination",ifnull(productDestination.get("name"),""));
+							serviceCRMMap.put("Subdestination",ifnull(productDestination.get("subdestination_name"),""));
+						}
+						productCategory = product.get("category");
+						if(!isnull(productCategory) && !productCategory.isEmpty())
+						{
+							serviceCRMMap.put("Category",ifnull(productCategory.get("name"),""));
+							serviceCRMMap.put("Subcategory",ifnull(productCategory.get("subcategory_name"),""));
+						}
+					}
+				}
+				categoryForRule = ifnull(serviceCRMMap.get("Category"),"");
+				subcategoryForRule = ifnull(serviceCRMMap.get("Subcategory"),"");
+				stepCategoryForRule = ifnull(step.get("category"),"");
+				if(categoryForRule == "" && subcategoryForRule == "" && itemSupplierRef == "" && stepCategoryForRule.equalsIgnoreCase("Restaurants"))
+				{
+					serviceCRMMap.put("Category","Activities");
+					serviceCRMMap.put("Subcategory","Restaurants");
+				}
+				if(step.get("category") != null)
+				{
+					if(step.get("category").equalsIgnoreCase("not booked MfS&P") || step.get("category").contains("NBTM"))
+					{
+						serviceCRMMap.put("NBTM",true);
+						if(step.get("category").equalsIgnoreCase("Hotel not booked MfS&P") || step.get("category").equalsIgnoreCase("Hotel NBTM"))
+						{
+							serviceCRMMap.put("Category","Accommodation");
+							serviceCRMMap.put("Subcategory","Hotels");
+							serviceCRMMap.put("Status_EZUS","Confirmed");
+						}
+					}
+				}
+				if(!isnull(serviceCRMMap.get("Category")) && serviceCRMMap.get("Category").equals("Accommodation"))
+				{
+					inDate = ifnull(step.get("date_start"),"");
+					outDate = ifnull(step.get("date_end"),"");
+					if(inDate != "")
+					{
+						serviceCRMMap.put("Hotel_Check_In",inDate.toDate());
+					}
+					if(outDate != "")
+					{
+						serviceCRMMap.put("Hotel_Check_Out",outDate.toDate());
+					}
+				}
+				existingBS = BSByItemRefMap.get(itemRef);
+				if(isnull(existingBS))
+				{
+					serviceCRMMap.put("Booking",bookingId);
+					serviceCRMMap.put("Layout",616617000135519390);
+					toCreate.add(serviceCRMMap);
+				}
+				else
+				{
+					serviceCRMMap.put("id",existingBS.get("id"));
+					toUpdate.add(serviceCRMMap);
+					BSIdsToDeleteMap.remove(existingBS.get("id"));
+				}
+			}
+		}
+	}
+}
+if(supplierRefsSet.size() > 0)
+{
+	allRefs = supplierRefsSet.keys();
+	for each  r in allRefs
+	{
+		if(r != "")
+		{
+			try 
+			{
+				supplierMatches = zoho.crm.searchRecords(supplierModule,"(" + supplierEzusApiField + ":equals:" + r + ")");
+				if(isnull(supplierMatches))
+				{
+					throw "Supplier lookup returned no result";
+				}
+				if(!supplierMatches.isEmpty() && isnull(supplierMatches.get(0)))
+				{
+					throw "Supplier lookup returned an error";
+				}
+				if(!supplierMatches.isEmpty())
+				{
+					for each  srec in supplierMatches
+					{
+						refVal = ifnull(srec.get(supplierEzusApiField),"");
+						sid = ifnull(srec.get("id"),"");
+						if(refVal != "" && sid != "")
+						{
+							if(refVal != r || !sid.matches("^[0-9]+$") || !isnull(supplierIdByRef.get(refVal)) && supplierIdByRef.get(refVal) != sid)
+							{
+								throw "Ambiguous supplier reference";
+							}
+							supplierIdByRef.put(refVal,sid);
+							supplierRecordById.put(sid,srec);
+						}
+					}
+				}
+			}
+			catch (e)
+			{
+				res.put("error",true);
+				res.put("code","SYNC_SUPPLIER_LOOKUP_FAILED");
+				res.put("message","Supplier lookup failed or matched multiple CRM suppliers. No service supplier changes were saved. Review the supplier reference before synchronizing again.");
+				return res;
+			}
+		}
+	}
+}
+supplierTpRefsSet = Map();
+for each  unresolvedEzusRef in supplierRefsSet.keys()
+{
+	unresolvedSupplierId = supplierIdByRef.get(unresolvedEzusRef);
+	if((isnull(unresolvedSupplierId) || unresolvedSupplierId == "") && unresolvedEzusRef.contains("-supnew-"))
+	{
+		unresolvedTpRef = unresolvedEzusRef.replaceAll("^.*-supnew-","");
+		if(unresolvedTpRef != "")
+		{
+			supplierTpRefsSet.put(unresolvedTpRef,true);
+		}
+	}
+}
+if(supplierTpRefsSet.size() > 0)
+{
+	allTpRefs = supplierTpRefsSet.keys();
+	for each  tpRef in allTpRefs
+	{
+		if(tpRef != "")
+		{
+			try 
+			{
+				supplierMatches = zoho.crm.searchRecords(supplierModule,"(" + supplierTpReferenceField + ":equals:" + tpRef + ")");
+				if(isnull(supplierMatches))
+				{
+					throw "Supplier lookup returned no result";
+				}
+				if(!supplierMatches.isEmpty() && isnull(supplierMatches.get(0)))
+				{
+					throw "Supplier lookup returned an error";
+				}
+				if(!supplierMatches.isEmpty())
+				{
+					for each  srec in supplierMatches
+					{
+						tpRefVal = ifnull(srec.get(supplierTpReferenceField),"");
+						sid = ifnull(srec.get("id"),"");
+						ezusApiVal = ifnull(srec.get(supplierEzusApiField),"");
+						if(tpRefVal != "" && sid != "" && ezusApiVal == "")
+						{
+							if(tpRefVal != tpRef || !sid.matches("^[0-9]+$") || !isnull(supplierIdByTpRef.get(tpRefVal)) && supplierIdByTpRef.get(tpRefVal) != sid)
+							{
+								throw "Ambiguous supplier code";
+							}
+							supplierIdByTpRef.put(tpRefVal,sid);
+							supplierRecordById.put(sid,srec);
+						}
+					}
+				}
+			}
+			catch (e)
+			{
+				res.put("error",true);
+				res.put("code","SYNC_SUPPLIER_LOOKUP_FAILED");
+				res.put("message","Supplier lookup failed or matched multiple CRM suppliers. No service supplier changes were saved. Review the supplier reference before synchronizing again.");
+				return res;
+			}
+		}
+	}
+}
+resolvedSupplierIdByEzusRef = Map();
+supplierNameByEzusRef = Map();
+if(supplierRefsSet.size() > 0)
+{
+	for each  ezSupRefResolved in supplierRefsSet.keys()
+	{
+		if(ezSupRefResolved != "")
+		{
+			resolvedSupId = supplierIdByRef.get(ezSupRefResolved);
+			if(isnull(resolvedSupId) || resolvedSupId == "")
+			{
+				supplierTpRefCandidate = "";
+				if(ezSupRefResolved.contains("-supnew-"))
+				{
+					supplierTpRefCandidate = ezSupRefResolved.replaceAll("^.*-supnew-","");
+				}
+				if(supplierTpRefCandidate != "")
+				{
+					resolvedSupId = supplierIdByTpRef.get(supplierTpRefCandidate);
+				}
+			}
+			if(!isnull(resolvedSupId) && resolvedSupId != "")
+			{
+				resolvedSupplierIdByEzusRef.put(ezSupRefResolved,resolvedSupId);
+			}
+			supplierDataResolved = supplierCache.get(ezSupRefResolved);
+			if(isnull(supplierDataResolved))
+			{
+				supplierDataResolved = Map();
+				try 
+				{
+					if(operationDetailCache)
+					{
+						supplierGetRes = standalone.sync_ezusdetail({"entity":"supplier","reference":ezSupRefResolved,"token":token,"context":writeContext}).toMap();
+						if(supplierGetRes.get("error") != false)
+						{
+							res.put("error",true);
+							res.put("code",supplierGetRes.get("code"));
+							res.put("message",supplierGetRes.get("message"));
+							for each  retryField in {"retry_policy_version","retry_scope","retryable","retry_after_seconds","retry_budget_remaining","http_status"}
+							{
+								if(supplierGetRes.get(retryField) != null)
+								{
+									res.put(retryField,supplierGetRes.get(retryField));
+								}
+							}
+							return res.toString();
+						}
+					}
+					else
+					{
+						supplierGetRes = standalone.getEzusSupplierByIdWithToken(ezSupRefResolved,token);
+					}
+					if(!isnull(supplierGetRes) && supplierGetRes.get("error") == false)
+					{
+						supplierDataResolved = supplierGetRes.get("result");
+						if(isnull(supplierDataResolved))
+						{
+							supplierDataResolved = Map();
+						}
+					}
+				}
+				catch (eSupplierFetch)
+				{
+					if(operationDetailCache)
+					{
+						res.put("error",true);
+						res.put("code","EZUS_DETAIL_UNCONFIRMED");
+						res.put("message","Supplier detail could not be confirmed. No service writer was started.");
+						return res.toString();
+					}
+				}
+				supplierCache.put(ezSupRefResolved,supplierDataResolved);
+			}
+			if(!isnull(supplierDataResolved) && !supplierDataResolved.isEmpty())
+			{
+				resolvedSupplierName = ifnull(supplierDataResolved.get("company_name"),"");
+				if(resolvedSupplierName == "")
+				{
+					resolvedSupplierName = ifnull(supplierDataResolved.get("name"),"");
+				}
+				if(resolvedSupplierName != "")
+				{
+					supplierNameByEzusRef.put(ezSupRefResolved,resolvedSupplierName);
+				}
+			}
+		}
+	}
+}
+serviceListsForSupplierResolution = List();
+if(!isnull(toCreate) && toCreate.size() > 0)
+{
+	serviceListsForSupplierResolution.add(toCreate);
+}
+if(!isnull(toUpdate) && toUpdate.size() > 0)
+{
+	serviceListsForSupplierResolution.add(toUpdate);
+}
+for each  serviceListForSupplierResolution in serviceListsForSupplierResolution
+{
+	for each  srv in serviceListForSupplierResolution
+	{
+		ezSupRefSrv = ifnull(srv.get("Ezus_Supplier_Reference"),"");
+		if(ezSupRefSrv != "")
+		{
+			supId = resolvedSupplierIdByEzusRef.get(ezSupRefSrv);
+			if(!isnull(supId) && supId != "")
+			{
+				srv.put(serviceSupplierLookupField,supId);
+				srvCategory = ifnull(srv.get("Category"),"");
+				srvSubcategory = ifnull(srv.get("Subcategory"),"");
+				if(srvCategory == "" && srvSubcategory == "")
+				{
+					supplierRecord = supplierRecordById.get(supId);
+					if(!isnull(supplierRecord))
+					{
+						supplierCategory = ifnull(supplierRecord.get("Supplier_Category"),"");
+						supplierSubcategory = ifnull(supplierRecord.get("Subcategory"),"");
+						if(supplierCategory != "" || supplierSubcategory != "")
+						{
+							srv.put("Category",supplierCategory);
+							srv.put("Subcategory",supplierSubcategory);
+						}
+					}
+				}
+			}
+			supplierName = supplierNameByEzusRef.get(ezSupRefSrv);
+			if(!isnull(supplierName) && supplierName != "")
+			{
+				srv.put("Supplier_Name",supplierName);
+			}
+		}
+		srvCategoryAfterResolution = ifnull(srv.get("Category"),"");
+		srvSubcategoryAfterResolution = ifnull(srv.get("Subcategory"),"");
+		srvSupplierAfterResolution = ifnull(srv.get(serviceSupplierLookupField),"");
+		srvProductDescription = ifnull(srv.get("Product_Description"),"");
+		if(srvCategoryAfterResolution == "" && srvSubcategoryAfterResolution == "" && srvSupplierAfterResolution == "" && (srvProductDescription.contains("museum") || srvProductDescription.contains("Museum") || srvProductDescription.contains("MUSEUM")))
+		{
+			srv.put("Category","Activities");
+			srv.put("Subcategory","Tickets");
+		}
+		if(srvCategoryAfterResolution == "" && srvSubcategoryAfterResolution == "" && srvSupplierAfterResolution == "" && (srvProductDescription.contains("parking") || srvProductDescription.contains("Parking") || srvProductDescription.contains("PARKING")))
+		{
+			srv.put("Category","Transport");
+			srv.put("Subcategory","Parking");
+		}
+	}
+}
+// SUPPLIER CHANGE PREFLIGHT: never change a financially linked supplier silently.
+try 
+{
+	priorServicesById = Map();
+	priorServices = standalone.settlements_readBookingRows("Booking_Services",bookingId).get("data");
+	for each  priorService in priorServices
+	{
+		priorServicesById.put(priorService.get("id").toString(),priorService);
+	}
+	checkedSupplierSettlements = Map();
+	for each  incomingService in toUpdate
+	{
+		incomingId = incomingService.get("id").toString();
+		priorService = priorServicesById.get(incomingId);
+		if(isnull(priorService))
+		{
+			throw "Service snapshot unavailable: " + incomingId;
+		}
+		priorSupplierId = ifnull(ifnull(priorService.get("Supplier"),Map()).get("id"),"").toString();
+		nextSupplierId = priorSupplierId;
+		if(incomingService.containKey("Supplier"))
+		{
+			nextSupplierId = ifnull(incomingService.get("Supplier"),"").toString();
+		}
+		priorSupplierRef = ifnull(priorService.get("Ezus_Supplier_Reference"),"").toString();
+		nextSupplierRef = priorSupplierRef;
+		if(incomingService.containKey("Ezus_Supplier_Reference"))
+		{
+			nextSupplierRef = ifnull(incomingService.get("Ezus_Supplier_Reference"),"").toString();
+		}
+		if(priorSupplierId != nextSupplierId || priorSupplierRef != nextSupplierRef)
+		{
+			if(priorSupplierId != "" && nextSupplierId == "")
+			{
+				throw "Supplier resolution would remove the CRM supplier from Booking Service " + incomingId + ". Review reference " + nextSupplierRef;
+			}
+			oldSettlementId = ifnull(ifnull(priorService.get("Supplier_Settlement"),Map()).get("id"),"").toString();
+			if(oldSettlementId != "")
+			{
+				nextSupplierKey = nextSupplierId;
+				if(nextSupplierKey == "")
+				{
+					nextSupplierKey = nextSupplierRef;
+				}
+				if(nextSupplierKey == "")
+				{
+					throw "Supplier identity is missing for Booking Service " + incomingId;
+				}
+				oldSettlement = zoho.crm.getRecordById("Supplier_Settlements",oldSettlementId.toLong());
+				if(ifnull(oldSettlement.get("id"),"").toString() != oldSettlementId || ifnull(ifnull(oldSettlement.get("Booking"),Map()).get("id"),"").toString() != bookingId || oldSettlement.get("Settlement_Type") == "Agent Commission")
+				{
+					throw "Linked settlement is unavailable or belongs to another booking: " + oldSettlementId;
+				}
+				if(ifnull(oldSettlement.get("Technical_Key"),"").toString() != bookingId + ":" + nextSupplierKey && !checkedSupplierSettlements.containKey(oldSettlementId))
+				{
+					financialConflict = ifnull(oldSettlement.get("Total_Invoice"),0).toDecimal() != 0 || ifnull(oldSettlement.get("Total_Paid"),0).toDecimal() != 0 || ifnull(oldSettlement.get("Gross_Invoice_Amount"),0).toDecimal() != 0 || ifnull(oldSettlement.get("Credit_Note_Amount"),0).toDecimal() != 0 || oldSettlement.get("Admin_Status") == "Paid";
+					financialRelations = {"Supplier_Invoices":"Supplier_Settlement","Inv_Set_Allocations":"Vendor_Settlement","Supplier_Pay_Allocations":"Supplier_Settlement"};
+					for each  financialModule in financialRelations.keys()
+					{
+						relationRead = standalone.jobs_query("select id from " + financialModule + " where " + financialRelations.get(financialModule) + " = '" + oldSettlementId + "' limit 1");
+						if(isnull(relationRead.get("data")) || relationRead.get("more_records") == null)
+						{
+							throw "Financial relationship read was incomplete: " + oldSettlementId;
+						}
+						if(relationRead.get("data").size() > 0 || relationRead.get("more_records") == true)
+						{
+							financialConflict = true;
+						}
+					}
+					if(financialConflict)
+					{
+						throw "Supplier change blocked for Booking Service " + incomingId + ": settlement " + oldSettlementId + " has invoices or payments. Reconcile it before synchronizing.";
+					}
+					checkedSupplierSettlements.put(oldSettlementId,true);
+				}
+			}
+		}
+	}
+}
+catch (supplierPreflightError)
+{
+	res.put("error",true);
+	res.put("code","SYNC_SUPPLIER_RECONCILIATION_REQUIRED");
+	res.put("message",supplierPreflightError.toString());
+	return res;
+}
+// END SUPPLIER CHANGE PREFLIGHT
+if(!blockMode || blockStage == "items")
+{
+	res.put("writes_started",true);
+	recoveryJob = standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Service sync recovery","sync_syncServicesFromEzusWithToken");
+	if(recoveryJob.get("error") != false)
+	{
+		res.put("error",true);
+		res.put("message","Services sync aborted: recovery job unavailable");
+		return res;
+	}
+}
+hasSyncError = false;
+batchCreate = List();
+for each  rec in toCreate
+{
+	batchCreate.add(rec);
+	if(batchCreate.size() == 100)
+	{
+		res.put("writes_started",true);
+		createRes = standalone.sync_checkedbatch("Booking_Services",batchCreate,writeContext,"create").toJSONList();
+		if(isnull(createRes) || createRes.size() != batchCreate.size())
+		{
+			hasSyncError = true;
+			serviceSyncErrors.add("Incomplete createRes");
+			res.put("error",true);
+			res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+			res.put("serviceSyncErrors",serviceSyncErrors);
+			res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+			return res;
+		}
+		info createRes;
+		if(!isnull(createRes))
+		{
+			for each  r in createRes
+			{
+				createCode = ifnull(r.get("code"),"").toString();
+				createStatus = ifnull(r.get("status"),"").toString();
+				if(createCode != "SUCCESS" || createStatus != "success")
+				{
+					hasSyncError = true;
+					serviceSyncErrors.add("SERVICE_CREATE response=" + r.toString());
+					res.put("error",true);
+					res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+					res.put("serviceSyncErrors",serviceSyncErrors);
+					res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+					return res;
+				}
+			}
+		}
+		batchCreate = List();
+	}
+}
+if(batchCreate.size() > 0)
+{
+	res.put("writes_started",true);
+	createRes = standalone.sync_checkedbatch("Booking_Services",batchCreate,writeContext,"create").toJSONList();
+	if(isnull(createRes) || createRes.size() != batchCreate.size())
+	{
+		hasSyncError = true;
+		serviceSyncErrors.add("Incomplete createRes");
+		res.put("error",true);
+		res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+		res.put("serviceSyncErrors",serviceSyncErrors);
+		res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+		return res;
+	}
+	info createRes;
+	if(!isnull(createRes))
+	{
+		for each  r in createRes
+		{
+			createCode = ifnull(r.get("code"),"").toString();
+			createStatus = ifnull(r.get("status"),"").toString();
+			if(createCode != "SUCCESS" || createStatus != "success")
+			{
+				hasSyncError = true;
+				serviceSyncErrors.add("SERVICE_CREATE response=" + r.toString());
+				res.put("error",true);
+				res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+				res.put("serviceSyncErrors",serviceSyncErrors);
+				res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+				return res;
+			}
+		}
+	}
+}
+batchUpdate = List();
+for each  rec in toUpdate
+{
+	batchUpdate.add(rec);
+	if(batchUpdate.size() == 100)
+	{
+		res.put("writes_started",true);
+		updateRes = standalone.sync_checkedbatch("Booking_Services",batchUpdate,writeContext,"update").toJSONList();
+		if(isnull(updateRes) || updateRes.size() != batchUpdate.size())
+		{
+			hasSyncError = true;
+			serviceSyncErrors.add("Incomplete updateRes");
+			res.put("error",true);
+			res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+			res.put("serviceSyncErrors",serviceSyncErrors);
+			res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+			return res;
+		}
+		info updateRes;
+		if(!isnull(updateRes))
+		{
+			for each  r in updateRes
+			{
+				updateCode = ifnull(r.get("code"),"").toString();
+				updateStatus = ifnull(r.get("status"),"").toString();
+				if(updateCode != "SUCCESS" || updateStatus != "success")
+				{
+					hasSyncError = true;
+					serviceSyncErrors.add("SERVICE_UPDATE response=" + r.toString());
+					res.put("error",true);
+					res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+					res.put("serviceSyncErrors",serviceSyncErrors);
+					res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+					return res;
+				}
+			}
+		}
+		batchUpdate = List();
+	}
+}
+if(batchUpdate.size() > 0)
+{
+	res.put("writes_started",true);
+	updateRes = standalone.sync_checkedbatch("Booking_Services",batchUpdate,writeContext,"update").toJSONList();
+	if(isnull(updateRes) || updateRes.size() != batchUpdate.size())
+	{
+		hasSyncError = true;
+		serviceSyncErrors.add("Incomplete updateRes");
+		res.put("error",true);
+		res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+		res.put("serviceSyncErrors",serviceSyncErrors);
+		res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+		return res;
+	}
+	info updateRes;
+	if(!isnull(updateRes))
+	{
+		for each  r in updateRes
+		{
+			updateCode = ifnull(r.get("code"),"").toString();
+			updateStatus = ifnull(r.get("status"),"").toString();
+			if(updateCode != "SUCCESS" || updateStatus != "success")
+			{
+				hasSyncError = true;
+				serviceSyncErrors.add("SERVICE_UPDATE response=" + r.toString());
+				res.put("error",true);
+				res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+				res.put("serviceSyncErrors",serviceSyncErrors);
+				res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+				return res;
+			}
+		}
+	}
+}
+if(hasSyncError || stepSyncErrors.size() > 0)
+{
+	res.put("writes_started",true);
+	res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+	res.put("error",true);
+	res.put("message","Services Sync: Skipping deletes due to sync errors");
+	res.put("stepSyncErrors",stepSyncErrors);
+	res.put("serviceSyncErrors",serviceSyncErrors);
+	return res;
+}
+if(blockMode && blockStage == "items")
+{
+	return standalone.sync_serviceblockclaim({"action":"complete","booking_id":bookingId,"context":writeContext,"task":blockTask,"claim":blockClaim,"plan":blockPlan,"completed":blockCompleted}).toMap();
+}
+if(blockMode)
+{
+	blockDeleteServices = Map();
+	blockDeleteSteps = Map();
+	if(blockStage == "delete_services" || blockStage == "delete_steps")
+	{
+		deleteCandidates = blockPlan.get(blockStage);
+		deleteIndex = 0;
+		for each  candidateId in deleteCandidates
+		{
+			if(deleteIndex >= blockStart && deleteIndex < blockEnd)
+			{
+				if(blockStage == "delete_services" && BSIdsToDeleteMap.containKey(candidateId))
+				{
+					blockDeleteServices.put(candidateId,true);
+				}
+				if(blockStage == "delete_steps" && stepIdsToInactivate.containKey(candidateId))
+				{
+					blockDeleteSteps.put(candidateId,stepIdsToInactivate.get(candidateId));
+				}
+			}
+			deleteIndex = deleteIndex + 1;
+		}
+	}
+	BSIdsToDeleteMap = blockDeleteServices;
+	stepIdsToInactivate = blockDeleteSteps;
+}
+if(skipDeletes == false && BSIdsToDeleteMap.size() > 0)
+{
+	for each  idKey in BSIdsToDeleteMap.keys()
+	{
+		bsId = idKey;
+		deleteMap = Map();
+		deleteMap.put("module","Booking_Services");
+		deleteMap.put("id",bsId);
+		res.put("writes_started",true);
+		delRes = standalone.sync_checkedwrite("Booking_Services",{"id":bsId.toString()},writeContext,"delete").toMap();
+		if(delRes.get("error") != false)
+		{
+			serviceSyncErrors.add("SERVICE_DELETE " + bsId + ": " + delRes);
+			res.put("error",true);
+			res.put("message","Service synchronization stopped after an unconfirmed result. Review this operation before retrying.");
+			res.put("serviceSyncErrors",serviceSyncErrors);
+			res.put("supplierSettlementRecalcJob",standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Partial service sync recovery","sync_syncServicesFromEzusWithToken"));
+			return res;
+		}
+	}
+}
+if(blockMode && blockStage == "delete_services")
+{
+	if(serviceSyncErrors.size() > 0)
+	{
+		res.put("error",true);
+		res.put("message","A service retirement was not confirmed.");
+		res.put("serviceSyncErrors",serviceSyncErrors);
+		return res;
+	}
+	return standalone.sync_serviceblockclaim({"action":"complete","booking_id":bookingId,"context":writeContext,"task":blockTask,"claim":blockClaim,"plan":blockPlan,"completed":blockCompleted}).toMap();
+}
+if(!blockMode || blockStage == "commission")
+{
+	res.put("writes_started",true);
+	supplierSettlementJobRes = standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Booking services synced from EZUS","sync_syncServicesFromEzusWithToken");
+	res.put("supplierSettlementRecalcJob",supplierSettlementJobRes);
+	bookingCommissionUpdateMap = Map();
+	if(agentCommissionDetailsText.length() > 32000)
+	{
+		bookingCommissionUpdateMap.put(agentCommissionDetailsField,agentCommissionDetailsText.subString(0,32000));
+	}
+	else
+	{
+		bookingCommissionUpdateMap.put(agentCommissionDetailsField,agentCommissionDetailsText);
+	}
+	agentCommissionAmountRounded = round(agentCommissionAmountTotal,2);
+	bookingCommissionUpdateMap.put(agentCommissionAmountField,agentCommissionAmountRounded);
+	res.put("writes_started",true);
+	bookingCommissionUpdateMap.put("id",bookingId);
+	writeContext.put("origin","automation");
+	bookingCommissionUpdateRes = standalone.sync_checkedwrite("Deals",bookingCommissionUpdateMap,writeContext,"update").toMap();
+	writeContext.put("origin","ezus_import");
+	if(isnull(bookingCommissionUpdateRes) || isnull(bookingCommissionUpdateRes.get("id")))
+	{
+		res.put("error",true);
+		res.put("message","Services sync completed, but Agent Commission fields could not be updated. Details: " + bookingCommissionUpdateRes.get("message"));
+		res.put("stepSyncErrors",stepSyncErrors);
+		res.put("serviceSyncErrors",serviceSyncErrors);
+		return res;
+	}
+	res.put("writes_started",true);
+	supplierSettlementJobRes = standalone.jobs_enqueueSupplierSettlementRecalcForBooking(bookingId,"Booking services synced from EZUS","sync_syncServicesFromEzusWithToken");
+	res.put("inactiveStepDeleteJobsEnqueued",stepDeleteJobsEnqueued);
+	res.put("inactiveStepDeleteJobsDeduped",stepDeleteJobsDeduped);
+	res.put("inactiveStepDeleteJobErrors",stepDeleteJobErrors);
+	res.put("supplierSettlementRecalcJob",supplierSettlementJobRes);
+	res.put("stepSyncErrors",stepSyncErrors);
+	res.put("serviceSyncErrors",serviceSyncErrors);
+	if(stepSyncErrors.size() > 0 || serviceSyncErrors.size() > 0)
+	{
+		res.put("error",true);
+		res.put("message","Sync completed with CRM write errors");
+		res.put("emptyBSList",false);
+		return res;
+	}
+	if(supplierSettlementJobRes.get("error") != false)
+	{
+		res.put("error",true);
+		res.put("message","Sync completed, but settlement reconciliation was not confirmed. Step retirement was not started.");
+		return res;
+	}
+	if(blockMode)
+	{
+		return standalone.sync_serviceblockclaim({"action":"complete","booking_id":bookingId,"context":writeContext,"task":blockTask,"claim":blockClaim,"plan":blockPlan,"completed":blockCompleted}).toMap();
+	}
+}
+if(skipDeletes == false && stepIdsToInactivate.size() > 0)
+{
+	inactiveBatches = List();
+	inactiveBatch = List();
+	for each  sid in stepIdsToInactivate.keys()
+	{
+		inactiveBatch.add({"id":sid,"Status":"Inactive"});
+		if(inactiveBatch.size() == 100)
+		{
+			inactiveBatches.add(inactiveBatch);
+			inactiveBatch = List();
+		}
+	}
+	if(!inactiveBatch.isEmpty())
+	{
+		inactiveBatches.add(inactiveBatch);
+	}
+	for each  inactiveBatch in inactiveBatches
+	{
+		res.put("writes_started",true);
+		inactiveResults = standalone.sync_checkedbatch(stepModule,inactiveBatch,writeContext,"deactivate").toJSONList();
+		if(inactiveResults == null || inactiveResults.size() != inactiveBatch.size())
+		{
+			res.put("error",true);
+			res.put("message","Step retirement results could not be verified. No uncertain result was retried.");
+			return res;
+		}
+		inactiveIndex = 0;
+		inactiveFailures = List();
+		for each  inactivePayload in inactiveBatch
+		{
+			sid = inactivePayload.get("id").toString();
+			inactiveResult = inactiveResults.get(inactiveIndex);
+			inactiveIndex = inactiveIndex + 1;
+			if(inactiveResult == null || inactiveResult.get("status") != "success" || inactiveResult.get("code") != "SUCCESS" || ifnull(inactiveResult.get("id"),"").toString() != sid)
+			{
+				inactiveFailures.add({"id":sid,"result":inactiveResult});
+				continue;
+			}
+			staleStep = stepIdsToInactivate.get(sid);
+			staleStepReference = ifnull(staleStep.get("Step_Reference"),"");
+			res.put("writes_started",true);
+			stepDeleteEnqueueRes = standalone.jobs_enqueueDeleteInactiveBookingStep(bookingId,sid,staleStepReference,"Booking step missing from latest EZUS sync","sync_syncServicesFromEzusWithToken");
+			if(stepDeleteEnqueueRes.get("error") != false)
+			{
+				stepDeleteJobErrors.add(ifnull(stepDeleteEnqueueRes.get("message"),"Step deletion job was not confirmed."));
+			}
+			else if(stepDeleteEnqueueRes.get("dedup_skipped") == true)
+			{
+				stepDeleteJobsDeduped = stepDeleteJobsDeduped + 1;
+			}
+			else if(stepDeleteEnqueueRes.get("created") == true)
+			{
+				stepDeleteJobsEnqueued = stepDeleteJobsEnqueued + 1;
+			}
+		}
+		if(!inactiveFailures.isEmpty())
+		{
+			res.put("error",true);
+			res.put("inactiveStepErrors",inactiveFailures);
+			res.put("message","Some stale steps could not be confirmed inactive. Only confirmed rows had deletion jobs enqueued; no automatic write replay is permitted.");
+			return res;
+		}
+	}
+}
+res.put("inactiveStepDeleteJobsEnqueued",stepDeleteJobsEnqueued);
+res.put("inactiveStepDeleteJobsDeduped",stepDeleteJobsDeduped);
+res.put("inactiveStepDeleteJobErrors",stepDeleteJobErrors);
+if(stepDeleteJobErrors.size() > 0 || supplierSettlementJobRes.get("error") == true)
+{
+	res.put("error",true);
+	res.put("message","Services sync completed, but one or more admin jobs could not be enqueued");
+	res.put("emptyBSList",false);
+	return res;
+}
+if(blockMode)
+{
+	return standalone.sync_serviceblockclaim({"action":"complete","booking_id":bookingId,"context":writeContext,"task":blockTask,"claim":blockClaim,"plan":blockPlan,"completed":blockCompleted}).toMap();
+}
+res.put("error",false);
+res.put("message","Action was done succesfully!");
+res.put("emptyBSList",false);
+return res;
+}

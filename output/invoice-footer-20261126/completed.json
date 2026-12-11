@@ -1,0 +1,208 @@
+{
+  "records": [
+    {
+      "Invoice_PDF_Hash": "7c23d6ca6fe05f1e81ac341839e7ba0710ffa1799ef2d07323a1653e04545b4f",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 4746,
+      "Invoice_PDF_Snapshot": "{\"template_version\":\"2\",\"number\":\"FV-2026-000001\",\"date\":\"2026-07-31\",\"currency\":\"EUR\",\"total\":4746,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000003239246\",\"name\":\"H Luxury Travel\",\"address\":\"197 Medical Park Road, Suite 202\",\"tax_id\":\"\"},\"mfsp\":\"MFSP148132E\",\"booking_name\":\"James Abroms GR\",\"travel_dates\":\"2026-07-19 - 2026-07-20\",\"lines\":[{\"description\":\"Trip MFSP148132E\",\"total\":4746}],\"agent_name\":\"Kara Saini\",\"iata\":\"34574260\",\"sales_rep\":\"Márquez\",\"operations_rep\":\"López\",\"guests\":\"James Abroms GR\",\"pax\":4}",
+      "Currency": "EUR",
+      "Account_Name": {
+        "name": "H Luxury Travel",
+        "id": "616617000003239246"
+      },
+      "id": "616617000178214122",
+      "Invoice_PDF_File_ID": "13fb014f1ea7ca3d3d4325e013bdb4c82ee166aca533fb3079913f6215833ca7922b14e268b41ee54fe4ed465cc59f02",
+      "Invoice_Date": "2026-07-31",
+      "Subject": "FV-2026-000001",
+      "Invoice_PDF_Attachment_ID": "616617000180206005"
+    },
+    {
+      "Invoice_PDF_Hash": "13a1900ba07e7c298878c84e8066404170f0cca0ec5c188f1575d12f39560798",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 3329,
+      "Invoice_PDF_Snapshot": "{\"template_version\":\"2\",\"number\":\"FV-2026-000003\",\"date\":\"2026-07-31\",\"currency\":\"EUR\",\"total\":3329,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000003246818\",\"name\":\"Great Escapes Travel\",\"address\":\"340 Wood Street\",\"tax_id\":\"\"},\"mfsp\":\"MFSP149750E\",\"booking_name\":\"Dorto's trip\",\"travel_dates\":\"2026-07-03 - 2026-07-09\",\"lines\":[{\"description\":\"Trip MFSP149750E\",\"total\":3329}],\"agent_name\":\"Chris Schwenk\",\"iata\":\"10764456\",\"sales_rep\":\"Nieto\",\"operations_rep\":\"Nieto\",\"guests\":\"Dorto's trip\",\"pax\":2}",
+      "Currency": "EUR",
+      "Account_Name": {
+        "name": "Great Escapes Travel",
+        "id": "616617000003246818"
+      },
+      "id": "616617000178367011",
+      "Invoice_PDF_File_ID": "9992fc1fca70f4224ac6058d0906e5bf68f6235c0a247d4d67da3d0a15fdfd47ae73035cc2d2a09170fdcb0645f899c0",
+      "Invoice_Date": "2026-07-31",
+      "Subject": "FV-2026-000003",
+      "Invoice_PDF_Attachment_ID": "616617000180242001"
+    },
+    {
+      "Invoice_PDF_Hash": "bdcc1f4c98ab6663e1195b0852d724b55aaa4f63430b8e30e2690cac1e46ed44",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 4570,
+      "Invoice_PDF_Snapshot": "{\"template_version\":\"1\",\"number\":\"FV-2026-000020\",\"date\":\"2026-08-31\",\"currency\":\"EUR\",\"total\":4570.00,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000078419125\",\"name\":\"Great Getaways Travel LLC\",\"address\":\"PO Box 26545,\",\"tax_id\":\"\"},\"mfsp\":\"MFSP2605073\",\"booking_name\":\"Mr. Frank & Mrs. Gerry Victor\",\"travel_dates\":\"2026-08-21 - 2026-08-26\",\"lines\":[{\"description\":\"Trip MFSP2605073\",\"total\":4570.00}]}",
+      "Currency": "EUR",
+      "Account_Name": {
+        "name": "Great Getaways Travel LLC",
+        "id": "616617000078419125"
+      },
+      "id": "616617000178906991",
+      "Invoice_PDF_File_ID": "6b69f1c8bb09609330d9b7a7bd345c25176b0518fca7506279719aff63a1a8de891a01159270088734ad62981494fe2b",
+      "Invoice_Date": "2026-08-31",
+      "Subject": "FV-2026-000020",
+      "Invoice_PDF_Attachment_ID": "616617000180246001"
+    },
+    {
+      "Invoice_PDF_Hash": "4feb01cf47e46f7c575b8ad6e34d176daff3a981d89b41bf766d49c06981a355",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 849,
+      "Invoice_PDF_Snapshot": "{\"template_version\":\"1\",\"number\":\"FV-2026-000064\",\"date\":\"2026-09-30\",\"currency\":\"EUR\",\"total\":849.00,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000003240786\",\"name\":\"Park Cities Travel Concierge\",\"address\":\"3329 State Street\",\"tax_id\":\"\"},\"mfsp\":\"MFSP2607372\",\"booking_name\":\"Ron and Paula Tharp\",\"travel_dates\":\"2026-09-28 - 2026-09-28\",\"lines\":[{\"description\":\"Trip MFSP2607372\",\"total\":849.00}]}",
+      "Currency": "EUR",
+      "Account_Name": {
+        "name": "Park Cities Travel Concierge",
+        "id": "616617000003240786"
+      },
+      "id": "616617000179591275",
+      "Invoice_PDF_File_ID": "a732799900986e560885963564309a0c416814d24d7f71a24df04b237f576f73924d58ac26b26f9e4cd738e889fe6018",
+      "Invoice_Date": "2026-09-30",
+      "Subject": "FV-2026-000064",
+      "Invoice_PDF_Attachment_ID": "616617000180239003"
+    },
+    {
+      "Invoice_PDF_Hash": "8afeae5452a39ca0fef3d0bb1ce025cdd9a1a454a30c8f188b7cf02cddeda149",
+      "Invoice_PDF_State": "Ready",
+      "Grand_Total": 1600,
+      "Invoice_PDF_Snapshot": "{\"template_version\":\"1\",\"number\":\"FV-2026-000075\",\"date\":\"2026-09-30\",\"currency\":\"EUR\",\"total\":1600.00,\"issuer\":{\"name\":\"Made for Spain, S.A.\",\"tax_id\":\"A82318908\",\"address\":\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\"},\"client\":{\"id\":\"616617000003246238\",\"name\":\"Paul Klein Travel\",\"address\":\"1 N Lasalle Street\\rSuite 1110\",\"tax_id\":\"\"},\"mfsp\":\"MFSP2608557\",\"booking_name\":\"Baron Family\",\"travel_dates\":\"2026-09-07 - 2026-09-12\",\"lines\":[{\"description\":\"Trip MFSP2608557\",\"total\":1600.00}]}",
+      "Currency": "EUR",
+      "Account_Name": {
+        "name": "Paul Klein Travel",
+        "id": "616617000003246238"
+      },
+      "id": "616617000179850425",
+      "Invoice_PDF_File_ID": "188871dabadacbe178bf4277aa3b3afc60ce490141af6be690582b1b58b2136ada544266c45e72c3a9347d173ecf25a5",
+      "Invoice_Date": "2026-09-30",
+      "Subject": "FV-2026-000075",
+      "Invoice_PDF_Attachment_ID": "616617000180239005"
+    }
+  ],
+  "audit": [
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000179591275"
+      },
+      "id": "616617000180206007",
+      "Note_Title": "Invoice PDF footer replacement completed 20261126",
+      "Note_Content": "{\"success\":true,\"new_file_id\":\"a732799900986e560885963564309a0c416814d24d7f71a24df04b237f576f73924d58ac26b26f9e4cd738e889fe6018\",\"new_attachment_id\":\"616617000180239003\",\"old_file_retained_for_recovery\":\"4ef83da02c7580b9de8593042e490347d191be3802faf37d5fbe0b0a57da0ad576b0f8cee7d02a67e787fa70c0731e34\",\"new_hash\":\"4feb01cf47e46f7c575b8ad6e34d176daff3a981d89b41bf766d49c06981a355\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000179591275"
+      },
+      "id": "616617000180212003",
+      "Note_Title": "Invoice PDF footer replacement backup 20261126",
+      "Note_Content": "{\"invoice\":\"616617000179591275\",\"old_file_id\":\"4ef83da02c7580b9de8593042e490347d191be3802faf37d5fbe0b0a57da0ad576b0f8cee7d02a67e787fa70c0731e34\",\"old_attachment_id\":\"616617000180141162\",\"old_hash\":\"4feb01cf47e46f7c575b8ad6e34d176daff3a981d89b41bf766d49c06981a355\",\"old_snapshot\":\"{\\\"template_version\\\":\\\"1\\\",\\\"number\\\":\\\"FV-2026-000064\\\",\\\"date\\\":\\\"2026-09-30\\\",\\\"currency\\\":\\\"EUR\\\",\\\"total\\\":849.00,\\\"issuer\\\":{\\\"name\\\":\\\"Made for Spain, S.A.\\\",\\\"tax_id\\\":\\\"A82318908\\\",\\\"address\\\":\\\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\\\"},\\\"client\\\":{\\\"id\\\":\\\"616617000003240786\\\",\\\"name\\\":\\\"Park Cities Travel Concierge\\\",\\\"address\\\":\\\"3329 State Street\\\",\\\"tax_id\\\":\\\"\\\"},\\\"mfsp\\\":\\\"MFSP2607372\\\",\\\"booking_name\\\":\\\"Ron and Paula Tharp\\\",\\\"travel_dates\\\":\\\"2026-09-28 - 2026-09-28\\\",\\\"lines\\\":[{\\\"description\\\":\\\"Trip MFSP2607372\\\",\\\"total\\\":849.00}]}\",\"new_hash\":\"4feb01cf47e46f7c575b8ad6e34d176daff3a981d89b41bf766d49c06981a355\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178906991"
+      },
+      "id": "616617000180214016",
+      "Note_Title": "Invoice PDF footer replacement backup 20261126",
+      "Note_Content": "{\"invoice\":\"616617000178906991\",\"old_file_id\":\"7c57213a99bddb473b6a35d7c6c4f32c5cefa696eb7fc9b8fff173bab6208e1789484acc2326089c5901f7e360776d86\",\"old_attachment_id\":\"616617000180161217\",\"old_hash\":\"bdcc1f4c98ab6663e1195b0852d724b55aaa4f63430b8e30e2690cac1e46ed44\",\"old_snapshot\":\"{\\\"template_version\\\":\\\"1\\\",\\\"number\\\":\\\"FV-2026-000020\\\",\\\"date\\\":\\\"2026-08-31\\\",\\\"currency\\\":\\\"EUR\\\",\\\"total\\\":4570.00,\\\"issuer\\\":{\\\"name\\\":\\\"Made for Spain, S.A.\\\",\\\"tax_id\\\":\\\"A82318908\\\",\\\"address\\\":\\\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\\\"},\\\"client\\\":{\\\"id\\\":\\\"616617000078419125\\\",\\\"name\\\":\\\"Great Getaways Travel LLC\\\",\\\"address\\\":\\\"PO Box 26545,\\\",\\\"tax_id\\\":\\\"\\\"},\\\"mfsp\\\":\\\"MFSP2605073\\\",\\\"booking_name\\\":\\\"Mr. Frank & Mrs. Gerry Victor\\\",\\\"travel_dates\\\":\\\"2026-08-21 - 2026-08-26\\\",\\\"lines\\\":[{\\\"description\\\":\\\"Trip MFSP2605073\\\",\\\"total\\\":4570.00}]}\",\"new_hash\":\"bdcc1f4c98ab6663e1195b0852d724b55aaa4f63430b8e30e2690cac1e46ed44\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178906991"
+      },
+      "id": "616617000180220001",
+      "Note_Title": "Invoice PDF footer replacement completed 20261126",
+      "Note_Content": "{\"success\":true,\"new_file_id\":\"6b69f1c8bb09609330d9b7a7bd345c25176b0518fca7506279719aff63a1a8de891a01159270088734ad62981494fe2b\",\"new_attachment_id\":\"616617000180246001\",\"old_file_retained_for_recovery\":\"7c57213a99bddb473b6a35d7c6c4f32c5cefa696eb7fc9b8fff173bab6208e1789484acc2326089c5901f7e360776d86\",\"new_hash\":\"bdcc1f4c98ab6663e1195b0852d724b55aaa4f63430b8e30e2690cac1e46ed44\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178214122"
+      },
+      "id": "616617000180236001",
+      "Note_Title": "Invoice PDF footer replacement backup 20261126",
+      "Note_Content": "{\"invoice\":\"616617000178214122\",\"old_file_id\":\"40bdc29210cf49605cf72dd008b91863b312e2f68f9904bd0accbcb5789f315b2ba65a65d589c968569f624e2671c7c8\",\"old_attachment_id\":\"616617000178372317\",\"old_hash\":\"7c23d6ca6fe05f1e81ac341839e7ba0710ffa1799ef2d07323a1653e04545b4f\",\"old_snapshot\":\"{\\\"template_version\\\":\\\"2\\\",\\\"number\\\":\\\"FV-2026-000001\\\",\\\"date\\\":\\\"2026-07-31\\\",\\\"currency\\\":\\\"EUR\\\",\\\"total\\\":4746,\\\"issuer\\\":{\\\"name\\\":\\\"Made for Spain, S.A.\\\",\\\"tax_id\\\":\\\"A82318908\\\",\\\"address\\\":\\\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\\\"},\\\"client\\\":{\\\"id\\\":\\\"616617000003239246\\\",\\\"name\\\":\\\"H Luxury Travel\\\",\\\"address\\\":\\\"197 Medical Park Road, Suite 202\\\",\\\"tax_id\\\":\\\"\\\"},\\\"mfsp\\\":\\\"MFSP148132E\\\",\\\"booking_name\\\":\\\"James Abroms GR\\\",\\\"travel_dates\\\":\\\"2026-07-19 - 2026-07-20\\\",\\\"lines\\\":[{\\\"description\\\":\\\"Trip MFSP148132E\\\",\\\"total\\\":4746}],\\\"agent_name\\\":\\\"Kara Saini\\\",\\\"iata\\\":\\\"34574260\\\",\\\"sales_rep\\\":\\\"Márquez\\\",\\\"operations_rep\\\":\\\"López\\\",\\\"guests\\\":\\\"James Abroms GR\\\",\\\"pax\\\":4}\",\"new_hash\":\"7c23d6ca6fe05f1e81ac341839e7ba0710ffa1799ef2d07323a1653e04545b4f\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178214122"
+      },
+      "id": "616617000180239001",
+      "Note_Title": "Invoice PDF footer replacement completed 20261126",
+      "Note_Content": "{\"success\":true,\"new_file_id\":\"13fb014f1ea7ca3d3d4325e013bdb4c82ee166aca533fb3079913f6215833ca7922b14e268b41ee54fe4ed465cc59f02\",\"new_attachment_id\":\"616617000180206005\",\"old_file_retained_for_recovery\":\"40bdc29210cf49605cf72dd008b91863b312e2f68f9904bd0accbcb5789f315b2ba65a65d589c968569f624e2671c7c8\",\"new_hash\":\"7c23d6ca6fe05f1e81ac341839e7ba0710ffa1799ef2d07323a1653e04545b4f\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178367011"
+      },
+      "id": "616617000180240001",
+      "Note_Title": "Invoice PDF footer replacement backup 20261126",
+      "Note_Content": "{\"invoice\":\"616617000178367011\",\"old_file_id\":\"eb023fcd85a9e74840025431805f39fb68455c61494fe3f1eda76841c57f853e0b147f3d9581e47e2635cecb4d239192\",\"old_attachment_id\":\"616617000178373314\",\"old_hash\":\"13a1900ba07e7c298878c84e8066404170f0cca0ec5c188f1575d12f39560798\",\"old_snapshot\":\"{\\\"template_version\\\":\\\"2\\\",\\\"number\\\":\\\"FV-2026-000003\\\",\\\"date\\\":\\\"2026-07-31\\\",\\\"currency\\\":\\\"EUR\\\",\\\"total\\\":3329,\\\"issuer\\\":{\\\"name\\\":\\\"Made for Spain, S.A.\\\",\\\"tax_id\\\":\\\"A82318908\\\",\\\"address\\\":\\\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\\\"},\\\"client\\\":{\\\"id\\\":\\\"616617000003246818\\\",\\\"name\\\":\\\"Great Escapes Travel\\\",\\\"address\\\":\\\"340 Wood Street\\\",\\\"tax_id\\\":\\\"\\\"},\\\"mfsp\\\":\\\"MFSP149750E\\\",\\\"booking_name\\\":\\\"Dorto's trip\\\",\\\"travel_dates\\\":\\\"2026-07-03 - 2026-07-09\\\",\\\"lines\\\":[{\\\"description\\\":\\\"Trip MFSP149750E\\\",\\\"total\\\":3329}],\\\"agent_name\\\":\\\"Chris Schwenk\\\",\\\"iata\\\":\\\"10764456\\\",\\\"sales_rep\\\":\\\"Nieto\\\",\\\"operations_rep\\\":\\\"Nieto\\\",\\\"guests\\\":\\\"Dorto's trip\\\",\\\"pax\\\":2}\",\"new_hash\":\"13a1900ba07e7c298878c84e8066404170f0cca0ec5c188f1575d12f39560798\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000178367011"
+      },
+      "id": "616617000180244001",
+      "Note_Title": "Invoice PDF footer replacement completed 20261126",
+      "Note_Content": "{\"success\":true,\"new_file_id\":\"9992fc1fca70f4224ac6058d0906e5bf68f6235c0a247d4d67da3d0a15fdfd47ae73035cc2d2a09170fdcb0645f899c0\",\"new_attachment_id\":\"616617000180242001\",\"old_file_retained_for_recovery\":\"eb023fcd85a9e74840025431805f39fb68455c61494fe3f1eda76841c57f853e0b147f3d9581e47e2635cecb4d239192\",\"new_hash\":\"13a1900ba07e7c298878c84e8066404170f0cca0ec5c188f1575d12f39560798\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000179850425"
+      },
+      "id": "616617000180248001",
+      "Note_Title": "Invoice PDF footer replacement backup 20261126",
+      "Note_Content": "{\"invoice\":\"616617000179850425\",\"old_file_id\":\"7d8de589d4e0e46f2bd7aff47a11d47748574916528c2cb05e7b1cd31401c23babbbc001b9988fcb02ecbefe14c5176e\",\"old_attachment_id\":\"616617000180139293\",\"old_hash\":\"8afeae5452a39ca0fef3d0bb1ce025cdd9a1a454a30c8f188b7cf02cddeda149\",\"old_snapshot\":\"{\\\"template_version\\\":\\\"1\\\",\\\"number\\\":\\\"FV-2026-000075\\\",\\\"date\\\":\\\"2026-09-30\\\",\\\"currency\\\":\\\"EUR\\\",\\\"total\\\":1600.00,\\\"issuer\\\":{\\\"name\\\":\\\"Made for Spain, S.A.\\\",\\\"tax_id\\\":\\\"A82318908\\\",\\\"address\\\":\\\"Calle Castelló, 23, 2º Izda, 28001 Madrid, Spain\\\"},\\\"client\\\":{\\\"id\\\":\\\"616617000003246238\\\",\\\"name\\\":\\\"Paul Klein Travel\\\",\\\"address\\\":\\\"1 N Lasalle Street\\\\rSuite 1110\\\",\\\"tax_id\\\":\\\"\\\"},\\\"mfsp\\\":\\\"MFSP2608557\\\",\\\"booking_name\\\":\\\"Baron Family\\\",\\\"travel_dates\\\":\\\"2026-09-07 - 2026-09-12\\\",\\\"lines\\\":[{\\\"description\\\":\\\"Trip MFSP2608557\\\",\\\"total\\\":1600.00}]}\",\"new_hash\":\"8afeae5452a39ca0fef3d0bb1ce025cdd9a1a454a30c8f188b7cf02cddeda149\"}"
+    },
+    {
+      "Parent_Id": {
+        "module": {
+          "api_name": "Invoices",
+          "id": "616617000000000111"
+        },
+        "id": "616617000179850425"
+      },
+      "id": "616617000180248003",
+      "Note_Title": "Invoice PDF footer replacement completed 20261126",
+      "Note_Content": "{\"success\":true,\"new_file_id\":\"188871dabadacbe178bf4277aa3b3afc60ce490141af6be690582b1b58b2136ada544266c45e72c3a9347d173ecf25a5\",\"new_attachment_id\":\"616617000180239005\",\"old_file_retained_for_recovery\":\"7d8de589d4e0e46f2bd7aff47a11d47748574916528c2cb05e7b1cd31401c23babbbc001b9988fcb02ecbefe14c5176e\",\"new_hash\":\"8afeae5452a39ca0fef3d0bb1ce025cdd9a1a454a30c8f188b7cf02cddeda149\"}"
+    }
+  ],
+  "temporaryScheduleRemoved": true,
+  "temporaryFunctionRemoved": true
+}

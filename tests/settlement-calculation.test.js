@@ -8,6 +8,8 @@ function fixture() {
   const data={settlements:[],services:[{id:'3',Booking:{id:'2',name:'MFSP 123'}}],jobs:[]};
   const timers=new Map(), snapshots=[], changes=[], executions=[], queries=[];
   let nextTimer=0;
+  const listeners=new Map();
+  const document={hidden:false,addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:name=>listeners.delete(name)};
   const crm={
     async coql(query,options) {
       queries.push(query);assert.equal(options.strict,true);
@@ -19,12 +21,51 @@ function fixture() {
     async executeFunction(name,args) { executions.push({name,args});return {details:{output:JSON.stringify(data.result || {error:false})}}; }
   };
   const monitor=window.AccountingManagerApp.createSettlementCalculationMonitor({
-    crm,onChange:(view,retrying)=>changes.push({view,retrying}),onSnapshot:async(snapshot)=>snapshots.push(snapshot),
+    crm,document,onChange:(view,retrying)=>changes.push({view,retrying}),onSnapshot:async(snapshot)=>snapshots.push(snapshot),
     setTimeout:(fn,ms)=>{assert.equal(ms,30000);timers.set(++nextTimer,fn);return nextTimer;},clearTimeout:key=>timers.delete(key)
   });
-  return {ns:window.AccountingManagerApp,monitor,crm,data,timers,snapshots,changes,executions,queries};
+  return {ns:window.AccountingManagerApp,monitor,crm,data,timers,snapshots,changes,executions,queries,listeners,
+    setHidden(value){document.hidden=value;return listeners.get('visibilitychange')?.();}};
 }
 function job(Status, extra={}) { return {id:'8',Booking:{id:'2'},Status,Created_Time:'2026-10-08T12:00:00Z',Modified_Time:'2026-10-08T12:00:00Z',...extra}; }
+test('completed, failed, unconfirmed and held calculations require manual refresh instead of polling',async()=>{
+  for(const status of ['Done','Error','Processing','On Hold']) {
+    const f=fixture();f.data.jobs=[job(status)];await f.monitor.start('1');
+    assert.equal(f.timers.size,0,status);
+    const reads=f.queries.length;await f.monitor.start('1');
+    await f.setHidden(true);await f.setHidden(false);
+    assert.equal(f.queries.length,reads,status);
+    f.data.jobs=[job('Pending')];await f.monitor.refresh();
+    assert.equal(f.timers.size,1,status);
+  }
+  const f=fixture();f.data.readFailure=true;await f.monitor.start('1');
+  assert.equal(f.timers.size,0);
+});
+test('hidden tabs defer initial reads and pause queued checks until visible; stop removes listeners',async()=>{
+  const f=fixture();f.data.jobs=[job('Pending')];await f.setHidden(true);
+  await f.monitor.start('1');assert.equal(f.queries.length,0);
+  assert.equal(f.monitor.getView().loading,false);
+  await f.setHidden(false);assert.equal(f.timers.size,1);
+  const reads=f.queries.length;
+  await f.setHidden(true);assert.equal(f.timers.size,0);
+  await f.monitor.refresh();await f.monitor.retry('2');
+  assert.equal(f.queries.length,reads);assert.equal(f.executions.length,0);
+  await f.setHidden(false);assert.ok(f.queries.length>reads);assert.equal(f.timers.size,1);
+  await f.setHidden(true);f.monitor.stop();assert.equal(f.listeners.size,0);
+  const stoppedReads=f.queries.length;await f.setHidden(false);assert.equal(f.queries.length,stoppedReads);
+});
+test('hiding during a paginated read prevents further requests and resumes without an error',async()=>{
+  const f=fixture();const original=f.crm.coql;let release;
+  f.crm.coql=async(q,o)=>q.includes('Supplier_Settlements')?await new Promise(resolve=>release=resolve):original(q,o);
+  const pending=f.monitor.start('1',['2']);await f.setHidden(true);
+  release(Array.from({length:200},(_,i)=>({id:String(i),Booking:{id:'2'}})));
+  await pending;
+  assert.equal(f.queries.length,0);assert.equal(f.snapshots.length,0);
+  assert.equal(f.monitor.getView().loading,false);assert.equal(f.monitor.getView().error,'');
+  assert.equal(f.timers.size,0);
+  f.crm.coql=original;f.data.settlements=[{id:'9',Booking:{id:'2'}}];f.data.jobs=[job('Pending')];await f.setHidden(false);
+  assert.equal(f.snapshots.length,1);assert.equal(f.timers.size,1);
+});
 test('selected scope queries only selected bookings and resolves MFSP without the global booking index',async()=>{
   const f=fixture();
   f.data.settlements=[{id:'1',Booking:{id:'2'}},{id:'3',Booking:{id:'4'}},{id:'5',Booking:{id:'2'}}];
@@ -48,7 +89,8 @@ test('opening, refreshing and automatic polling never execute recovery for queue
     f.data.jobs=[job(status)];
     await f.monitor.start('1');
     await f.monitor.refresh();
-    const poll=[...f.timers.values()].at(-1);await poll();
+    const poll=[...f.timers.values()].at(-1);
+    if(status==='Pending')await poll();else assert.equal(f.timers.size,0);
     assert.equal(f.executions.length,0);
     assert.equal(f.monitor.getView().rows[0].canRetry,true);
   }
@@ -96,11 +138,12 @@ test('manual execution leases show running, expired locks are retryable, complet
   f.data.jobs=[job('Done',lease)];await f.monitor.refresh();assert.equal(f.monitor.getView().rows[0].status,'idle');
 });
 test('polling refreshes records after completion and stops on close',async()=>{
-  const f=fixture();f.data.jobs=[job('Processing')];await f.monitor.start('1');
+  const f=fixture();f.data.jobs=[job('Processing',{Modified_Time:new Date().toISOString()})];await f.monitor.start('1');
   f.data.settlements=[{id:'9',Booking:{id:'2'},Total_Service_Cost:123,Last_Recalculated_At:'2026-10-08T14:00:00Z'}];
   f.data.jobs=[job('Done')];await [...f.timers.values()].at(-1)();
   assert.equal(f.snapshots.at(-1).settlements[0].Total_Service_Cost,123);
   assert.equal(f.monitor.getView().rows[0].status,'idle');
+  assert.equal(f.timers.size,0);
   f.monitor.stop();assert.equal(f.timers.size,0);
 });
 test('confirmed manual completion supersedes an older failed job; failed manual calculations stay visible',async()=>{
@@ -117,7 +160,7 @@ test('changing supplier or closing discards an earlier in-flight response',async
     if(close)f.monitor.stop();else await f.monitor.start('4');
     release();await pending;
     assert.ok(f.snapshots.every(s=>s.supplierId!=='1'));
-    assert.equal(f.timers.size,close?0:1);
+    assert.equal(f.timers.size,0);
   }
 });
 test('retry invokes existing protected recalc once, reloads data and rejects unconfirmed outcomes',async()=>{

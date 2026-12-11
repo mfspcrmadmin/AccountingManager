@@ -1,0 +1,274 @@
+string standalone.supplierPaymentAccounts_backfill(String afterSupplierId, Int batchSize, bool dryRun)
+{
+// Execute sequentially. Never run alongside another account-creation process.
+// crm_oauth_connection: COQL READ, Vendors READ, Payment_Accounts READ/CREATE.
+result = {"success":false,"created":0,"eligible":0,"scanned":0,"finished":false,"write_attempted":false};
+details = List();
+cursor = ifnull(afterSupplierId,"0").trim();
+if(cursor == "")
+{
+	cursor = "0";
+}
+result.put("next_after_supplier_id",cursor);
+try
+{
+	if(!cursor.matches("[0-9]{1,19}"))
+	{
+		result.put("message","afterSupplierId debe ser un ID numerico o 0.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	if(dryRun == null)
+	{
+		result.put("message","Indica dryRun=true para simular o false para crear.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	if(batchSize == null || batchSize < 1 || batchSize > 100)
+	{
+		result.put("message","batchSize debe estar entre 1 y 100.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	result.put("dry_run",dryRun);
+	query = {"select_query":"select id, Vendor_Name, Tax_Name, Account_Number, Currency, Default_Payment_Account, Default_Accounting_Account, Locked__s from Vendors where ((Account_Number is not null) and (id > '" + cursor + "')) order by id asc limit " + batchSize};
+	response = invokeurl
+	[
+		url :"https://www.zohoapis.eu/crm/v8/coql"
+		type :POST
+		parameters:query.toString()
+		headers:{"Content-Type":"application/json"}
+		detailed:true
+		connection:"crm_oauth_connection"
+	];
+	if(response.get("responseCode") == 204)
+	{
+		result.put("success",true);
+		result.put("finished",true);
+		return result.toString();
+	}
+	if(response.get("responseCode") != 200)
+	{
+		result.put("message","No se pudo leer Vendors; no se ha creado nada.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	payload = response.get("responseText").toString().toMap();
+	if(payload.get("data") == null || payload.get("info") == null)
+	{
+		result.put("message","Respuesta Vendors incompleta.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	suppliers = payload.get("data");
+	ids = List();
+	for each supplier in suppliers
+	{
+		id = ifnull(supplier.get("id"),"").toString();
+		if(!id.matches("[0-9]+"))
+		{
+			result.put("message","Proveedor sin ID valido.");
+			result.put("details",details);
+			info result;
+			return result.toString();
+		}
+		ids.add("'" + id + "'");
+	}
+	if(ids.size() == 0)
+	{
+		result.put("message","Lista Vendors vacia inesperada.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	// One exact COQL read for the whole batch; no search-index dependency.
+	query = {"select_query":"select id, Owner_Supplier from Payment_Accounts where Owner_Supplier in (" + ids.toString(",") + ") limit 2000"};
+	response = invokeurl
+	[
+		url :"https://www.zohoapis.eu/crm/v8/coql"
+		type :POST
+		parameters:query.toString()
+		headers:{"Content-Type":"application/json"}
+		detailed:true
+		connection:"crm_oauth_connection"
+	];
+	existingOwners = Map();
+	if(response.get("responseCode") == 200)
+	{
+		accountsPayload = response.get("responseText").toString().toMap();
+		if(accountsPayload.get("data") == null || accountsPayload.get("info") == null || accountsPayload.get("info").get("more_records") != false)
+		{
+			result.put("message","Lectura Payment_Accounts incompleta; no se crea nada.");
+			result.put("details",details);
+			info result;
+			return result.toString();
+		}
+		for each account in accountsPayload.get("data")
+		{
+			ownerId = ifnull(ifnull(account.get("Owner_Supplier"),Map()).get("id"),"").toString();
+			if(ownerId == "")
+			{
+				result.put("message","Cuenta sin propietario en respuesta filtrada.");
+				result.put("details",details);
+				info result;
+				return result.toString();
+			}
+			existingOwners.put(ownerId,true);
+		}
+	}
+	else if(response.get("responseCode") != 204)
+	{
+		result.put("message","No se pudo comprobar Payment_Accounts; no se crea nada.");
+		result.put("details",details);
+		info result;
+		return result.toString();
+	}
+	creates = List();
+	createSuppliers = List();
+	for each supplier in suppliers
+	{
+		id = supplier.get("id").toString();
+		item = {"supplier_id":id,"supplier_name":supplier.get("Vendor_Name")};
+		iban = ifnull(supplier.get("Account_Number"),"").toString().replaceAll("\\s","").toUpperCase();
+		beneficiary = ifnull(supplier.get("Tax_Name"),"").toString().trim();
+		if(beneficiary == "")
+		{
+			beneficiary = ifnull(supplier.get("Vendor_Name"),"").toString().trim();
+		}
+		currency = ifnull(supplier.get("Currency"),"").toString();
+		reason = "";
+		if(existingOwners.containKey(id) || supplier.get("Default_Payment_Account") != null)
+		{
+			reason = "existing_account";
+		}
+		else if(supplier.get("Locked__s") == true)
+		{
+			reason = "supplier_locked";
+		}
+		else if(!iban.matches("[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}"))
+		{
+			reason = "invalid_iban_format";
+		}
+		else if(beneficiary == "" || beneficiary.length() > 255)
+		{
+			reason = "invalid_beneficiary";
+		}
+		else if(!"EUR,USD".toList(",").contains(currency))
+		{
+			reason = "unsupported_currency";
+		}
+		if(reason != "")
+		{
+			item.put("status",reason);
+			details.add(item);
+		}
+		else
+		{
+			name = beneficiary + " | " + iban;
+			if(name.length() > 120)
+			{
+				name = name.left(120);
+			}
+			newAccount = {"Name":name,"Bank_Account_Name":beneficiary,"IBAN":iban,"Owner_Type":"Supplier","Owner_Supplier":{"id":id},"Method_Type":"Bank Transfer","Status":"Active","Allowed_For_Supplier_Payments":true,"Currency":currency,"Books_Mapping_Status":"Pending Review"};
+			accountingId = ifnull(ifnull(supplier.get("Default_Accounting_Account"),Map()).get("id"),"").toString();
+			if(accountingId != "")
+			{
+				newAccount.put("Accounting_Account",{"id":accountingId});
+			}
+			creates.add(newAccount);
+			createSuppliers.add(item);
+		}
+	}
+	result.put("scanned",suppliers.size());
+	result.put("eligible",creates.size());
+	result.put("skipped",details.size());
+	// No IBAN or full banking payload is printed in execution logs.
+	if(dryRun)
+	{
+		for each item in createSuppliers
+		{
+			item.put("status","would_create");
+			details.add(item);
+		}
+	}
+	else if(creates.size() > 0)
+	{
+		result.put("write_attempted",true);
+		// Checkpoint before the POST: if interrupted, restart from the INPUT cursor.
+		checkpoint = {"event":"before_create","resume_from":cursor,"suppliers":createSuppliers};
+		info checkpoint;
+		createBody = Map();
+		createBody.put("data",creates);
+		createBody.put("trigger",List());
+		response = invokeurl
+		[
+			url :"https://www.zohoapis.eu/crm/v8/Payment_Accounts"
+			type :POST
+			parameters:createBody.toString()
+			headers:{"Content-Type":"application/json"}
+			detailed:true
+			connection:"crm_oauth_connection"
+		];
+		if(response.get("responseCode") != 201 && response.get("responseCode") != 200 && response.get("responseCode") != 207)
+		{
+			result.put("message","Creacion no confirmada. Revisar CRM y log before_create antes de repetir desde el cursor de entrada.");
+			result.put("details",details);
+			info result;
+			return result.toString();
+		}
+		writePayload = response.get("responseText").toString().toMap();
+		if(writePayload.get("data") == null || writePayload.get("data").size() != creates.size())
+		{
+			result.put("message","Respuesta de creacion incompleta. Reconciliar CRM antes de repetir.");
+			result.put("details",details);
+			info result;
+			return result.toString();
+		}
+		index = 0;
+		createdCount = 0;
+		errorCount = 0;
+		for each outcome in writePayload.get("data")
+		{
+			item = createSuppliers.get(index);
+			if(outcome.get("status") == "success" && ifnull(outcome.get("details"),Map()).get("id") != null)
+			{
+				item.put("status","created");
+				item.put("payment_account_id",outcome.get("details").get("id"));
+				createdCount = createdCount + 1;
+			}
+			else
+			{
+				item.put("status","create_failed");
+				item.put("code",outcome.get("code"));
+				errorCount = errorCount + 1;
+			}
+			details.add(item);
+			index = index + 1;
+		}
+		result.put("created",createdCount);
+		result.put("errors",errorCount);
+		if(errorCount > 0)
+		{
+			result.put("message","Hay errores por registro. Cursor conservado para reanudar tras revisar; las cuentas confirmadas se omitiran.");
+			result.put("details",details);
+			info result;
+			return result.toString();
+		}
+	}
+	result.put("next_after_supplier_id",suppliers.get(suppliers.size() - 1).get("id").toString());
+	result.put("finished",payload.get("info").get("more_records") == false);
+	result.put("success",true);
+}
+catch(e)
+{
+	result.put("message",e.toString());
+}
+result.put("details",details);
+info result;
+return result.toString();
+}

@@ -1,0 +1,149 @@
+[
+  {
+    "tab": "operations",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "bookings",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "suppliers",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "invoices",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "payments",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "accounting",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "setup",
+    "viewport": 1440,
+    "width": 1404,
+    "scroll": 1404,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "operations",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "bookings",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "suppliers",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "invoices",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "payments",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "accounting",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "setup",
+    "viewport": 1024,
+    "width": 988,
+    "scroll": 988,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "operations",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "bookings",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "suppliers",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "invoices",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "payments",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "accounting",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  },
+  {
+    "tab": "setup",
+    "viewport": 390,
+    "width": 374,
+    "scroll": 374,
+    "font": "Aptos, \"Segoe UI\", Arial, sans-serif"
+  }
+]

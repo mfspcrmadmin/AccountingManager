@@ -32,7 +32,7 @@
       result = typeof result === "string" ? JSON.parse(result) : result;
       var processed = result && (result.processed_count == null ? result.updated_count : result.processed_count);
       if (!result || result.error !== false || Number(processed) !== ids.size || Number(result.warning_count || 0) > 0) {
-        throw new Error(result && result.message || "CRM did not confirm all settlement updates.");
+        throw new Error(result && Array.isArray(result.warnings) && result.warnings.length ? result.warnings.join(" ") : result && result.message || "CRM did not confirm all settlement updates.");
       }
       if (Array.isArray(result.details) && global.dispatchEvent && global.CustomEvent) {
         global.dispatchEvent(new global.CustomEvent("accounting-manager-settlements-rebuilt", { detail: result }));

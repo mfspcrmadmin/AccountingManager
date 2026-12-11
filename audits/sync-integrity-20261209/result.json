@@ -1,0 +1,19 @@
+{
+  "published_and_read_back": {
+    "settlements_recalculatecore": "616617000174104005",
+    "syncservicesfromezuswithtoken": "616617000144881591",
+    "sync_simplework": "616617000181422015"
+  },
+  "validation": "90 automated tests passed; CRM compiled all three functions; published code matched after compiler formatting normalization",
+  "behavior": [
+    "Supplier reference or fallback code resolving to multiple CRM vendors fails before service supplier writes",
+    "Lookup exceptions and error responses no longer silently clear a resolved supplier",
+    "Supplier changes inspect current service and settlement plus direct invoice, invoice allocation and payment allocation relationships",
+    "Financially linked supplier changes fail before changing the service supplier",
+    "Empty settlements support safe relinking even when CRM supplier ID changes but Ezus reference stays the same",
+    "Direct sync confirms protected settlement recalculation before final success and last-sync timestamp"
+  ],
+  "widget": "Conditional reconciled confirmation added locally; Zoho widget deployment remains pending",
+  "live_business_execution": "No real trip synchronized or recalculated as a deployment test",
+  "packaging": "No ZIP generated"
+}

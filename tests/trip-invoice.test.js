@@ -243,3 +243,17 @@ test('review exceptions never authorize another settlement, an older acceptance 
   Object.assign(f.db.Supplier_Settlements.s1,{Closure_Review_Status:null,Modified_Time:modified});assert.equal(f.run('inspect').success,false);assert.equal(f.writes.length,0);
  }
 });
+
+
+test('pending refunds return actionable Creator identifiers, preserve all blockers and perform no writes',()=>{
+ const refunds=[{ID:'401',Status:'PENDING',MFSP_Reference:'MFSP2607368',Booking_Name:'Vartughian',Refund_Method:'Airwallex',Sent_Refund_Amount_in_EUR:'440.00'}, {ID:'402',Status:'PENDING',MFSP_Reference:'MFSP2607368'}];
+ for(const action of ['inspect','preview','issue']){
+  const f=setup({creatorRefunds:refunds});const result=f.run(action);
+  assert.equal(result.success,false);assert.equal(result.resolution.code,'CREATOR_REFUND_PENDING');
+  assert.equal(result.resolution.records.length,2);assert.equal(result.resolution.records[0].record_id,'401');
+  assert.equal(result.resolution.records[0].sent_amount_eur,'440.00');assert.equal(result.resolution.records[0].mfsp,'MFSP2607368');assert.equal(f.writes.length,0);
+ }
+ const f=setup();const invoice=f.issue();f.options.creatorRefunds=refunds;
+ const result=f.run('collections-preview');assert.equal(result.resolution.code,'CREATOR_REFUND_PENDING');
+ assert.equal(result.resolution.records.length,2);assert.equal(Object.keys(f.db.Invoices).length,1);
+});

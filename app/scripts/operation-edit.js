@@ -238,7 +238,7 @@
       ensure(); onSaved = refresh; moduleName = module; config = definitions[module]; record = {id:String(recordId)}; pending = null; confirmed = false; removed = []; queue = []; opener = trigger; var token = ++generation;
       dialog.querySelector('h2').textContent = config.title; dialog.querySelector('[data-context]').textContent = 'Loading details…'; body.innerHTML = ''; if (!dialog.open) dialog.showModal(); setBusy(true, 'Loading current record…');
       try {
-        var values = await Promise.all([call({module:module,id:String(recordId),action:'read'}), zoho.CRM.META.getFields({Entity:module})]);
+        var values = await Promise.all([call({module:module,id:String(recordId),action:'read'}), (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, module) : zoho.CRM.META.getFields({Entity:module}))]);
         if (token !== generation) return;
         if (!values[0].success) throw new Error(values[0].message || 'Could not load the record.');
         if (!Array.isArray(values[1].fields)) throw new Error('Could not load field definitions.');

@@ -1,0 +1,580 @@
+string standalone.widget_recordLease(String action, String moduleApiName, String recordId, String leaseToken, String holderLabel, String leaseId, String crmAPIRequest, String requestBody)
+{
+// The existing OAuth-only record endpoint also carries bounded v8 file requests.
+// The private handler authenticates Zoho context and allows no arbitrary URL.
+if(action == "record_request")
+{
+	return standalone.widget_recordRequest(requestBody,crmAPIRequest);
+}
+if(action == "widget_operation")
+{
+	operation = ifnull(requestBody,"{}").toMap();
+	operationName = ifnull(operation.get("operation"),"").toString();
+	if(operationName == "reviewnotes_read" || operationName == "reviewnotes_repair")
+	{
+		noteResult = {"success":false,"saved":false};
+		noteAuth = standalone.widget_authorizeRequest(ifnull(crmAPIRequest,"{}"),"member").toMap();
+		if(noteAuth.get("success") != true)
+		{
+			return noteAuth.toString();
+		}
+		noteBookingId = ifnull(operation.get("bookingId"),"").toString();
+		if(!noteBookingId.matches("^[0-9]+$"))
+		{
+			noteResult.put("message","A valid booking is required.");
+			return noteResult.toString();
+		}
+		try 
+		{
+			if(operationName == "reviewnotes_repair")
+			{
+				noteBooking = zoho.crm.getRecordById("Deals",noteBookingId.toLong());
+				if(ifnull(noteBooking.get("id"),"").toString() != noteBookingId || !noteBooking.containKey("Review_Notes") || noteBooking.get("Modified_Time") == null)
+				{
+					noteResult.put("message","Review Notes are unavailable. Check CRM permissions.");
+					return noteResult.toString();
+				}
+			}
+			fullNotes = invokeurl
+			[
+				url :"https://www.zohoapis.eu/crm/v8/Deals/" + noteBookingId + "/actions/fetch_full_data?fields=Review_Notes"
+				type :GET
+				connection:"crm_oauth_connection"
+			];
+			fullRows = ifnull(fullNotes.get("data"),List());
+			if(fullRows.size() != 1 || ifnull(fullRows.get(0).get("id"),"").toString() != noteBookingId || !fullRows.get(0).containKey("Review_Notes"))
+			{
+				noteResult.put("message","The complete Review Notes could not be loaded. No notes were changed.");
+				return noteResult.toString();
+			}
+			currentNotes = ifnull(fullRows.get(0).get("Review_Notes"),"").toString();
+			normalizedCurrent = currentNotes.trim().replaceAll("(?is)^(?:\\s*<(?:div|p|span)(?:\\s[^>]*)?>\\s*)*(\\{.*\\})(?:\\s*(?:<br(?:\\s[^>]*)?\\s*/?>|</?(?:div|p|span)(?:\\s[^>]*)?>|&nbsp;))*\\s*$","$1");
+			try 
+			{
+				normalizedDoc = normalizedCurrent.toMap();
+				if(normalizedDoc.get("version") == 1 && normalizedDoc.get("notes") != null)
+				{
+					currentNotes = normalizedCurrent;
+				}
+			}
+			catch (normalizeError)
+			{
+			}
+			if(operationName == "reviewnotes_read")
+			{
+				noteResult.put("success",true);
+				noteResult.put("booking_id",noteBookingId);
+				noteResult.put("notesJson",currentNotes);
+				return noteResult.toString();
+			}
+			// Any authenticated active widget member may repair notes; no owner-only gate.
+			prefix = ifnull(operation.get("jsonPrefix"),"").toString();
+			expectedFull = ifnull(operation.get("expectedNotes"),"").toString();
+			expectedFull = expectedFull.trim().replaceAll("(?is)^(?:\\s*<(?:div|p|span)(?:\\s[^>]*)?>\\s*)*(\\{.*\\})(?:\\s*(?:<br(?:\\s[^>]*)?\\s*/?>|</?(?:div|p|span)(?:\\s[^>]*)?>|&nbsp;))*\\s*$","$1");
+			if(currentNotes != expectedFull || prefix == "" || !currentNotes.startsWith(prefix))
+			{
+				noteResult.put("message","Review Notes changed or were not loaded completely. Reopen notes before repairing them.");
+				return noteResult.toString();
+			}
+			repairedDoc = prefix.toMap();
+			if(repairedDoc.get("version") != 1 || repairedDoc.get("notes") == null)
+			{
+				noteResult.put("message","Unsupported saved Review Notes. No changes were made.");
+				return noteResult.toString();
+			}
+			tail = "";
+			if(currentNotes.length() > prefix.length())
+			{
+				tail = currentNotes.subString(prefix.length(),currentNotes.length()).trim();
+			}
+			if(tail == "")
+			{
+				noteResult.put("success",true);
+				noteResult.put("saved",true);
+				noteResult.put("notesJson",currentNotes);
+				return noteResult.toString();
+			}
+			if(tail != "")
+			{
+				noteIds = List();
+				for each  oldNote in repairedDoc.get("notes")
+				{
+					noteIds.add(oldNote.get("id"));
+				}
+				importedId = "imported-review-note";
+				for each  oldNote in repairedDoc.get("notes")
+				{
+					if(noteIds.contains(importedId))
+					{
+						importedId = importedId + "-";
+					}
+				}
+				imported = Map();
+				imported.put("id",importedId);
+				imported.put("body",tail);
+				imported.put("formatting",List());
+				imported.put("author","Imported text");
+				imported.put("at","");
+				updatedNotes = repairedDoc.get("notes");
+				updatedNotes.add(imported);
+				repairedDoc.put("notes",updatedNotes);
+			}
+			repairedJson = repairedDoc.toString();
+			if(repairedJson.length() > 30000)
+			{
+				noteResult.put("message","The notes field is full. Imported text could not be saved.");
+				return noteResult.toString();
+			}
+			repairRow = {"id":noteBookingId,"Review_Notes":repairedJson};
+			repairBody = {"data":{repairRow},"trigger":List()};
+			repairResponse = invokeurl
+			[
+				url :"https://www.zohoapis.eu/crm/v8/Deals/" + noteBookingId
+				type :PUT
+				parameters:repairBody.toString()
+				headers:{"Content-Type":"application/json","If-Unmodified-Since":noteBooking.get("Modified_Time").toString()}
+				connection:"crm_oauth_connection"
+			];
+			repairRows = ifnull(repairResponse.get("data"),List());
+			if(repairRows.size() != 1 || repairRows.get(0).get("code") != "SUCCESS" || ifnull(ifnull(repairRows.get(0).get("details"),Map()).get("id"),"").toString() != noteBookingId)
+			{
+				noteResult.put("message","The repair was not confirmed. Reopen notes and check the current result before trying again.");
+				return noteResult.toString();
+			}
+			noteResult.put("saved",true);
+			verifiedNotes = invokeurl
+			[
+				url :"https://www.zohoapis.eu/crm/v8/Deals/" + noteBookingId + "/actions/fetch_full_data?fields=Review_Notes"
+				type :GET
+				connection:"crm_oauth_connection"
+			];
+			verifiedRows = ifnull(verifiedNotes.get("data"),List());
+			verifiedMatches = false;
+			if(verifiedRows.size() == 1 && ifnull(verifiedRows.get(0).get("id"),"").toString() == noteBookingId)
+			{
+				verifiedRaw = ifnull(verifiedRows.get(0).get("Review_Notes"),"").toString();
+				verifiedRaw = verifiedRaw.trim().replaceAll("(?is)^(?:\\s*<(?:div|p|span)(?:\\s[^>]*)?>\\s*)*(\\{.*\\})(?:\\s*(?:<br(?:\\s[^>]*)?\\s*/?>|</?(?:div|p|span)(?:\\s[^>]*)?>|&nbsp;))*\\s*$","$1");
+				try 
+				{
+					verifiedDoc = verifiedRaw.toMap();
+					verifiedMatches = verifiedDoc.toString() == repairedDoc.toString();
+				}
+				catch (verifyError)
+				{
+				}
+			}
+			if(!verifiedMatches)
+			{
+				noteResult.put("message","The repair was saved but its full result could not be verified. Reopen notes and check the result before making another change.");
+				return noteResult.toString();
+			}
+			noteResult.put("success",true);
+			noteResult.put("notesJson",repairedJson);
+			return noteResult.toString();
+		}
+		catch (noteError)
+		{
+			noteResult.put("message","Review Notes could not be loaded or repaired. No repair should be repeated until the current notes have been checked.");
+			return noteResult.toString();
+		}
+	}
+	if(operationName == "comm_reconcilecommunicationdelivery")
+	{
+		return standalone.comm_reconcileCommunicationDelivery(ifnull(operation.get("communicationId"),"").toString(),crmAPIRequest);
+	}
+	if(operationName == "servicepax_manage")
+	{
+		return standalone.servicePax_manage(ifnull(operation.get("serviceId"),"").toString(),ifnull(operation.get("changesJson"),"").toString(),ifnull(operation.get("expectedVersion"),"").toString(),operation.get("commit") == true,crmAPIRequest);
+	}
+	if(operationName == "booking_refunds_manage")
+	{
+		return standalone.booking_refunds_manage(ifnull(operation.get("requestBody"),"{}").toString(),crmAPIRequest);
+	}
+	if(operationName == "widget_workflowrecovery")
+	{
+		return standalone.widget_workflowrecovery(ifnull(operation.get("requestBody"),"{}").toString(),crmAPIRequest);
+	}
+	if(operationName == "ezus_syncbookingcontact")
+	{
+		wmAuth = standalone.widget_authorizeRequest(ifnull(crmAPIRequest,"{}"),"member").toMap();
+		if(wmAuth.get("success") != true)
+		{
+			return wmAuth.toString();
+		}
+		bookingId = ifnull(operation.get("bookingId"),"").toString();
+		contactId = ifnull(operation.get("contactId"),"").toString();
+		if(!bookingId.matches("^[0-9]+$") || !contactId.matches("^[0-9]+$"))
+		{
+			syncResult = {"error":true,"message":"Invalid booking or contact."};
+			return syncResult.toString();
+		}
+		booking = zoho.crm.getRecordById("Deals",bookingId.toLong());
+		contact = zoho.crm.getRecordById("Contacts",contactId.toLong());
+		if(ifnull(ifnull(booking.get("Contact_Name"),Map()).get("id"),"").toString() != contactId || ifnull(ifnull(booking.get("Account_Name"),Map()).get("id"),"").toString() == "" || ifnull(ifnull(booking.get("Account_Name"),Map()).get("id"),"").toString() != ifnull(ifnull(contact.get("Account_Name"),Map()).get("id"),"").toString())
+		{
+			syncResult = {"error":true,"message":"The booking contact or client changed. Reopen Create Ezus Project."};
+			return syncResult.toString();
+		}
+		if(contact.get("In_Ezus") == true)
+		{
+			syncResult = {"error":false,"message":"Contact is already synchronized with Ezus."};
+			return syncResult.toString();
+		}
+		return standalone.wmc_upsertcontactinezus(contactId.toLong());
+	}
+	if(operationName == "booking_createworkdrivefolder")
+	{
+		wmAuth = standalone.widget_authorizeRequest(ifnull(crmAPIRequest,"{}"),"member").toMap();
+		if(wmAuth.get("success") != true)
+		{
+			return wmAuth.toString();
+		}
+		bookingId = ifnull(operation.get("bookingId"),"").toString();
+		if(!bookingId.matches("^[0-9]+$"))
+		{
+			folderResult = {"error":true,"message":"Invalid booking."};
+			return folderResult.toString();
+		}
+		return standalone.createBookingWorkdriveFolder(bookingId,true,false);
+	}
+	if(operationName == "client_consortia_manage")
+	{
+		return standalone.client_consortia_manage(ifnull(operation.get("requestBody"),"{}").toString(),crmAPIRequest);
+	}
+	rejected = {"success":false,"error":true,"message":"Unsupported widget record operation."};
+	return rejected.toString();
+}
+res = Map();
+res.put("success",false);
+allowedActions = {"acquire","check","release","acquire_active","renew"};
+allowed = {"Deals","Booking_Services","Communications","Card_Purchases","Prepayments","Prepayment_Requests","Tasks"};
+action = ifnull(action,"").trim();
+moduleApiName = ifnull(moduleApiName,"").trim();
+recordId = ifnull(recordId,"").trim();
+leaseToken = ifnull(leaseToken,"").trim();
+leaseId = ifnull(leaseId,"").trim();
+if(!allowed.contains(moduleApiName) || !recordId.matches("^[0-9]+$") || !leaseToken.matches("^[A-Za-z0-9-]{32,100}$") || !allowedActions.contains(action))
+{
+	res.put("message","Invalid record editing lock request.");
+	return res.toString();
+}
+renewableAcquire = action == "acquire_active";
+if(renewableAcquire)
+{
+	action = "acquire";
+}
+resourceKey = moduleApiName + ":" + recordId;
+baseUrl = "https://www.zohoapis.eu/crm/v8/Widget_Record_Leases";
+try 
+{
+	// Identity is supplied by Zoho, never trusted from widget arguments.
+	if(ifnull(crmAPIRequest,"").trim() == "")
+	{
+		res.put("message","Zoho did not provide an authenticated user context.");
+		return res.toString();
+	}
+	context = crmAPIRequest.toMap();
+	actor = ifnull(context.get("user_info"),Map());
+	actorId = ifnull(actor.get("id"),"").toString().trim();
+	actorEmail = ifnull(actor.get("email"),"").toString().trim().toLowerCase();
+	if(!actorId.matches("^[0-9]+$") || actorEmail == "")
+	{
+		res.put("message","Zoho did not provide the authenticated user ID and email.");
+		return res.toString();
+	}
+	relationships = zoho.crm.searchRecords("User_Relationships","((User_ID:equals:" + actorId + ")or(Email:equals:" + actorEmail + "))",1,200);
+	knownProfiles = {"standard","sales standard","reservations standard","sales-res standard","finance standard","product standard","administrator","finance administrator","product administrator"};
+	matches = 0;
+	authorized = false;
+	for each  relationship in relationships
+	{
+		relationshipId = ifnull(relationship.get("User_ID"),"").toString().trim();
+		relationshipEmail = ifnull(relationship.get("Email"),"").toString().trim().toLowerCase();
+		if(relationshipId == actorId || relationshipEmail == actorEmail)
+		{
+			matches = matches + 1;
+			activeRelationship = ifnull(relationship.get("Status"),"").toString().trim().toLowerCase() == "active";
+			availableRelationship = ifnull(relationship.get("Record_Status__s"),"Available").toString().trim().toLowerCase() == "available";
+			authorized = relationshipId == actorId && relationshipEmail == actorEmail && activeRelationship && availableRelationship && knownProfiles.contains(ifnull(relationship.get("Profile"),"").toString().trim().toLowerCase());
+		}
+	}
+	if(matches != 1 || !authorized || relationships.size() >= 200)
+	{
+		res.put("message","Widget editing requires one active User Relationships record matching your authenticated user ID and email.");
+		return res.toString();
+	}
+	holderLabel = ifnull(actor.get("name"),actorEmail).toString();
+	lease = Map();
+	if(action == "acquire")
+	{
+		query = Map();
+		query.put("select_query","select id, Resource_Key, Lease_Token, Lease_Until, Holder_Label from Widget_Record_Leases where Resource_Key = '" + resourceKey + "' limit 2");
+		leaseLookup = invokeurl
+		[
+			url :"https://www.zohoapis.eu/crm/v8/coql"
+			type :POST
+			parameters:query.toString()
+			headers:{"Content-Type":"application/json"}
+			detailed:true
+			connection:"crm_oauth_connection"
+		];
+		if(leaseLookup.get("responseCode") == 200)
+		{
+			rows = leaseLookup.get("responseText").toString().toMap().get("data");
+			if(rows == null || rows.size() != 1)
+			{
+				res.put("message","Could not verify the record editing lock.");
+				return res.toString();
+			}
+			// Indexed lookup can briefly return a retired or expired snapshot.
+			// Verify the current row before deciding that another editor owns it.
+			for each  indexedLease in rows
+			{
+				freshLookup = invokeurl
+				[
+					url :baseUrl + "/" + indexedLease.get("id").toString()
+					type :GET
+					detailed:true
+					connection:"crm_oauth_connection"
+				];
+				if(freshLookup.get("responseCode") == 200)
+				{
+					freshRows = ifnull(freshLookup.get("responseText").toString().toMap().get("data"),List());
+					if(freshRows.size() != 1)
+					{
+						res.put("message","The current record editing lock could not be verified.");
+						return res.toString();
+					}
+					freshLease = freshRows.get(0);
+					if(ifnull(freshLease.get("Resource_Key"),"").toString() == resourceKey)
+					{
+						lease = freshLease;
+					}
+				}
+				else if(freshLookup.get("responseCode") != 204 && freshLookup.get("responseCode") != 404)
+				{
+					res.put("message","The current record editing lock could not be read.");
+					return res.toString();
+				}
+			}
+		}
+		else if(leaseLookup.get("responseCode") != 204)
+		{
+			res.put("message","Editing lock leaseLookup failed. No editing lock was confirmed.");
+			return res.toString();
+		}
+	}
+	else
+	{
+		if(!leaseId.matches("^[0-9]+$"))
+		{
+			res.put("message","The editing lock identity is missing. Reopen the editor.");
+			return res.toString();
+		}
+		leaseLookup = invokeurl
+		[
+			url :baseUrl + "/" + leaseId
+			type :GET
+			detailed:true
+			connection:"crm_oauth_connection"
+		];
+		if(action == "release" && (leaseLookup.get("responseCode") == 204 || leaseLookup.get("responseCode") == 404))
+		{
+			res.put("success",true);
+			return res.toString();
+		}
+		if(leaseLookup.get("responseCode") != 200)
+		{
+			res.put("message","The editing lock no longer exists or cannot be checked. Reopen the editor.");
+			return res.toString();
+		}
+		rows = leaseLookup.get("responseText").toString().toMap().get("data");
+		if(rows == null || rows.size() != 1)
+		{
+			res.put("message","The editing lock could not be verified.");
+			return res.toString();
+		}
+		lease = rows.get(0);
+	}
+	nowMs = zoho.currenttime.toLong();
+	if(!lease.isEmpty())
+	{
+		storedId = ifnull(lease.get("id"),"").toString();
+		storedToken = ifnull(lease.get("Lease_Token"),"").toString();
+		storedKey = ifnull(lease.get("Resource_Key"),"").toString();
+		untilMs = ifnull(lease.get("Lease_Until"),0).toLong();
+		if(action == "release" && storedKey == "" && storedToken == leaseToken && storedId == leaseId)
+		{
+			res.put("success",true);
+			return res.toString();
+		}
+		if(storedKey != resourceKey || storedId == "")
+		{
+			res.put("message","The editing lock does not match this record.");
+			return res.toString();
+		}
+		if(action != "acquire" && storedToken != leaseToken)
+		{
+			res.put("message","This editing lock belongs to another session.");
+			return res.toString();
+		}
+		version = ifnull(lease.get("Modified_Time"),"").toString();
+		if(version == "")
+		{
+			res.put("message","The editing lock version could not be verified. Keep your changes and reopen the editor.");
+			return res.toString();
+		}
+		if(action == "renew")
+		{
+			if(untilMs - nowMs < 15000)
+			{
+				res.put("lease_lost",true);
+				res.put("message","This editor lost its editing lock. Keep your text, then close and reopen the editor to load the current record before saving.");
+				return res.toString();
+			}
+			renewRecord = Map();
+			renewRecord.put("id",storedId);
+			renewRecord.put("Lease_Until",nowMs + 90000);
+			renewBody = Map();
+			renewBody.put("data",{renewRecord});
+			renewBody.put("trigger",List());
+			renewResult = invokeurl
+			[
+				url :baseUrl + "/" + storedId
+				type :PUT
+				parameters:renewBody.toString()
+				headers:{"Content-Type":"application/json","If-Unmodified-Since":version}
+				connection:"crm_oauth_connection"
+			];
+			renewRows = ifnull(renewResult.get("data"),List());
+			if(renewRows.size() != 1 || renewRows.get(0).get("code") != "SUCCESS" || ifnull(ifnull(renewRows.get(0).get("details"),Map()).get("id"),"").toString() != storedId)
+			{
+				res.put("lease_lost",true);
+				res.put("message","The editing lock renewal could not be confirmed. Keep your changes and reopen the editor before saving.");
+				return res.toString();
+			}
+			confirmed = zoho.crm.getRecordById("Widget_Record_Leases",storedId.toLong());
+			if(ifnull(confirmed.get("id"),"").toString() != storedId || ifnull(confirmed.get("Resource_Key"),"").toString() != resourceKey || ifnull(confirmed.get("Lease_Token"),"").toString() != leaseToken || ifnull(confirmed.get("Lease_Until"),0).toLong() < nowMs + 75000)
+			{
+				res.put("lease_lost",true);
+				res.put("message","The editing lock changed during renewal. Keep your changes and reopen the editor before saving.");
+				return res.toString();
+			}
+			res.put("success",true);
+			res.put("lease_id",storedId);
+			res.put("lease_until",confirmed.get("Lease_Until"));
+			return res.toString();
+		}
+		if(action == "release" || action == "acquire" && untilMs <= nowMs)
+		{
+			// Retire the unique key before soft deletion; recycled leases must not reserve it.
+			retiredRecord = Map();
+			retiredRecord.put("id",storedId);
+			retiredRecord.put("Resource_Key",null);
+			retiredBody = Map();
+			retiredBody.put("data",{retiredRecord});
+			retiredBody.put("trigger",List());
+			retired = invokeurl
+			[
+				url :baseUrl + "/" + storedId
+				type :PUT
+				parameters:retiredBody.toString()
+				headers:{"Content-Type":"application/json","If-Unmodified-Since":version}
+				connection:"crm_oauth_connection"
+			];
+			retiredRows = ifnull(retired.get("data"),List());
+			if(retiredRows.size() != 1 || retiredRows.get(0).get("code") != "SUCCESS" || ifnull(ifnull(retiredRows.get(0).get("details"),Map()).get("id"),"").toString() != storedId)
+			{
+				res.put("message","The editing lock could not be retired. Keep your changes and try again later.");
+				return res.toString();
+			}
+			deleted = invokeurl
+			[
+				url :baseUrl + "/" + storedId
+				type :DELETE
+				connection:"crm_oauth_connection"
+			];
+			deletedRows = ifnull(deleted.get("data"),List());
+			if(deletedRows.size() != 1 || deletedRows.get(0).get("code") != "SUCCESS" || ifnull(ifnull(deletedRows.get(0).get("details"),Map()).get("id"),"").toString() != storedId)
+			{
+				res.put("message","The editing lock release was not confirmed. It will expire automatically.");
+				return res.toString();
+			}
+			if(action == "release")
+			{
+				res.put("success",true);
+				return res.toString();
+			}
+			lease = Map();
+		}
+		else
+		{
+			if(storedToken != leaseToken)
+			{
+				res.put("locked",true);
+				res.put("message","This " + moduleApiName + " record (" + recordId + ") is being edited by " + ifnull(lease.get("Holder_Label"),"another user") + " in another editor or session. Other records can still be edited.");
+				res.put("holder",ifnull(lease.get("Holder_Label"),"another user"));
+				return res.toString();
+			}
+			if(untilMs - nowMs < 15000)
+			{
+				res.put("message","This editing lock has expired or is about to expire. Keep your changes and reopen the editor before saving.");
+				return res.toString();
+			}
+			res.put("success",true);
+			res.put("lease_id",storedId);
+			res.put("lease_until",untilMs);
+			return res.toString();
+		}
+	}
+	if(action != "acquire")
+	{
+		res.put("message","An active editing lock is required.");
+		return res.toString();
+	}
+	// Unique Resource_Key enforces one lock across users, devices and tabs.
+	// Legacy callers retain fixed expiry. Active editors renew with a versioned write.
+	record = Map();
+	record.put("Name",resourceKey);
+	record.put("Resource_Key",resourceKey);
+	record.put("Lease_Token",leaseToken);
+	durationMs = 1800000;
+	if(renewableAcquire)
+	{
+		durationMs = 90000;
+	}
+	record.put("Lease_Until",nowMs + durationMs);
+	holder = ifnull(holderLabel,"Widget user");
+	if(holder.length() > 100)
+	{
+		holder = holder.subString(0,100);
+	}
+	record.put("Holder_Label",holder);
+	body = Map();
+	body.put("data",{record});
+	body.put("trigger",List());
+	created = invokeurl
+	[
+		url :baseUrl
+		type :POST
+		parameters:body.toString()
+		headers:{"Content-Type":"application/json"}
+		connection:"crm_oauth_connection"
+	];
+	createdRows = ifnull(created.get("data"),List());
+	if(createdRows.size() != 1 || createdRows.get(0).get("code") != "SUCCESS" || ifnull(ifnull(createdRows.get(0).get("details"),Map()).get("id"),"").toString() == "")
+	{
+		res.put("message","Another session may already hold this record, or the lock response was lost. No editing lock was confirmed. Do not save until the lock can be verified.");
+		return res.toString();
+	}
+	newId = createdRows.get(0).get("details").get("id").toString();
+	res.put("success",true);
+	res.put("lease_id",newId);
+	res.put("lease_until",record.get("Lease_Until"));
+}
+catch (e)
+{
+	res.put("message","The record editing lock could not be confirmed. Keep your changes and reopen the editor. " + e.toString());
+}
+return res.toString();
+}

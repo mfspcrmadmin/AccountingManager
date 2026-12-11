@@ -1,0 +1,52 @@
+[
+  {
+    "kind": "status",
+    "module": "Supplier_Pay_Allocations",
+    "id": "616617000164356165",
+    "name": "PAY-20260708-160751 - TEST-ACC",
+    "description": "Invoice status copy",
+    "stored": "Received",
+    "expected": "Paid",
+    "currency": "EUR"
+  },
+  {
+    "kind": "amount",
+    "module": "Supplier_Invoices",
+    "id": "616617000164356150",
+    "name": "TEST-ACC",
+    "description": "Amount_Paid",
+    "stored": 59.59,
+    "expected": 79.59,
+    "currency": "EUR"
+  },
+  {
+    "kind": "amount",
+    "module": "Supplier_Settlements",
+    "id": "616617000161862518",
+    "name": "TEST2026-003-ODB057",
+    "description": "Total_Invoice",
+    "stored": 0,
+    "expected": 79.59,
+    "currency": "EUR"
+  },
+  {
+    "kind": "amount",
+    "module": "Supplier_Settlements",
+    "id": "616617000161862518",
+    "name": "TEST2026-003-ODB057",
+    "description": "Total_Paid",
+    "stored": 0,
+    "expected": 79.59,
+    "currency": "EUR"
+  },
+  {
+    "kind": "amount",
+    "module": "Supplier_Settlements",
+    "id": "616617000161862518",
+    "name": "TEST2026-003-ODB057",
+    "description": "Gross_Invoice_Amount",
+    "stored": 0,
+    "expected": 79.59,
+    "currency": "EUR"
+  }
+]

@@ -1,0 +1,214 @@
+string standalone.booking_refunds_manage(String requestBody, String crmAPIRequest)
+{
+result = {"success":false,"saved":false};
+leaseId = "";
+bookingId = "";
+leaseToken = "";
+try 
+{
+	auth = standalone.widget_authorizeRequest(ifnull(crmAPIRequest,"{}"),"member").toMap();
+	if(auth.get("success") != true)
+	{
+		return auth.toString();
+	}
+	request = requestBody.toMap();
+	bookingId = ifnull(request.get("bookingId"),"").toString();
+	action = ifnull(request.get("action"),"").toString();
+	actions = {"read","save"};
+	if(!bookingId.matches("^[0-9]+$") || !actions.contains(action))
+	{
+		throw "Invalid refund request.";
+	}
+	booking = zoho.crm.getRecordById("Deals",bookingId.toLong());
+	if(ifnull(booking.get("id"),"").toString() != bookingId)
+	{
+		throw "Booking is unavailable.";
+	}
+	financeProfiles = {"administrator","finance administrator","finance standard"};
+	canEdit = false;
+	if(financeProfiles.contains(auth.get("profile")) && booking.get("Currency") == "EUR" && booking.get("Closure_Status") != "Closure Completed")
+	{
+		canEdit = true;
+	}
+	if(action == "read")
+	{
+		result = standalone.booking_refunds_read(bookingId).toMap();
+		result.put("can_edit",canEdit);
+		return result.toString();
+	}
+	if(!canEdit)
+	{
+		throw "Refund review requires Finance access, an EUR Booking and an open trip closure.";
+	}
+	refundId = ifnull(request.get("refundId"),"").toString();
+	leaseToken = ifnull(request.get("leaseToken"),"").toString();
+	status = ifnull(request.get("status"),"").toString();
+	note = ifnull(request.get("note"),"").toString().trim();
+	statuses = {"PENDING","SUCCESS","FAILED"};
+	if(!refundId.matches("^[0-9]+$") || !leaseToken.matches("^[A-Za-z0-9-]{32,100}$") || !statuses.contains(status) || request.get("confirmed") != true || note == "" || note.length() > 1000)
+	{
+		throw "Confirm the provider status and amounts and enter a review note.";
+	}
+	expenseText = ifnull(request.get("expense"),"").toString();
+	finalText = ifnull(request.get("finalAmount"),"").toString();
+	if(!expenseText.matches("^[0-9]+(\\.[0-9]{1,2})?$") || expenseText.toDecimal() > 99999999.99)
+	{
+		throw "Invalid refund expense in EUR.";
+	}
+	if(status == "SUCCESS" && finalText == "" || finalText != "" && (!finalText.matches("^[0-9]+(\\.[0-9]{1,2})?$") || finalText.toDecimal() > 99999999.99))
+	{
+		throw "Confirm the final amount refunded to the client in EUR.";
+	}
+	lock = standalone.widget_recordLease("acquire_active","Deals",bookingId,leaseToken,"Refund review","",crmAPIRequest,"").toMap();
+	if(lock.get("success") != true)
+	{
+		return lock.toString();
+	}
+	leaseId = lock.get("lease_id").toString();
+	booking = zoho.crm.getRecordById("Deals",bookingId.toLong());
+	if(booking.get("Currency") != "EUR" || booking.get("Closure_Status") == "Closure Completed")
+	{
+		throw "Booking changed. Reopen the refund review.";
+	}
+	current = standalone.booking_refunds_read(bookingId).toMap();
+	if(current.get("success") != true || current.get("schema_ready") != true)
+	{
+		throw "Refund setup or complete Creator data is unavailable. No review was saved.";
+	}
+	row = Map();
+	for each  item in current.get("records")
+	{
+		if(item.get("ID").toString() == refundId)
+		{
+			row = item;
+		}
+	}
+	if(row.isEmpty())
+	{
+		throw "Refund does not belong to this Booking.";
+	}
+	expected = ifnull(request.get("expected"),"[]").toString().toJSONList();
+	keys = "ID,Booking_Id,Status,Final_Amount_Refunded,Refund_Fees_FX_Differences,Modified_Time,Refund_Review_History".toList(",");
+	if(expected.size() != keys.size())
+	{
+		throw "Reopen the refund review.";
+	}
+	index = 0;
+	for each  key in keys
+	{
+		if(ifnull(expected.get(index),"").toString() != ifnull(row.get(key),"").toString())
+		{
+			throw "Refund changed since it was opened. Refresh and review it again.";
+		}
+		index = index + 1;
+	}
+	history = ifnull(row.get("Refund_Review_History"),"").toString();
+	audit = {"at":zoho.currenttime.toString("yyyy-MM-dd'T'HH:mm:ssXXX"),"by":auth.get("actor").get("email"),"before":row,"status":status,"final_amount_eur":request.get("finalAmount"),"expense_eur":request.get("expense"),"note":note};
+	// Do not nest the prior history in each audit entry.
+	previous = Map();
+	for each  key in keys
+	{
+		if(key != "Refund_Review_History")
+		{
+			previous.put(key,row.get(key));
+		}
+	}
+	audit.put("before",previous);
+	history = history + "\n" + audit.toString();
+	if(history.length() > 60000)
+	{
+		throw "Refund review history is full. Contact Administration.";
+	}
+	update = {"Status":status,"Refund_Fees_FX_Differences":expenseText.toDecimal(),"Refund_Review_History":history};
+	update.put("Final_Amount_Refunded",request.get("finalAmount"));
+	payload = {"data":update,"skip_workflow":{"form_workflow","schedules"}};
+	checkedLock = standalone.widget_recordLease("check","Deals",bookingId,leaseToken,"",leaseId,crmAPIRequest,"").toMap();
+	if(checkedLock.get("success") != true)
+	{
+		throw "Booking editing lock expired. Refresh the refund review before saving.";
+	}
+	// Explicit reconciliation only: never invoke refund creation or notification workflows.
+	response = invokeurl
+	[
+		url :"https://www.zohoapis.eu/creator/v2.1/data/madeforspainandportugal/administration-manager/report/All_Refunds/" + refundId
+		type :PATCH
+		parameters:payload.toString()
+		headers:{"Content-Type":"application/json"}
+		connection:"administrationmanager"
+	];
+	if(response.get("code") != 3000)
+	{
+		throw "Creator did not confirm the review. Refresh before another save.";
+	}
+	result.put("saved",true);
+	fresh = standalone.booking_refunds_read(bookingId).toMap();
+	if(fresh.get("success") != true)
+	{
+		throw "Review saved in Creator; its Booking total could not be verified. Refresh before continuing.";
+	}
+	verified = false;
+	for each  item in fresh.get("records")
+	{
+		finalMatches = false;
+		if(finalText == "" && ifnull(item.get("Final_Amount_Refunded"),"").toString() == "")
+		{
+			finalMatches = true;
+		}
+		if(finalText != "" && item.get("Final_Amount_Refunded") != null && item.get("Final_Amount_Refunded").toString() != "" && item.get("Final_Amount_Refunded").toDecimal() == finalText.toDecimal())
+		{
+			finalMatches = true;
+		}
+		if(item.get("ID").toString() == refundId && item.get("Status") == status && item.get("Refund_Fees_FX_Differences") != null && item.get("Refund_Fees_FX_Differences").toDecimal() == expenseText.toDecimal() && item.get("Refund_Review_History") == history && finalMatches)
+		{
+			verified = true;
+		}
+	}
+	if(!verified)
+	{
+		throw "Creator review changed or could not be verified. Refresh before another save.";
+	}
+	// Rebuild from every line, including expenses incurred on failed refunds.
+	checkedLock = standalone.widget_recordLease("check","Deals",bookingId,leaseToken,"",leaseId,crmAPIRequest,"").toMap();
+	if(checkedLock.get("success") != true)
+	{
+		throw "Review saved in Creator, but its Booking lock expired. Refresh and reconcile before continuing.";
+	}
+	booking = zoho.crm.getRecordById("Deals",bookingId.toLong());
+	write = {"data":{{"id":bookingId,"Refund_Fees_FX_Differences":fresh.get("total_expense_eur")}},"trigger":List()};
+	synced = invokeurl
+	[
+		url :"https://www.zohoapis.eu/crm/v8/Deals/" + bookingId
+		type :PUT
+		parameters:write.toString()
+		headers:{"Content-Type":"application/json","If-Unmodified-Since":booking.get("Modified_Time").toString()}
+		connection:"crm_oauth_connection"
+	];
+	syncedRows = ifnull(synced.get("data"),List());
+	if(syncedRows.size() != 1 || syncedRows.get(0).get("code") != "SUCCESS")
+	{
+		throw "Review saved in Creator, but Booking total was not synchronized. Refresh and reconcile before continuing.";
+	}
+	confirmedBooking = zoho.crm.getRecordById("Deals",bookingId.toLong());
+	if(confirmedBooking.get("Refund_Fees_FX_Differences") == null || confirmedBooking.get("Refund_Fees_FX_Differences").toDecimal() != fresh.get("total_expense_eur").toDecimal())
+	{
+		throw "Booking expense total could not be confirmed. Refresh before continuing.";
+	}
+	result = fresh;
+	result.put("saved",true);
+	result.put("can_edit",true);
+}
+catch (e)
+{
+	result.put("success",false);
+	result.put("message",e.toString());
+}
+if(leaseId != "")
+{
+	released = standalone.widget_recordLease("release","Deals",bookingId,leaseToken,"",leaseId,crmAPIRequest,"").toMap();
+	if(released.get("success") != true)
+	{
+		result.put("lock_warning","The editing lock will expire automatically.");
+	}
+}
+return result.toString();
+}

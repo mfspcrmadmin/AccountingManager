@@ -14,6 +14,7 @@ function setup(status = 'Closure Pending', reviews = ['Pending review'], options
   const writes = [], pages = [];
   const success = { data: [{ code: 'SUCCESS' }] };
   const module = window.AccountingManagerApp.createBookingsModule({
+    recordClosureHistory: options.recordClosureHistory,
     reviewClosure: options.reviewClosure, verifyClosureReview: options.verifyClosureReview,
     MODULES: { bookings: 'Deals', settlements: 'Settlements', invoices:'Invoices' },
     FIELD_CANDIDATES: { booking: { closureStatus: ['Closure_Status'] }, settlement: { closureReviewStatus: ['Closure_Review_Status'] } },
@@ -288,4 +289,22 @@ test('explicit dialog exceptions are audited before closure; failed revalidation
       assert.equal(r.writes[1].data.Closure_Status,'Closure Completed');
     } else { assert.equal(r.writes.length,0); assert.match(r.state.bookingClosure.error,/changed/); }
   }
+});
+
+
+test('workspace history records only confirmed status transitions', async () => {
+  const calls = [];
+  const note = {Note_Title:'Trip closure status changed',Note_Content:'Closure Completed -> Closure Reopened'};
+  const f = setup('Closure Completed', ['Reviewed'], {recordClosureHistory:async(booking,before,after)=>{calls.push({id:booking.id,before,after});return note;}});
+  await f.action('reopen');
+  assert.deepEqual(calls,[{id:'b1',before:'Closure Completed',after:'Closure Reopened'}]);
+  assert.equal(f.state.bookingClosure.closureHistoryNotes[0],note);
+  assert.equal(f.state.bookingClosure.booking.Closure_Status,'Closure Reopened');
+});
+
+test('uncertain history write preserves confirmed status and reports the audit limitation', async () => {
+  const f = setup('Closure Completed', ['Reviewed'], {recordClosureHistory:async()=>{throw Error('Response lost');}});
+  await f.action('reopen');
+  assert.equal(f.state.bookingClosure.booking.Closure_Status,'Closure Reopened');
+  assert.match(f.state.bookingClosure.auditWarning,/status saved.*history note could not be confirmed/);
 });

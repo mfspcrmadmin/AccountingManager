@@ -4,7 +4,7 @@
   // Existing unique Registration_Key fields protect inserts even when the response is lost.
   ns.ensureQuickInvoiceRecord = async function (zoho, module, key, values) {
     var api = zoho.CRM.API;
-    var metadata = await zoho.CRM.META.getFields({ Entity: module });
+    var metadata = await (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, module) : zoho.CRM.META.getFields({ Entity: module }));
     var field = (metadata.fields || []).find(function (f) { return f.api_name === "Registration_Key"; });
     if (!field || !field.unique || !Object.keys(field.unique).length) { throw new Error("A unique Registration_Key is required in " + module + " before saving safely."); }
     if (!/^[a-zA-Z0-9_-]+$/.test(key)) { throw new Error("Invalid invoice recovery key."); }

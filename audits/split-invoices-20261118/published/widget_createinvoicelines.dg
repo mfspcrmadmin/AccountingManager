@@ -1,0 +1,175 @@
+string standalone.widget_createInvoiceLines(String invoiceId, String settlementId, String supplierId)
+{
+invoiceId = ifnull(invoiceId,"").trim();
+settlementId = ifnull(settlementId,"").trim();
+supplierId = ifnull(supplierId,"").trim();
+response = Map();
+response.put("success",false);
+if(invoiceId == "")
+{
+	response.put("message","Missing invoiceId.");
+	return response;
+}
+/*
+CONFIG
+*/
+INVOICE_MODULE = "Supplier_Invoices";
+INVOICE_NUMBER_FIELD = "Name";
+SERVICE_MODULE = "Booking_Services";
+LINE_MODULE = "Supplier_Invoice_Lines";
+LINE_INVOICE_LOOKUP = "Supplier_Invoice";
+LINE_SERVICE_LOOKUP = "Booking_Service";
+LINE_NAME_FIELD = "Name";
+LINE_DESCRIPTION_FIELD = "Description";
+LINE_AMOUNT_FIELD = "Amount";
+LINE_QUANTITY_FIELD = "Quantity";
+LINE_SUPPLIER_LOOKUP = "Supplier";
+LINE_SETTLEMENT_LOOKUP = "Supplier_Settlement";
+LINE_BOOKING_LOOKUP = "Booking";
+LINE_SERVICE_DATE_FIELD = "Service_Date";
+SERVICE_SETTLEMENT_LOOKUP = "Supplier_Settlement";
+SERVICE_DAYSEQ_FIELD = "Name";
+SERVICE_NAME_FIELD = "Product_Description";
+SERVICE_DESCRIPTION_FIELD = "Product_Description";
+SERVICE_AMOUNT_FIELD = "Total_Purchase_Price";
+SERVICE_BOOKING_REF_FIELD = "Booking_Reference";
+SERVICE_DATE_FIELD = "Service_Date";
+SERVICE_BOOKING_LOOKUP = "Booking";
+createdCount = 0;
+skippedCount = 0;
+errorMessages = List();
+existingServiceIds = List();
+invoiceRecord = zoho.crm.getRecordById(INVOICE_MODULE,invoiceId);
+if(invoiceRecord.isEmpty())
+{
+	response.put("message","Supplier invoice not found.");
+	return response;
+}
+invoiceRef = ifnull(invoiceRecord.get(INVOICE_NUMBER_FIELD),"");
+if(settlementId == "")
+{
+	settlementLookup = invoiceRecord.get("Supplier_Settlement");
+	if(settlementLookup != null)
+	{
+		settlementId = ifnull(settlementLookup.get("id"),"");
+	}
+}
+if(settlementId == "")
+{
+	response.put("message","Supplier invoice does not contain a Supplier_Settlement.");
+	return response;
+}
+existingLines = zoho.crm.searchRecords(LINE_MODULE,"(" + LINE_INVOICE_LOOKUP + ":equals:" + invoiceId + ")");
+if(existingLines != null)
+{
+	for each  existingLine in existingLines
+	{
+		serviceLookup = existingLine.get(LINE_SERVICE_LOOKUP);
+		if(serviceLookup != null && serviceLookup.get("id") != null)
+		{
+			existingServiceIds.add(serviceLookup.get("id").toString());
+		}
+	}
+}
+services = zoho.crm.searchRecords(SERVICE_MODULE,"(" + SERVICE_SETTLEMENT_LOOKUP + ":equals:" + settlementId + ")");
+if(services == null || services.isEmpty())
+{
+	response.put("success",true);
+	response.put("message","No booking services found for the selected supplier settlement.");
+	response.put("created_count",0);
+	response.put("skipped_count",0);
+	return response;
+}
+for each  service in services
+{
+	serviceId = ifnull(service.get("id"),"").toString();
+	if(serviceId == "")
+	{
+		skippedCount = skippedCount + 1;
+		continue;
+	}
+	if(existingServiceIds.contains(serviceId))
+	{
+		skippedCount = skippedCount + 1;
+		continue;
+	}
+	lineMap = Map();
+	lineMap.put(LINE_INVOICE_LOOKUP,{"id":invoiceId});
+	lineMap.put(LINE_SERVICE_LOOKUP,{"id":serviceId});
+	if(LINE_SETTLEMENT_LOOKUP != "")
+	{
+		lineMap.put(LINE_SETTLEMENT_LOOKUP,{"id":settlementId});
+	}
+	if(LINE_SUPPLIER_LOOKUP != "" && supplierId != "")
+	{
+		lineMap.put(LINE_SUPPLIER_LOOKUP,{"id":supplierId});
+	}
+	bookingLookup = service.get(SERVICE_BOOKING_LOOKUP);
+	if(LINE_BOOKING_LOOKUP != "" && bookingLookup != null && bookingLookup.get("id") != null)
+	{
+		lineMap.put(LINE_BOOKING_LOOKUP,{"id":bookingLookup.get("id")});
+	}
+	serviceName = ifnull(service.get(SERVICE_NAME_FIELD),"Service " + serviceId);
+	serviceDaySeq = ifnull(SERVICE_DAYSEQ_FIELD,"");
+	serviceDescription = ifnull(service.get(SERVICE_DESCRIPTION_FIELD),"");
+	serviceBookingRef = ifnull(service.get(SERVICE_BOOKING_REF_FIELD),"");
+	serviceAmount = ifnull(service.get(SERVICE_AMOUNT_FIELD),0);
+	serviceDate = ifnull(service.get(SERVICE_DATE_FIELD),"");
+	invoiceLineCode = invoiceRef + "-" + serviceId;
+	if(LINE_NAME_FIELD != "")
+	{
+		lineMap.put(LINE_NAME_FIELD,invoiceLineCode);
+	}
+	if(LINE_DESCRIPTION_FIELD != "")
+	{
+		descriptionValue = serviceDescription;
+		if(serviceBookingRef != "")
+		{
+			if(descriptionValue != "")
+			{
+				descriptionValue = descriptionValue + " | ";
+			}
+			descriptionValue = descriptionValue + "Booking ref: " + serviceBookingRef;
+		}
+		lineMap.put(LINE_DESCRIPTION_FIELD,descriptionValue);
+	}
+	if(LINE_AMOUNT_FIELD != "")
+	{
+		lineMap.put(LINE_AMOUNT_FIELD,serviceAmount);
+	}
+	if(LINE_QUANTITY_FIELD != "")
+	{
+		lineMap.put(LINE_QUANTITY_FIELD,1);
+	}
+	if(LINE_SERVICE_DATE_FIELD != "" && serviceDate != "")
+	{
+		lineMap.put(LINE_SERVICE_DATE_FIELD,serviceDate);
+	}
+	createResp = zoho.crm.createRecord(LINE_MODULE,lineMap);
+	if(createResp.get("id") != null)
+	{
+		createdCount = createdCount + 1;
+		existingServiceIds.add(serviceId);
+	}
+	else
+	{
+		skippedCount = skippedCount + 1;
+		errorMessages.add(createResp.toString());
+	}
+}
+message = createdCount.toString() + " invoice line(s) created";
+if(skippedCount > 0)
+{
+	message = message + ", " + skippedCount.toString() + " skipped";
+}
+if(!errorMessages.isEmpty())
+{
+	message = message + ". Review function logs for failed records.";
+}
+response.put("success",true);
+response.put("message",message);
+response.put("created_count",createdCount);
+response.put("skipped_count",skippedCount);
+response.put("settlement_id",settlementId);
+return response;
+}

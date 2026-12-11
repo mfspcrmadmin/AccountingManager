@@ -1,0 +1,3868 @@
+{
+  "date": "2026-10-26",
+  "payment": "PAY-20261026-111410",
+  "paymentId": "616617000175980092",
+  "operationKey": "ba2edc4b-f3cf-42f6-84ca-8e0dca0978e4",
+  "amount": 176992.8,
+  "allocationCount": 188,
+  "ordinaryInvoices": 187,
+  "creditNotes": 1,
+  "creditAmount": 100,
+  "settlementCount": 173,
+  "financialChecks": {
+    "allInvoicesPaid": true,
+    "allInvoicePaidAmountsEqualPayable": true,
+    "allSettlementsPaid": true,
+    "allSettlementPaidAmountsEqualInvoiceTotals": true,
+    "netAllocationsEqualPayment": true,
+    "linkedPrepaymentAllocations": 0,
+    "linkedCardPurchases": 0
+  },
+  "productionRecordsModified": false,
+  "rootCause": "The browser journal and original error are unavailable. The provided text is a generic recovery warning, not a CRM error. A reproducible code defect retains financial recovery after a failed display refresh.",
+  "changes": [
+    "Commit completed financial recovery before display refresh; refresh errors return confirmed success with a reload notice.",
+    "Persist phase and last failure and show them in Pending operations.",
+    "Completed journals retained by a storage cleanup failure resume cleanup without repeating financial writes."
+  ],
+  "limits": [
+    "Existing browser journal cannot be cleared remotely with the available connections.",
+    "Widget changes require publication.",
+    "The published settlement rebuild does not invoke the separately prepared syncSupplierServicePaymentStatus; source service status synchronization remains a separate pending deployment. No existing unpublished CRM function changes were activated."
+  ],
+  "tests": {
+    "focusedPassed": 57
+  },
+  "invoices": [
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 249,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606134-36.2026",
+        "id": "616617000175945186"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 249,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980095",
+      "Supplier_Invoice.Amount_Paid": 249
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 287,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607323-35.2026",
+        "id": "616617000175960145"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 287,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980097",
+      "Supplier_Invoice.Amount_Paid": 287
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 228,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257-31",
+        "id": "616617000175835082"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 228,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980099",
+      "Supplier_Invoice.Amount_Paid": 228
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 880,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257-2026/167",
+        "id": "616617000175334074"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 880,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980101",
+      "Supplier_Invoice.Amount_Paid": 880
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1440,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449-2026/171",
+        "id": "616617000175873107"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1440,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980103",
+      "Supplier_Invoice.Amount_Paid": 1440
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 880,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-2026/172",
+        "id": "616617000175955144"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 880,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980105",
+      "Supplier_Invoice.Amount_Paid": 880
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 300,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606129-7174",
+        "id": "616617000174223037"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 300,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980107",
+      "Supplier_Invoice.Amount_Paid": 300
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2856,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606137-M/86",
+        "id": "616617000175337031"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2856,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980109",
+      "Supplier_Invoice.Amount_Paid": 2856
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 740,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605093-M/84",
+        "id": "616617000175347007"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 740,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980111",
+      "Supplier_Invoice.Amount_Paid": 740
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 535,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606195-M/82",
+        "id": "616617000175347010"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 535,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980113",
+      "Supplier_Invoice.Amount_Paid": 535
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 315,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605054-M/90",
+        "id": "616617000175352013"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 315,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980115",
+      "Supplier_Invoice.Amount_Paid": 315
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 263,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606224-M/92",
+        "id": "616617000175400014"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 263,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980117",
+      "Supplier_Invoice.Amount_Paid": 263
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 630,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605026-M/80",
+        "id": "616617000175444018"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 630,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980119",
+      "Supplier_Invoice.Amount_Paid": 630
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 290,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP153002E- AR/1934",
+        "id": "616617000175622006"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 290,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980121",
+      "Supplier_Invoice.Amount_Paid": 290
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 520,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607403-AR/1932",
+        "id": "616617000175640002"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 520,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980123",
+      "Supplier_Invoice.Amount_Paid": 520
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2992,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-2446",
+        "id": "616617000175835035"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2992,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980125",
+      "Supplier_Invoice.Amount_Paid": 2992
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 3040,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609859-1020201/1962",
+        "id": "616617000175856149"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 3040,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980127",
+      "Supplier_Invoice.Amount_Paid": 3040
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 562,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606282-2026/53",
+        "id": "616617000175951122"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 562,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980129",
+      "Supplier_Invoice.Amount_Paid": 562
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 150,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606231-139426",
+        "id": "616617000175444091"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 150,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980131",
+      "Supplier_Invoice.Amount_Paid": 150
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 150,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606282-A/139873",
+        "id": "616617000175939034"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 150,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980133",
+      "Supplier_Invoice.Amount_Paid": 150
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 3132,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607354-167234",
+        "id": "616617000175955026"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 3132,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980135",
+      "Supplier_Invoice.Amount_Paid": 3132
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 284.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607496",
+        "id": "616617000175341008"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 284.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980137",
+      "Supplier_Invoice.Amount_Paid": 284.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 284.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607462",
+        "id": "616617000175413001"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 284.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980139",
+      "Supplier_Invoice.Amount_Paid": 284.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 434,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-2026/1116",
+        "id": "616617000175627001"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 434,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980141",
+      "Supplier_Invoice.Amount_Paid": 434
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1784,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396- 2026/1115",
+        "id": "616617000175619001"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1784,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980143",
+      "Supplier_Invoice.Amount_Paid": 1784
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1346.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449-2026/1114",
+        "id": "616617000175614001"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1346.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980145",
+      "Supplier_Invoice.Amount_Paid": 1346.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2075,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701- 2026/1120",
+        "id": "616617000175552011"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2075,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980147",
+      "Supplier_Invoice.Amount_Paid": 2075
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 150,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606236-2026/1094",
+        "id": "616617000175163257"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 150,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980149",
+      "Supplier_Invoice.Amount_Paid": 150
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 3353,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-2026/1095",
+        "id": "616617000175120235"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 3353,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980151",
+      "Supplier_Invoice.Amount_Paid": 3353
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1154,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606172-2026/1093",
+        "id": "616617000175119299"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1154,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980153",
+      "Supplier_Invoice.Amount_Paid": 1154
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1395,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-2026/1092",
+        "id": "616617000175106210"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1395,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980155",
+      "Supplier_Invoice.Amount_Paid": 1395
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 150,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607483- 2026/1084",
+        "id": "616617000174975081"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 150,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980157",
+      "Supplier_Invoice.Amount_Paid": 150
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 300,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607403- 2026/1075",
+        "id": "616617000174881018"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 300,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980159",
+      "Supplier_Invoice.Amount_Paid": 300
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 389,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605081-2026/1064",
+        "id": "616617000174615004"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 389,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980161",
+      "Supplier_Invoice.Amount_Paid": 389
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 151.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607405-2026/1070",
+        "id": "616617000174570007"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 151.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980163",
+      "Supplier_Invoice.Amount_Paid": 151.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 295,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608535-",
+        "id": "616617000174501006"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 295,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980165",
+      "Supplier_Invoice.Amount_Paid": 295
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 551.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606207-2026/1068",
+        "id": "616617000174509005"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 551.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980167",
+      "Supplier_Invoice.Amount_Paid": 551.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1560,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-2026/123",
+        "id": "616617000175867119"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1560,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980169",
+      "Supplier_Invoice.Amount_Paid": 1560
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 800,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-125",
+        "id": "616617000175945085"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 800,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980171",
+      "Supplier_Invoice.Amount_Paid": 800
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 650,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP151774E-2026/110",
+        "id": "616617000175960087"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 650,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980173",
+      "Supplier_Invoice.Amount_Paid": 650
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1351,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608635-835",
+        "id": "616617000175867102"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1351,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980175",
+      "Supplier_Invoice.Amount_Paid": 1351
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1275,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608635-839",
+        "id": "616617000175874064"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1275,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980177",
+      "Supplier_Invoice.Amount_Paid": 1275
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1701,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-836",
+        "id": "616617000175915081"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1701,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980179",
+      "Supplier_Invoice.Amount_Paid": 1701
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 405,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605054-LT01FT / 55",
+        "id": "616617000175915068"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 405,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980181",
+      "Supplier_Invoice.Amount_Paid": 405
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 351,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP151774E-LT01FT / 55",
+        "id": "616617000175939072"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 351,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980183",
+      "Supplier_Invoice.Amount_Paid": 351
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 405,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605026-LT01FT / 55",
+        "id": "616617000175948044"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 405,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980185",
+      "Supplier_Invoice.Amount_Paid": 405
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 405,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606199-LT01FT / 55",
+        "id": "616617000175948047"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 405,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980187",
+      "Supplier_Invoice.Amount_Paid": 405
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 611,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606135-6100008539",
+        "id": "616617000174569050"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 611,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980189",
+      "Supplier_Invoice.Amount_Paid": 611
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1105.6,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-6100008721",
+        "id": "616617000175347080"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1105.6,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980191",
+      "Supplier_Invoice.Amount_Paid": 1105.6
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1694.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-6100008664",
+        "id": "616617000175369061"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1694.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980193",
+      "Supplier_Invoice.Amount_Paid": 1694.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 3764.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606207-6100008412",
+        "id": "616617000175374076"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 3764.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980195",
+      "Supplier_Invoice.Amount_Paid": 3764.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1013.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607483-6100008627",
+        "id": "616617000175378111"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1013.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980197",
+      "Supplier_Invoice.Amount_Paid": 1013.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2259.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606172-6100008665",
+        "id": "616617000175413082"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2259.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980199",
+      "Supplier_Invoice.Amount_Paid": 2259.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 378.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608563-FR/138",
+        "id": "616617000175948040"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 378.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980201",
+      "Supplier_Invoice.Amount_Paid": 378.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 327.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605093-5260/26",
+        "id": "616617000175830172"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 327.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980203",
+      "Supplier_Invoice.Amount_Paid": 327.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 239.45,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606129-5261/26",
+        "id": "616617000176060049"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 239.45,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980205",
+      "Supplier_Invoice.Amount_Paid": 239.45
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 319.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608602-FR/47-48",
+        "id": "616617000175331008"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 319.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980207",
+      "Supplier_Invoice.Amount_Paid": 319.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 263,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607479-FR/49",
+        "id": "616617000175331017"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 263,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980209",
+      "Supplier_Invoice.Amount_Paid": 263
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 625.82,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607403-2026/93",
+        "id": "616617000174358018"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 625.82,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980211",
+      "Supplier_Invoice.Amount_Paid": 625.82
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 803.7,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606134-FA.2026/96",
+        "id": "616617000175915061"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 803.7,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980213",
+      "Supplier_Invoice.Amount_Paid": 803.7
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 341.95,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607323-FR/322",
+        "id": "616617000174763032"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 341.95,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980215",
+      "Supplier_Invoice.Amount_Paid": 341.95
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 564.6,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607457-FR/328",
+        "id": "616617000175337008"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 564.6,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980217",
+      "Supplier_Invoice.Amount_Paid": 564.6
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 327.22,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607347-FR/326",
+        "id": "616617000175374002"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 327.22,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980219",
+      "Supplier_Invoice.Amount_Paid": 327.22
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1140.94,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606172-FR/331",
+        "id": "616617000175867087"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1140.94,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980221",
+      "Supplier_Invoice.Amount_Paid": 1140.94
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 364.07,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-FR/332",
+        "id": "616617000175959075"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 364.07,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980223",
+      "Supplier_Invoice.Amount_Paid": 364.07
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 445,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609817-1FR/81",
+        "id": "616617000175032008"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 445,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980225",
+      "Supplier_Invoice.Amount_Paid": 445
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 369.08,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605041-FR/83",
+        "id": "616617000175856141"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 369.08,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980227",
+      "Supplier_Invoice.Amount_Paid": 369.08
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 388,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607523-FR/111",
+        "id": "616617000175332009"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 388,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980229",
+      "Supplier_Invoice.Amount_Paid": 388
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 312,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607503-FR/112",
+        "id": "616617000175342005"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 312,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980231",
+      "Supplier_Invoice.Amount_Paid": 312
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 468,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607405-FR/114",
+        "id": "616617000175421008"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 468,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980233",
+      "Supplier_Invoice.Amount_Paid": 468
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 277.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605081-FR903",
+        "id": "616617000175829081"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 277.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980235",
+      "Supplier_Invoice.Amount_Paid": 277.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 277.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-FR/906",
+        "id": "616617000175857097"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 277.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980237",
+      "Supplier_Invoice.Amount_Paid": 277.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 277.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606207-FR/905",
+        "id": "616617000175873089"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 277.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980239",
+      "Supplier_Invoice.Amount_Paid": 277.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 324.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-FR/909",
+        "id": "616617000175873092"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 324.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980241",
+      "Supplier_Invoice.Amount_Paid": 324.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 277.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-FR/907",
+        "id": "616617000175911071"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 277.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980243",
+      "Supplier_Invoice.Amount_Paid": 277.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 511.55,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605081-FR/114",
+        "id": "616617000175877088"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 511.55,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980245",
+      "Supplier_Invoice.Amount_Paid": 511.55
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 499.45,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606151-FR/113",
+        "id": "616617000175400079"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 499.45,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980247",
+      "Supplier_Invoice.Amount_Paid": 499.45
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 327,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FR/911",
+        "id": "616617000175915071"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 327,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980249",
+      "Supplier_Invoice.Amount_Paid": 327
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 277.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607323-FR/902",
+        "id": "616617000175948050"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 277.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980251",
+      "Supplier_Invoice.Amount_Paid": 277.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 277.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609817-FR/908",
+        "id": "616617000175977058"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 277.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980253",
+      "Supplier_Invoice.Amount_Paid": 277.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 288.17,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606151-FR/81",
+        "id": "616617000175339075"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 288.17,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980255",
+      "Supplier_Invoice.Amount_Paid": 288.17
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 269.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609791-FR/85",
+        "id": "616617000175369064"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 269.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980257",
+      "Supplier_Invoice.Amount_Paid": 269.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 507.7,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605070-FR/324",
+        "id": "616617000174767047"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 507.7,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980259",
+      "Supplier_Invoice.Amount_Paid": 507.7
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 831.95,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257-325",
+        "id": "616617000174857044"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 831.95,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980261",
+      "Supplier_Invoice.Amount_Paid": 831.95
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 500.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608535-FR322",
+        "id": "616617000174865065"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 500.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980263",
+      "Supplier_Invoice.Amount_Paid": 500.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 783.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449-FR/330",
+        "id": "616617000175911061"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 783.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980265",
+      "Supplier_Invoice.Amount_Paid": 783.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 519.3,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606211-28/2026",
+        "id": "616617000175911058"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 519.3,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980267",
+      "Supplier_Invoice.Amount_Paid": 519.3
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 278.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609791-FR/334",
+        "id": "616617000175951044"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 278.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980269",
+      "Supplier_Invoice.Amount_Paid": 278.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 4172.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606231-634",
+        "id": "616617000174569045"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 4172.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980271",
+      "Supplier_Invoice.Amount_Paid": 4172.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 4132.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607483-633",
+        "id": "616617000174575029"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 4132.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980273",
+      "Supplier_Invoice.Amount_Paid": 4132.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2571,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-632",
+        "id": "616617000174615032"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2571,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980275",
+      "Supplier_Invoice.Amount_Paid": 2571
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 568,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-1020201/638",
+        "id": "616617000175369058"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 568,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980277",
+      "Supplier_Invoice.Amount_Paid": 568
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1422.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606216-1020201/641",
+        "id": "616617000175420061"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1422.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980279",
+      "Supplier_Invoice.Amount_Paid": 1422.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1715.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-1020201/643",
+        "id": "616617000175433063"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1715.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980281",
+      "Supplier_Invoice.Amount_Paid": 1715.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 8810,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606282-1020201/645",
+        "id": "616617000175836105"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 8810,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980283",
+      "Supplier_Invoice.Amount_Paid": 8810
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 724.05,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606231",
+        "id": "616617000175445060"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 724.05,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980285",
+      "Supplier_Invoice.Amount_Paid": 724.05
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 400,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606142-1",
+        "id": "616617000175877107"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 400,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980287",
+      "Supplier_Invoice.Amount_Paid": 400
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 798,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605070-FT 1/690",
+        "id": "616617000175332071"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 798,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980289",
+      "Supplier_Invoice.Amount_Paid": 798
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 552,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606129-FT 1/682",
+        "id": "616617000175445057"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 552,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980291",
+      "Supplier_Invoice.Amount_Paid": 552
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 887,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-1/696",
+        "id": "616617000175960025"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 887,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980293",
+      "Supplier_Invoice.Amount_Paid": 887
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 338.9,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608635-FR/86",
+        "id": "616617000175341085"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 338.9,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980295",
+      "Supplier_Invoice.Amount_Paid": 338.9
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 707,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-2026/47",
+        "id": "616617000175323006"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 707,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980297",
+      "Supplier_Invoice.Amount_Paid": 707
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 587,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606172-2026/45",
+        "id": "616617000175416004"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 587,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980299",
+      "Supplier_Invoice.Amount_Paid": 587
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 587,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-2026/48",
+        "id": "616617000175421001"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 587,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980301",
+      "Supplier_Invoice.Amount_Paid": 587
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 607,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607403-1489",
+        "id": "616617000175947059"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 607,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980303",
+      "Supplier_Invoice.Amount_Paid": 607
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 334.45,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-FT/43",
+        "id": "616617000175338006"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 334.45,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980305",
+      "Supplier_Invoice.Amount_Paid": 334.45
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 792.05,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT/41",
+        "id": "616617000175338009"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 792.05,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980307",
+      "Supplier_Invoice.Amount_Paid": 792.05
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 295.42,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-FR/44",
+        "id": "616617000175400006"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 295.42,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980309",
+      "Supplier_Invoice.Amount_Paid": 295.42
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 322.75,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606151-34/2026",
+        "id": "616617000175338072"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 322.75,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980311",
+      "Supplier_Invoice.Amount_Paid": 322.75
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 411.9,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608563-33/2026",
+        "id": "616617000175339071"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 411.9,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980313",
+      "Supplier_Invoice.Amount_Paid": 411.9
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 339.85,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605093-36/2026",
+        "id": "616617000175856090"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 339.85,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980315",
+      "Supplier_Invoice.Amount_Paid": 339.85
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 317,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608635-2026",
+        "id": "616617000175867105"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 317,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980317",
+      "Supplier_Invoice.Amount_Paid": 317
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 354,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607515-98SECEVE26/4129",
+        "id": "616617000175413127"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 354,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980319",
+      "Supplier_Invoice.Amount_Paid": 354
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1393.6,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606297-4100107266",
+        "id": "616617000175955056"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1393.6,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980321",
+      "Supplier_Invoice.Amount_Paid": 1393.6
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1777.6,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606297-4100107265",
+        "id": "616617000175959082"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1777.6,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980323",
+      "Supplier_Invoice.Amount_Paid": 1777.6
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1677.6,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607405-2026",
+        "id": "616617000174614048"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1677.6,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980325",
+      "Supplier_Invoice.Amount_Paid": 1677.6
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1373.6,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605070-2036",
+        "id": "616617000174616031"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1373.6,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980327",
+      "Supplier_Invoice.Amount_Paid": 1373.6
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1188,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-FT203H040/2053",
+        "id": "616617000175325041"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1188,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980329",
+      "Supplier_Invoice.Amount_Paid": 1188
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 427.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605070-FT203H040/2062",
+        "id": "616617000175341082"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 427.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980331",
+      "Supplier_Invoice.Amount_Paid": 427.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1355.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688- FT203H040/2076",
+        "id": "616617000175835075"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1355.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980333",
+      "Supplier_Invoice.Amount_Paid": 1355.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1767.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT203H040/2082",
+        "id": "616617000175874059"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1767.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980335",
+      "Supplier_Invoice.Amount_Paid": 1767.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1324.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP151774E-FT203H040/1972",
+        "id": "616617000175939081"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1324.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980337",
+      "Supplier_Invoice.Amount_Paid": 1324.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 900,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449-FT203H040/2085",
+        "id": "616617000175954061"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 900,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980339",
+      "Supplier_Invoice.Amount_Paid": 900
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1767.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT203H040/2083",
+        "id": "616617000175961053"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1767.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980341",
+      "Supplier_Invoice.Amount_Paid": 1767.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1767.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT203H040/2084",
+        "id": "616617000175977049"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1767.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980343",
+      "Supplier_Invoice.Amount_Paid": 1767.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 3332,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606129-FT LIS/14481",
+        "id": "616617000175835032"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 3332,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980345",
+      "Supplier_Invoice.Amount_Paid": 3332
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 490,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606297-2651/000022",
+        "id": "616617000175931195"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 490,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980347",
+      "Supplier_Invoice.Amount_Paid": 490
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1293,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606207-7292",
+        "id": "616617000175425041"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1293,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980349",
+      "Supplier_Invoice.Amount_Paid": 1293
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 516.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609817-7362",
+        "id": "616617000175369078"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 516.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980351",
+      "Supplier_Invoice.Amount_Paid": 516.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 487.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609849-7454",
+        "id": "616617000175955138"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 487.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980353",
+      "Supplier_Invoice.Amount_Paid": 487.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 282,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607344-M/106",
+        "id": "616617000175830222"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 282,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980355",
+      "Supplier_Invoice.Amount_Paid": 282
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2437.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606297-FT vTRL/174221",
+        "id": "616617000175867090"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2437.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980357",
+      "Supplier_Invoice.Amount_Paid": 2437.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1599.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607405-1975",
+        "id": "616617000174572028"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1599.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980359",
+      "Supplier_Invoice.Amount_Paid": 1599.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 900.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-FT204H020/2004",
+        "id": "616617000175134203"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 900.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980361",
+      "Supplier_Invoice.Amount_Paid": 900.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1718.1,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609859-FT204H020/1999",
+        "id": "616617000175948007"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1718.1,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980363",
+      "Supplier_Invoice.Amount_Paid": 1718.1
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1512.8,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449-FT204H020/1996",
+        "id": "616617000175873018"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1512.8,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980365",
+      "Supplier_Invoice.Amount_Paid": 1512.8
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1462.2,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT204H020/1984",
+        "id": "616617000175445054"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1462.2,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980367",
+      "Supplier_Invoice.Amount_Paid": 1462.2
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1492,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT204H020/1978",
+        "id": "616617000175340117"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1492,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980369",
+      "Supplier_Invoice.Amount_Paid": 1492
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1462.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-FT204H020/1981",
+        "id": "616617000175378107"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1462.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980371",
+      "Supplier_Invoice.Amount_Paid": 1462.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1462.4,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688- FT204H020/1983",
+        "id": "616617000175433059"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1462.4,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980373",
+      "Supplier_Invoice.Amount_Paid": 1462.4
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2024,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607498-FT9_560",
+        "id": "616617000175352088"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2024,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980375",
+      "Supplier_Invoice.Amount_Paid": 2024
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 631.99,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607405- 2026/703",
+        "id": "616617000174333067"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 631.99,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980377",
+      "Supplier_Invoice.Amount_Paid": 631.99
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 127.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605058-2026/702",
+        "id": "616617000174356047"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 127.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980379",
+      "Supplier_Invoice.Amount_Paid": 127.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 935,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609782-2026/707",
+        "id": "616617000174508004"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 935,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980382",
+      "Supplier_Invoice.Amount_Paid": 935
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1304,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607403- 2026/710",
+        "id": "616617000174570010"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1304,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980384",
+      "Supplier_Invoice.Amount_Paid": 1304
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2836.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606207-2026/714",
+        "id": "616617000174574004"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2836.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980387",
+      "Supplier_Invoice.Amount_Paid": 2836.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 601.49,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP152295E-2026/713",
+        "id": "616617000174604003"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 601.49,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980389",
+      "Supplier_Invoice.Amount_Paid": 601.49
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 610.99,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605070- 2026/720",
+        "id": "616617000174784043"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 610.99,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980391",
+      "Supplier_Invoice.Amount_Paid": 610.99
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1260,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607483-2026/727",
+        "id": "616617000174793084"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1260,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980393",
+      "Supplier_Invoice.Amount_Paid": 1260
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 236.99,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609719-2026/721",
+        "id": "616617000174865013"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 236.99,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980395",
+      "Supplier_Invoice.Amount_Paid": 236.99
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 292,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607457- 2026/726",
+        "id": "616617000174865094"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 292,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980397",
+      "Supplier_Invoice.Amount_Paid": 292
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 204,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606157-2026/722",
+        "id": "616617000174866013"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 204,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980399",
+      "Supplier_Invoice.Amount_Paid": 204
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1546.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607347-2026/719",
+        "id": "616617000174881026"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1546.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980401",
+      "Supplier_Invoice.Amount_Paid": 1546.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1377.49,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609817-2026/733",
+        "id": "616617000175123078"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1377.49,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980403",
+      "Supplier_Invoice.Amount_Paid": 1377.49
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 195.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607398-2026/716",
+        "id": "616617000175139038"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 195.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980405",
+      "Supplier_Invoice.Amount_Paid": 195.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1447.49,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606129-2026/734",
+        "id": "616617000175139109"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1447.49,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980407",
+      "Supplier_Invoice.Amount_Paid": 1447.49
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 584,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607503- 2026/706",
+        "id": "616617000175149029"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 584,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980409",
+      "Supplier_Invoice.Amount_Paid": 584
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 490.49,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606134-2026/731",
+        "id": "616617000175196104"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 490.49,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980411",
+      "Supplier_Invoice.Amount_Paid": 490.49
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1252.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606257- 2026/736",
+        "id": "616617000175199114"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1252.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980413",
+      "Supplier_Invoice.Amount_Paid": 1252.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 303.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606172-2026/745",
+        "id": "616617000175337085"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 303.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980415",
+      "Supplier_Invoice.Amount_Paid": 303.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 836,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607449- 2026/752",
+        "id": "616617000175611013"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 836,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980417",
+      "Supplier_Invoice.Amount_Paid": 836
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1047,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608688-2026/749",
+        "id": "616617000175627004"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1047,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980419",
+      "Supplier_Invoice.Amount_Paid": 1047
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 748,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608648-2026/755",
+        "id": "616617000175629006"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 748,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980421",
+      "Supplier_Invoice.Amount_Paid": 748
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 980.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-2026/750",
+        "id": "616617000175640007"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 980.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980423",
+      "Supplier_Invoice.Amount_Paid": 980.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 787.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606236-2026/753",
+        "id": "616617000175645017"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 787.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980425",
+      "Supplier_Invoice.Amount_Paid": 787.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1726,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606231-2026/760",
+        "id": "616617000175827047"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1726,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980427",
+      "Supplier_Invoice.Amount_Paid": 1726
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 935,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607396-2026/761",
+        "id": "616617000175829075"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 935,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980429",
+      "Supplier_Invoice.Amount_Paid": 935
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 750.99,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607515-2026/768",
+        "id": "616617000175873143"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 750.99,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980431",
+      "Supplier_Invoice.Amount_Paid": 750.99
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 535.49,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607404-2026/757",
+        "id": "616617000175877042"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 535.49,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980433",
+      "Supplier_Invoice.Amount_Paid": 535.49
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 980.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607496- 2026/758",
+        "id": "616617000175877046"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 980.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980435",
+      "Supplier_Invoice.Amount_Paid": 980.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1542.99,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107- 2026/759",
+        "id": "616617000175877091"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1542.99,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980437",
+      "Supplier_Invoice.Amount_Paid": 1542.99
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 1398.98,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606282-2026/769",
+        "id": "616617000175915143"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 1398.98,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980439",
+      "Supplier_Invoice.Amount_Paid": 1398.98
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 2014.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606297- 2026/764",
+        "id": "616617000175955128"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 2014.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980441",
+      "Supplier_Invoice.Amount_Paid": 2014.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 625,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605080-6698",
+        "id": "616617000175120149"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 625,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980443",
+      "Supplier_Invoice.Amount_Paid": 625
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 350,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-7237",
+        "id": "616617000175331054"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 350,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980445",
+      "Supplier_Invoice.Amount_Paid": 350
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 626.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607398-7263",
+        "id": "616617000175323106"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 626.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980447",
+      "Supplier_Invoice.Amount_Paid": 626.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 390,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606129-7271",
+        "id": "616617000175352082"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 390,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980449",
+      "Supplier_Invoice.Amount_Paid": 390
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 390,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2609817-7275",
+        "id": "616617000175374073"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 390,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980451",
+      "Supplier_Invoice.Amount_Paid": 390
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 450,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607462-7328",
+        "id": "616617000175433069"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 450,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980453",
+      "Supplier_Invoice.Amount_Paid": 450
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 455,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606107-7353",
+        "id": "616617000175416059"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 455,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980455",
+      "Supplier_Invoice.Amount_Paid": 455
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 350,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606282-7373",
+        "id": "616617000175334084"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 350,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980457",
+      "Supplier_Invoice.Amount_Paid": 350
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 325,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2608701-7416",
+        "id": "616617000175323123"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 325,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980459",
+      "Supplier_Invoice.Amount_Paid": 325
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 375,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607496-7302",
+        "id": "616617000175433066"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 375,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980461",
+      "Supplier_Invoice.Amount_Paid": 375
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 375,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607496-7438",
+        "id": "616617000175837094"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 375,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980463",
+      "Supplier_Invoice.Amount_Paid": 375
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 390,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2606282-7466",
+        "id": "616617000175955141"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 390,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980465",
+      "Supplier_Invoice.Amount_Paid": 390
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 357.5,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2607375-7462",
+        "id": "616617000175877164"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 357.5,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980467",
+      "Supplier_Invoice.Amount_Paid": 357.5
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Final Invoice",
+      "Allocated_Amount": 300,
+      "Supplier_Invoice": {
+        "name": "INV-MFSP2605041-7429",
+        "id": "616617000175960022"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 300,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Outbound Payment",
+      "id": "616617000175980469",
+      "Supplier_Invoice.Amount_Paid": 300
+    },
+    {
+      "Supplier_Invoice.Invoice_Type": "Credit Note",
+      "Allocated_Amount": 100,
+      "Supplier_Invoice": {
+        "name": "2026/5",
+        "id": "616617000175986061"
+      },
+      "Supplier_Invoice.Total_Payable_Amount": 100,
+      "Supplier_Invoice.Status": "Paid",
+      "Movement_Type": "Supplier Refund",
+      "id": "616617000175980471",
+      "Supplier_Invoice.Amount_Paid": 100
+    }
+  ],
+  "settlements": [
+    {
+      "Total_Paid": 740,
+      "Modified_Time": "2026-10-26T11:27:35+01:00",
+      "Total_Invoice": 740,
+      "Admin_Status": "Paid",
+      "id": "616617000160876716",
+      "Name": "MFSP2605093-ALLI4D"
+    },
+    {
+      "Total_Paid": 389,
+      "Modified_Time": "2026-10-26T11:27:55+01:00",
+      "Total_Invoice": 389,
+      "Admin_Status": "Paid",
+      "id": "616617000161113181",
+      "Name": "MFSP2605081-CLEVER"
+    },
+    {
+      "Total_Paid": 1470,
+      "Modified_Time": "2026-10-26T11:27:33+01:00",
+      "Total_Invoice": 1470,
+      "Admin_Status": "Paid",
+      "id": "616617000161242098",
+      "Name": "MFSP2606129-ALGABB"
+    },
+    {
+      "Total_Paid": 611,
+      "Modified_Time": "2026-10-26T11:28:06+01:00",
+      "Total_Invoice": 611,
+      "Admin_Status": "Paid",
+      "id": "616617000161246059",
+      "Name": "MFSP2606135-LEMONU"
+    },
+    {
+      "Total_Paid": 2856,
+      "Modified_Time": "2026-10-26T11:27:34+01:00",
+      "Total_Invoice": 2856,
+      "Admin_Status": "Paid",
+      "id": "616617000161516168",
+      "Name": "MFSP2606137-ALLI4D"
+    },
+    {
+      "Total_Paid": 405,
+      "Modified_Time": "2026-10-26T11:28:04+01:00",
+      "Total_Invoice": 405,
+      "Admin_Status": "Paid",
+      "id": "616617000161545315",
+      "Name": "MFSP2605026-GRAHAM"
+    },
+    {
+      "Total_Paid": 630,
+      "Modified_Time": "2026-10-26T11:27:38+01:00",
+      "Total_Invoice": 630,
+      "Admin_Status": "Paid",
+      "id": "616617000161545329",
+      "Name": "MFSP2605026-ALLI4D"
+    },
+    {
+      "Total_Paid": 535,
+      "Modified_Time": "2026-10-26T11:27:36+01:00",
+      "Total_Invoice": 535,
+      "Admin_Status": "Paid",
+      "id": "616617000161807713",
+      "Name": "MFSP2606195-ALLI4D"
+    },
+    {
+      "Total_Paid": 239.45,
+      "Modified_Time": "2026-10-26T11:28:12+01:00",
+      "Total_Invoice": 239.45,
+      "Admin_Status": "Paid",
+      "id": "616617000162628003",
+      "Name": "MFSP2606129-LIS021"
+    },
+    {
+      "Total_Paid": 405,
+      "Modified_Time": "2026-10-26T11:28:05+01:00",
+      "Total_Invoice": 405,
+      "Admin_Status": "Paid",
+      "id": "616617000162771236",
+      "Name": "MFSP2606199-GRAHAM"
+    },
+    {
+      "Total_Paid": 2259.2,
+      "Modified_Time": "2026-10-26T11:28:10+01:00",
+      "Total_Invoice": 2259.2,
+      "Admin_Status": "Paid",
+      "id": "616617000162821328",
+      "Name": "MFSP2606172-LEMONU"
+    },
+    {
+      "Total_Paid": 1154,
+      "Modified_Time": "2026-10-26T11:27:52+01:00",
+      "Total_Invoice": 1154,
+      "Admin_Status": "Paid",
+      "id": "616617000162821337",
+      "Name": "MFSP2606172-CLEVER"
+    },
+    {
+      "Total_Paid": 1694.4,
+      "Modified_Time": "2026-10-26T11:28:07+01:00",
+      "Total_Invoice": 1694.4,
+      "Admin_Status": "Paid",
+      "id": "616617000163350069",
+      "Name": "MFSP2606107-LEMONU"
+    },
+    {
+      "Total_Paid": 1395,
+      "Modified_Time": "2026-10-26T11:27:53+01:00",
+      "Total_Invoice": 1395,
+      "Admin_Status": "Paid",
+      "id": "616617000163350076",
+      "Name": "MFSP2606107-CLEVER"
+    },
+    {
+      "Total_Paid": 4172.8,
+      "Modified_Time": "2026-10-26T11:28:37+01:00",
+      "Total_Invoice": 4172.8,
+      "Admin_Status": "Paid",
+      "id": "616617000163380170",
+      "Name": "MFSP2606231-LUDOVI"
+    },
+    {
+      "Total_Paid": 150,
+      "Modified_Time": "2026-10-26T11:27:43+01:00",
+      "Total_Invoice": 150,
+      "Admin_Status": "Paid",
+      "id": "616617000163380174",
+      "Name": "MFSP2606231-BINHOB"
+    },
+    {
+      "Total_Paid": 880,
+      "Modified_Time": "2026-10-26T11:27:30+01:00",
+      "Total_Invoice": 880,
+      "Admin_Status": "Paid",
+      "id": "616617000163442069",
+      "Name": "MFSP2606257-ALGABB"
+    },
+    {
+      "Total_Paid": 315,
+      "Modified_Time": "2026-10-26T11:27:37+01:00",
+      "Total_Invoice": 315,
+      "Admin_Status": "Paid",
+      "id": "616617000163537199",
+      "Name": "MFSP2605054-ALLI4D"
+    },
+    {
+      "Total_Paid": 405,
+      "Modified_Time": "2026-10-26T11:28:03+01:00",
+      "Total_Invoice": 405,
+      "Admin_Status": "Paid",
+      "id": "616617000163537211",
+      "Name": "MFSP2605054-GRAHAM"
+    },
+    {
+      "Total_Paid": 507.7,
+      "Modified_Time": "2026-10-26T11:28:32+01:00",
+      "Total_Invoice": 507.7,
+      "Admin_Status": "Paid",
+      "id": "616617000163927055",
+      "Name": "MFSP2605070-LIS192"
+    },
+    {
+      "Total_Paid": 150,
+      "Modified_Time": "2026-10-26T11:27:50+01:00",
+      "Total_Invoice": 150,
+      "Admin_Status": "Paid",
+      "id": "616617000164015017",
+      "Name": "MFSP2606236-CLEVER"
+    },
+    {
+      "Total_Paid": 551.5,
+      "Modified_Time": "2026-10-26T11:27:57+01:00",
+      "Total_Invoice": 551.5,
+      "Admin_Status": "Paid",
+      "id": "616617000164235251",
+      "Name": "MFSP2606207-CLEVER"
+    },
+    {
+      "Total_Paid": 3764.8,
+      "Modified_Time": "2026-10-26T11:28:08+01:00",
+      "Total_Invoice": 3764.8,
+      "Admin_Status": "Paid",
+      "id": "616617000164235260",
+      "Name": "MFSP2606207-LEMONU"
+    },
+    {
+      "Total_Paid": 1140.94,
+      "Modified_Time": "2026-10-26T11:28:17+01:00",
+      "Total_Invoice": 1140.94,
+      "Admin_Status": "Paid",
+      "id": "616617000164629297",
+      "Name": "MFSP2606172-LIS108"
+    },
+    {
+      "Total_Paid": 562,
+      "Modified_Time": "2026-10-26T11:27:43+01:00",
+      "Total_Invoice": 562,
+      "Admin_Status": "Paid",
+      "id": "616617000164818126",
+      "Name": "MFSP2606282-BIKEPA"
+    },
+    {
+      "Total_Paid": 150,
+      "Modified_Time": "2026-10-26T11:27:44+01:00",
+      "Total_Invoice": 150,
+      "Admin_Status": "Paid",
+      "id": "616617000164818131",
+      "Name": "MFSP2606282-BINHOB"
+    },
+    {
+      "Total_Paid": 520,
+      "Modified_Time": "2026-10-26T11:27:40+01:00",
+      "Total_Invoice": 520,
+      "Admin_Status": "Paid",
+      "id": "616617000164851074",
+      "Name": "MFSP2607403-ARLIND"
+    },
+    {
+      "Total_Paid": 550,
+      "Modified_Time": "2026-10-26T11:28:00+01:00",
+      "Total_Invoice": 550,
+      "Admin_Status": "Paid",
+      "id": "616617000164982047",
+      "Name": "MFSP151774E-DOUROV"
+    },
+    {
+      "Total_Paid": 351,
+      "Modified_Time": "2026-10-26T11:28:03+01:00",
+      "Total_Invoice": 351,
+      "Admin_Status": "Paid",
+      "id": "616617000164982049",
+      "Name": "MFSP151774E-GRAHAM"
+    },
+    {
+      "Total_Paid": 263,
+      "Modified_Time": "2026-10-26T11:27:37+01:00",
+      "Total_Invoice": 263,
+      "Admin_Status": "Paid",
+      "id": "616617000165328012",
+      "Name": "MFSP2606224-ALLI4D"
+    },
+    {
+      "Total_Paid": 1346.5,
+      "Modified_Time": "2026-10-26T11:27:49+01:00",
+      "Total_Invoice": 1346.5,
+      "Admin_Status": "Paid",
+      "id": "616617000165671222",
+      "Name": "MFSP2607449-CLEVER"
+    },
+    {
+      "Total_Paid": 880,
+      "Modified_Time": "2026-10-26T11:27:32+01:00",
+      "Total_Invoice": 880,
+      "Admin_Status": "Paid",
+      "id": "616617000165873102",
+      "Name": "MFSP2607396-ALGABB"
+    },
+    {
+      "Total_Paid": 1784,
+      "Modified_Time": "2026-10-26T11:27:48+01:00",
+      "Total_Invoice": 1784,
+      "Admin_Status": "Paid",
+      "id": "616617000165873111",
+      "Name": "MFSP2607396-CLEVER"
+    },
+    {
+      "Total_Paid": 1105.6,
+      "Modified_Time": "2026-10-26T11:28:06+01:00",
+      "Total_Invoice": 1105.6,
+      "Admin_Status": "Paid",
+      "id": "616617000165873122",
+      "Name": "MFSP2607396-LEMONU"
+    },
+    {
+      "Total_Paid": 300,
+      "Modified_Time": "2026-10-26T11:27:54+01:00",
+      "Total_Invoice": 300,
+      "Admin_Status": "Paid",
+      "id": "616617000166120132",
+      "Name": "MFSP2607403-CLEVER"
+    },
+    {
+      "Total_Paid": 150,
+      "Modified_Time": "2026-10-26T11:27:54+01:00",
+      "Total_Invoice": 150,
+      "Admin_Status": "Paid",
+      "id": "616617000166423051",
+      "Name": "MFSP2607483-CLEVER"
+    },
+    {
+      "Total_Paid": 1013.2,
+      "Modified_Time": "2026-10-26T11:28:09+01:00",
+      "Total_Invoice": 1013.2,
+      "Admin_Status": "Paid",
+      "id": "616617000166423052",
+      "Name": "MFSP2607483-LEMONU"
+    },
+    {
+      "Total_Paid": 4132.8,
+      "Modified_Time": "2026-10-26T11:28:38+01:00",
+      "Total_Invoice": 4132.8,
+      "Admin_Status": "Paid",
+      "id": "616617000166423070",
+      "Name": "MFSP2607483-LUDOVI"
+    },
+    {
+      "Total_Paid": 564.6,
+      "Modified_Time": "2026-10-26T11:28:16+01:00",
+      "Total_Invoice": 564.6,
+      "Admin_Status": "Paid",
+      "id": "616617000166554100",
+      "Name": "MFSP2607457-LIS108"
+    },
+    {
+      "Total_Paid": 287,
+      "Modified_Time": "2026-10-26T11:27:28+01:00",
+      "Total_Invoice": 287,
+      "Admin_Status": "Paid",
+      "id": "616617000167093050",
+      "Name": "MFSP2607323-ALE003"
+    },
+    {
+      "Total_Paid": 341.95,
+      "Modified_Time": "2026-10-26T11:28:15+01:00",
+      "Total_Invoice": 341.95,
+      "Admin_Status": "Paid",
+      "id": "616617000167093051",
+      "Name": "MFSP2607323-LIS108"
+    },
+    {
+      "Total_Paid": 151.5,
+      "Modified_Time": "2026-10-26T11:27:56+01:00",
+      "Total_Invoice": 151.5,
+      "Admin_Status": "Paid",
+      "id": "616617000167103185",
+      "Name": "MFSP2607405-CLEVER"
+    },
+    {
+      "Total_Paid": 327.8,
+      "Modified_Time": "2026-10-26T11:28:11+01:00",
+      "Total_Invoice": 327.8,
+      "Admin_Status": "Paid",
+      "id": "616617000167683085",
+      "Name": "MFSP2605093-LIS021"
+    },
+    {
+      "Total_Paid": 290,
+      "Modified_Time": "2026-10-26T11:27:39+01:00",
+      "Total_Invoice": 290,
+      "Admin_Status": "Paid",
+      "id": "616617000167831001",
+      "Name": "MFSP153002E-ARLIND"
+    },
+    {
+      "Total_Paid": 327.22,
+      "Modified_Time": "2026-10-26T11:28:17+01:00",
+      "Total_Invoice": 327.22,
+      "Admin_Status": "Paid",
+      "id": "616617000168734070",
+      "Name": "MFSP2607347-LIS108"
+    },
+    {
+      "Total_Paid": 434,
+      "Modified_Time": "2026-10-26T11:27:47+01:00",
+      "Total_Invoice": 434,
+      "Admin_Status": "Paid",
+      "id": "616617000169041245",
+      "Name": "MFSP2608648-CLEVER"
+    },
+    {
+      "Total_Paid": 364.07,
+      "Modified_Time": "2026-10-26T11:28:18+01:00",
+      "Total_Invoice": 364.07,
+      "Admin_Status": "Paid",
+      "id": "616617000169046244",
+      "Name": "MFSP2607396-LIS108"
+    },
+    {
+      "Total_Paid": 2992,
+      "Modified_Time": "2026-10-26T11:27:41+01:00",
+      "Total_Invoice": 2992,
+      "Admin_Status": "Paid",
+      "id": "616617000169046245",
+      "Name": "MFSP2607396-BAIRRO"
+    },
+    {
+      "Total_Paid": 800,
+      "Modified_Time": "2026-10-26T11:27:59+01:00",
+      "Total_Invoice": 800,
+      "Admin_Status": "Paid",
+      "id": "616617000169046246",
+      "Name": "MFSP2607396-DOUROV"
+    },
+    {
+      "Total_Paid": 3132,
+      "Modified_Time": "2026-10-26T11:27:45+01:00",
+      "Total_Invoice": 3132,
+      "Admin_Status": "Paid",
+      "id": "616617000169140102",
+      "Name": "MFSP2607354-CARDOS"
+    },
+    {
+      "Total_Paid": 2626,
+      "Modified_Time": "2026-10-26T11:28:01+01:00",
+      "Total_Invoice": 2626,
+      "Admin_Status": "Paid",
+      "id": "616617000169151216",
+      "Name": "MFSP2608635-FEELDO"
+    },
+    {
+      "Total_Paid": 369.08,
+      "Modified_Time": "2026-10-26T11:28:20+01:00",
+      "Total_Invoice": 369.08,
+      "Admin_Status": "Paid",
+      "id": "616617000169309042",
+      "Name": "MFSP2605041-LIS114"
+    },
+    {
+      "Total_Paid": 831.95,
+      "Modified_Time": "2026-10-26T11:28:32+01:00",
+      "Total_Invoice": 831.95,
+      "Admin_Status": "Paid",
+      "id": "616617000169739405",
+      "Name": "MFSP2606257-LIS192"
+    },
+    {
+      "Total_Paid": 228,
+      "Modified_Time": "2026-10-26T11:27:29+01:00",
+      "Total_Invoice": 228,
+      "Admin_Status": "Paid",
+      "id": "616617000169739406",
+      "Name": "MFSP2606257-ALE006"
+    },
+    {
+      "Total_Paid": 284.5,
+      "Modified_Time": "2026-10-26T11:27:47+01:00",
+      "Total_Invoice": 284.5,
+      "Admin_Status": "Paid",
+      "id": "616617000169742384",
+      "Name": "MFSP2607462-CBP006"
+    },
+    {
+      "Total_Paid": 388,
+      "Modified_Time": "2026-10-26T11:28:20+01:00",
+      "Total_Invoice": 388,
+      "Admin_Status": "Paid",
+      "id": "616617000169792532",
+      "Name": "MFSP2607523-LIS121"
+    },
+    {
+      "Total_Paid": 783.4,
+      "Modified_Time": "2026-10-26T11:28:34+01:00",
+      "Total_Invoice": 783.4,
+      "Admin_Status": "Paid",
+      "id": "616617000169796287",
+      "Name": "MFSP2607449-LIS192"
+    },
+    {
+      "Total_Paid": 1440,
+      "Modified_Time": "2026-10-26T11:27:31+01:00",
+      "Total_Invoice": 1440,
+      "Admin_Status": "Paid",
+      "id": "616617000169796288",
+      "Name": "MFSP2607449-ALGABB"
+    },
+    {
+      "Total_Paid": 284.5,
+      "Modified_Time": "2026-10-26T11:27:46+01:00",
+      "Total_Invoice": 284.5,
+      "Admin_Status": "Paid",
+      "id": "616617000169826507",
+      "Name": "MFSP2607496-CBP006"
+    },
+    {
+      "Total_Paid": 625.82,
+      "Modified_Time": "2026-10-26T11:28:14+01:00",
+      "Total_Invoice": 625.82,
+      "Admin_Status": "Paid",
+      "id": "616617000169831404",
+      "Name": "MFSP2607403-LIS099"
+    },
+    {
+      "Total_Paid": 803.7,
+      "Modified_Time": "2026-10-26T11:28:14+01:00",
+      "Total_Invoice": 803.7,
+      "Admin_Status": "Paid",
+      "id": "616617000169833407",
+      "Name": "MFSP2606134-LIS099"
+    },
+    {
+      "Total_Paid": 249,
+      "Modified_Time": "2026-10-26T11:27:27+01:00",
+      "Total_Invoice": 249,
+      "Admin_Status": "Paid",
+      "id": "616617000169833409",
+      "Name": "MFSP2606134-ALE003"
+    },
+    {
+      "Total_Paid": 468,
+      "Modified_Time": "2026-10-26T11:28:22+01:00",
+      "Total_Invoice": 468,
+      "Admin_Status": "Paid",
+      "id": "616617000169833568",
+      "Name": "MFSP2607405-LIS121"
+    },
+    {
+      "Total_Paid": 1701,
+      "Modified_Time": "2026-10-26T11:28:02+01:00",
+      "Total_Invoice": 1701,
+      "Admin_Status": "Paid",
+      "id": "616617000170246063",
+      "Name": "MFSP2608701-FEELDO"
+    },
+    {
+      "Total_Paid": 2075,
+      "Modified_Time": "2026-10-26T11:27:50+01:00",
+      "Total_Invoice": 2075,
+      "Admin_Status": "Paid",
+      "id": "616617000170246064",
+      "Name": "MFSP2608701-CLEVER"
+    },
+    {
+      "Total_Paid": 3353,
+      "Modified_Time": "2026-10-26T11:27:51+01:00",
+      "Total_Invoice": 3353,
+      "Admin_Status": "Paid",
+      "id": "616617000170248552",
+      "Name": "MFSP2608688-CLEVER"
+    },
+    {
+      "Total_Paid": 1560,
+      "Modified_Time": "2026-10-26T11:27:58+01:00",
+      "Total_Invoice": 1560,
+      "Admin_Status": "Paid",
+      "id": "616617000170248557",
+      "Name": "MFSP2608688-DOUROV"
+    },
+    {
+      "Total_Paid": 511.55,
+      "Modified_Time": "2026-10-26T11:28:26+01:00",
+      "Total_Invoice": 511.55,
+      "Admin_Status": "Paid",
+      "id": "616617000170259866",
+      "Name": "MFSP2605081-LIS141"
+    },
+    {
+      "Total_Paid": 312,
+      "Modified_Time": "2026-10-26T11:28:21+01:00",
+      "Total_Invoice": 312,
+      "Admin_Status": "Paid",
+      "id": "616617000170260637",
+      "Name": "MFSP2607503-LIS121"
+    },
+    {
+      "Total_Paid": 378.4,
+      "Modified_Time": "2026-10-26T11:28:10+01:00",
+      "Total_Invoice": 378.4,
+      "Admin_Status": "Paid",
+      "id": "616617000170979191",
+      "Name": "MFSP2608563-LIS015"
+    },
+    {
+      "Total_Paid": 319.5,
+      "Modified_Time": "2026-10-26T11:28:12+01:00",
+      "Total_Invoice": 319.5,
+      "Admin_Status": "Paid",
+      "id": "616617000170980155",
+      "Name": "MFSP2608602-LIS054"
+    },
+    {
+      "Total_Paid": 295,
+      "Modified_Time": "2026-10-26T11:27:57+01:00",
+      "Total_Invoice": 295,
+      "Admin_Status": "Paid",
+      "id": "616617000172449006",
+      "Name": "MFSP2608535-CLEVER"
+    },
+    {
+      "Total_Paid": 522.5,
+      "Modified_Time": "2026-10-26T11:28:28+01:00",
+      "Total_Invoice": 522.5,
+      "Admin_Status": "Paid",
+      "id": "616617000172603197",
+      "Name": "MFSP2607323-LIS155"
+    },
+    {
+      "Total_Paid": 500.8,
+      "Modified_Time": "2026-10-26T11:28:33+01:00",
+      "Total_Invoice": 500.8,
+      "Admin_Status": "Paid",
+      "id": "616617000172964057",
+      "Name": "MFSP2608535-LIS192"
+    },
+    {
+      "Total_Paid": 3040,
+      "Modified_Time": "2026-10-26T11:27:42+01:00",
+      "Total_Invoice": 3040,
+      "Admin_Status": "Paid",
+      "id": "616617000173555108",
+      "Name": "MFSP2609859-BELAVI"
+    },
+    {
+      "Total_Paid": 445,
+      "Modified_Time": "2026-10-26T11:28:19+01:00",
+      "Total_Invoice": 445,
+      "Admin_Status": "Paid",
+      "id": "616617000173582868",
+      "Name": "MFSP2609817-LIS114"
+    },
+    {
+      "Total_Paid": 127.5,
+      "Modified_Time": "2026-10-26T11:29:21+01:00",
+      "Total_Invoice": 127.5,
+      "Admin_Status": "Paid",
+      "id": "616617000173793279",
+      "Name": "MFSP2605058-LIMOUT"
+    },
+    {
+      "Total_Paid": 269.4,
+      "Modified_Time": "2026-10-26T11:28:31+01:00",
+      "Total_Invoice": 269.4,
+      "Admin_Status": "Paid",
+      "id": "616617000174318263",
+      "Name": "MFSP2609791-LIS182"
+    },
+    {
+      "Total_Paid": 288.17,
+      "Modified_Time": "2026-10-26T11:28:30+01:00",
+      "Total_Invoice": 288.17,
+      "Admin_Status": "Paid",
+      "id": "616617000174345249",
+      "Name": "MFSP2606151-LIS182"
+    },
+    {
+      "Total_Paid": 499.45,
+      "Modified_Time": "2026-10-26T11:28:27+01:00",
+      "Total_Invoice": 499.45,
+      "Admin_Status": "Paid",
+      "id": "616617000174345250",
+      "Name": "MFSP2606151-LIS141"
+    },
+    {
+      "Total_Paid": 263,
+      "Modified_Time": "2026-10-26T11:28:13+01:00",
+      "Total_Invoice": 263,
+      "Admin_Status": "Paid",
+      "id": "616617000175386055",
+      "Name": "MFSP2607479-LIS054"
+    },
+    {
+      "Total_Paid": 327,
+      "Modified_Time": "2026-10-26T11:28:27+01:00",
+      "Total_Invoice": 327,
+      "Admin_Status": "Paid",
+      "id": "616617000175844996",
+      "Name": "MFSP2608688-LIS155"
+    },
+    {
+      "Total_Paid": 278.8,
+      "Modified_Time": "2026-10-26T11:28:36+01:00",
+      "Total_Invoice": 278.8,
+      "Admin_Status": "Paid",
+      "id": "616617000175868345",
+      "Name": "MFSP2609791-LIS260"
+    },
+    {
+      "Total_Paid": 324.5,
+      "Modified_Time": "2026-10-26T11:28:25+01:00",
+      "Total_Invoice": 324.5,
+      "Admin_Status": "Paid",
+      "id": "616617000175872893",
+      "Name": "MFSP2608648-LIS155"
+    },
+    {
+      "Total_Paid": 519.3,
+      "Modified_Time": "2026-10-26T11:28:34+01:00",
+      "Total_Invoice": 519.3,
+      "Admin_Status": "Paid",
+      "id": "616617000175888457",
+      "Name": "MFSP2606211-LIS241"
+    },
+    {
+      "Total_Paid": 277.5,
+      "Modified_Time": "2026-10-26T11:28:29+01:00",
+      "Total_Invoice": 277.5,
+      "Admin_Status": "Paid",
+      "id": "616617000175890751",
+      "Name": "MFSP2609817-LIS155"
+    },
+    {
+      "Total_Paid": 277.5,
+      "Modified_Time": "2026-10-26T11:28:22+01:00",
+      "Total_Invoice": 277.5,
+      "Admin_Status": "Paid",
+      "id": "616617000175893425",
+      "Name": "MFSP2605081-LIS155"
+    },
+    {
+      "Total_Paid": 277.5,
+      "Modified_Time": "2026-10-26T11:28:23+01:00",
+      "Total_Invoice": 277.5,
+      "Admin_Status": "Paid",
+      "id": "616617000175956669",
+      "Name": "MFSP2606107-LIS155"
+    },
+    {
+      "Total_Paid": 277.5,
+      "Modified_Time": "2026-10-26T11:28:25+01:00",
+      "Total_Invoice": 277.5,
+      "Admin_Status": "Paid",
+      "id": "616617000176023146",
+      "Name": "MFSP2608701-LIS155"
+    },
+    {
+      "Total_Paid": 277.5,
+      "Modified_Time": "2026-10-26T11:28:24+01:00",
+      "Total_Invoice": 277.5,
+      "Admin_Status": "Paid",
+      "id": "616617000176029007",
+      "Name": "MFSP2606207-LIS155"
+    },
+    {
+      "Total_Paid": 1447.49,
+      "Modified_Time": "2026-10-26T11:29:31+01:00",
+      "Total_Invoice": 1447.49,
+      "Admin_Status": "Paid",
+      "id": "616617000161119284",
+      "Name": "MFSP2606129-LIMOUT"
+    },
+    {
+      "Total_Paid": 552,
+      "Modified_Time": "2026-10-26T11:28:44+01:00",
+      "Total_Invoice": 552,
+      "Admin_Status": "Paid",
+      "id": "616617000161242097",
+      "Name": "MFSP2606129-NATURT"
+    },
+    {
+      "Total_Paid": 3332,
+      "Modified_Time": "2026-10-26T11:29:09+01:00",
+      "Total_Invoice": 3332,
+      "Admin_Status": "Paid",
+      "id": "616617000161242104",
+      "Name": "MFSP2606129-RITZLI"
+    },
+    {
+      "Total_Paid": 204,
+      "Modified_Time": "2026-10-26T11:29:28+01:00",
+      "Total_Invoice": 204,
+      "Admin_Status": "Paid",
+      "id": "616617000161593273",
+      "Name": "MFSP2606157-LIMOUT"
+    },
+    {
+      "Total_Paid": 1422.4,
+      "Modified_Time": "2026-10-26T11:28:39+01:00",
+      "Total_Invoice": 1422.4,
+      "Admin_Status": "Paid",
+      "id": "616617000162635047",
+      "Name": "MFSP2606216-LUDOVI"
+    },
+    {
+      "Total_Paid": 303.5,
+      "Modified_Time": "2026-10-26T11:29:34+01:00",
+      "Total_Invoice": 303.5,
+      "Admin_Status": "Paid",
+      "id": "616617000162821329",
+      "Name": "MFSP2606172-LIMOUT"
+    },
+    {
+      "Total_Paid": 490.49,
+      "Modified_Time": "2026-10-26T11:29:33+01:00",
+      "Total_Invoice": 490.49,
+      "Admin_Status": "Paid",
+      "id": "616617000163338048",
+      "Name": "MFSP2606134-LIMOUT"
+    },
+    {
+      "Total_Paid": 1542.99,
+      "Modified_Time": "2026-10-26T11:29:42+01:00",
+      "Total_Invoice": 1542.99,
+      "Admin_Status": "Paid",
+      "id": "616617000163350073",
+      "Name": "MFSP2606107-LIMOUT"
+    },
+    {
+      "Total_Paid": 3139,
+      "Modified_Time": "2026-10-26T11:28:39+01:00",
+      "Total_Invoice": 3139,
+      "Admin_Status": "Paid",
+      "id": "616617000163350075",
+      "Name": "MFSP2606107-LUDOVI"
+    },
+    {
+      "Total_Paid": 1726,
+      "Modified_Time": "2026-10-26T11:29:38+01:00",
+      "Total_Invoice": 1726,
+      "Admin_Status": "Paid",
+      "id": "616617000163380167",
+      "Name": "MFSP2606231-LIMOUT"
+    },
+    {
+      "Total_Paid": 1800.8,
+      "Modified_Time": "2026-10-26T11:28:57+01:00",
+      "Total_Invoice": 1800.8,
+      "Admin_Status": "Paid",
+      "id": "616617000163410079",
+      "Name": "MFSP2605070-POULIS"
+    },
+    {
+      "Total_Paid": 798,
+      "Modified_Time": "2026-10-26T11:28:43+01:00",
+      "Total_Invoice": 798,
+      "Admin_Status": "Paid",
+      "id": "616617000163410081",
+      "Name": "MFSP2605070-NATURT"
+    },
+    {
+      "Total_Paid": 610.99,
+      "Modified_Time": "2026-10-26T11:29:25+01:00",
+      "Total_Invoice": 610.99,
+      "Admin_Status": "Paid",
+      "id": "616617000163410084",
+      "Name": "MFSP2605070-LIMOUT"
+    },
+    {
+      "Total_Paid": 1252.5,
+      "Modified_Time": "2026-10-26T11:29:33+01:00",
+      "Total_Invoice": 1252.5,
+      "Admin_Status": "Paid",
+      "id": "616617000163442057",
+      "Name": "MFSP2606257-LIMOUT"
+    },
+    {
+      "Total_Paid": 2014.5,
+      "Modified_Time": "2026-10-26T11:29:44+01:00",
+      "Total_Invoice": 2014.5,
+      "Admin_Status": "Paid",
+      "id": "616617000163766029",
+      "Name": "MFSP2606297-LIMOUT"
+    },
+    {
+      "Total_Paid": 490,
+      "Modified_Time": "2026-10-26T11:29:10+01:00",
+      "Total_Invoice": 490,
+      "Admin_Status": "Paid",
+      "id": "616617000163766032",
+      "Name": "MFSP2606297-SIDECA"
+    },
+    {
+      "Total_Paid": 3171.2,
+      "Modified_Time": "2026-10-26T11:28:55+01:00",
+      "Total_Invoice": 3171.2,
+      "Admin_Status": "Paid",
+      "id": "616617000163766033",
+      "Name": "MFSP2606297-PANUNC"
+    },
+    {
+      "Total_Paid": 2437.5,
+      "Modified_Time": "2026-10-26T11:29:14+01:00",
+      "Total_Invoice": 2437.5,
+      "Admin_Status": "Paid",
+      "id": "616617000163766039",
+      "Name": "MFSP2606297-VILARA"
+    },
+    {
+      "Total_Paid": 787.5,
+      "Modified_Time": "2026-10-26T11:29:37+01:00",
+      "Total_Invoice": 787.5,
+      "Admin_Status": "Paid",
+      "id": "616617000164015023",
+      "Name": "MFSP2606236-LIMOUT"
+    },
+    {
+      "Total_Paid": 322.75,
+      "Modified_Time": "2026-10-26T11:28:50+01:00",
+      "Total_Invoice": 322.75,
+      "Admin_Status": "Paid",
+      "id": "616617000164057061",
+      "Name": "MFSP2606151-OPO164"
+    },
+    {
+      "Total_Paid": 1293,
+      "Modified_Time": "2026-10-26T11:29:11+01:00",
+      "Total_Invoice": 1293,
+      "Admin_Status": "Paid",
+      "id": "616617000164235250",
+      "Name": "MFSP2606207-SKYVAL"
+    },
+    {
+      "Total_Paid": 2836.5,
+      "Modified_Time": "2026-10-26T11:29:24+01:00",
+      "Total_Invoice": 2836.5,
+      "Admin_Status": "Paid",
+      "id": "616617000164235261",
+      "Name": "MFSP2606207-LIMOUT"
+    },
+    {
+      "Total_Paid": 587,
+      "Modified_Time": "2026-10-26T11:28:47+01:00",
+      "Total_Invoice": 587,
+      "Admin_Status": "Paid",
+      "id": "616617000164629298",
+      "Name": "MFSP2606172-OPO048"
+    },
+    {
+      "Total_Paid": 535.49,
+      "Modified_Time": "2026-10-26T11:29:40+01:00",
+      "Total_Invoice": 535.49,
+      "Admin_Status": "Paid",
+      "id": "616617000164761176",
+      "Name": "MFSP2607404-LIMOUT"
+    },
+    {
+      "Total_Paid": 1398.98,
+      "Modified_Time": "2026-10-26T11:29:43+01:00",
+      "Total_Invoice": 1398.98,
+      "Admin_Status": "Paid",
+      "id": "616617000164818125",
+      "Name": "MFSP2606282-LIMOUT"
+    },
+    {
+      "Total_Paid": 8810,
+      "Modified_Time": "2026-10-26T11:28:41+01:00",
+      "Total_Invoice": 8810,
+      "Admin_Status": "Paid",
+      "id": "616617000164818134",
+      "Name": "MFSP2606282-LUDOVI"
+    },
+    {
+      "Total_Paid": 1304,
+      "Modified_Time": "2026-10-26T11:29:23+01:00",
+      "Total_Invoice": 1304,
+      "Admin_Status": "Paid",
+      "id": "616617000164851082",
+      "Name": "MFSP2607403-LIMOUT"
+    },
+    {
+      "Total_Paid": 1872.4,
+      "Modified_Time": "2026-10-26T11:29:08+01:00",
+      "Total_Invoice": 1872.4,
+      "Admin_Status": "Paid",
+      "id": "616617000164982032",
+      "Name": "MFSP151774E-POULIS"
+    },
+    {
+      "Total_Paid": 836,
+      "Modified_Time": "2026-10-26T11:29:35+01:00",
+      "Total_Invoice": 836,
+      "Admin_Status": "Paid",
+      "id": "616617000165671215",
+      "Name": "MFSP2607449-LIMOUT"
+    },
+    {
+      "Total_Paid": 900,
+      "Modified_Time": "2026-10-26T11:29:08+01:00",
+      "Total_Invoice": 900,
+      "Admin_Status": "Paid",
+      "id": "616617000165671221",
+      "Name": "MFSP2607449-POULIS"
+    },
+    {
+      "Total_Paid": 1512.8,
+      "Modified_Time": "2026-10-26T11:29:17+01:00",
+      "Total_Invoice": 1512.8,
+      "Admin_Status": "Paid",
+      "id": "616617000165671231",
+      "Name": "MFSP2607449-VINPOR"
+    },
+    {
+      "Total_Paid": 195.5,
+      "Modified_Time": "2026-10-26T11:29:31+01:00",
+      "Total_Invoice": 195.5,
+      "Admin_Status": "Paid",
+      "id": "616617000165694005",
+      "Name": "MFSP2607398-LIMOUT"
+    },
+    {
+      "Total_Paid": 935,
+      "Modified_Time": "2026-10-26T11:29:39+01:00",
+      "Total_Invoice": 935,
+      "Admin_Status": "Paid",
+      "id": "616617000165873104",
+      "Name": "MFSP2607396-LIMOUT"
+    },
+    {
+      "Total_Paid": 887,
+      "Modified_Time": "2026-10-26T11:28:44+01:00",
+      "Total_Invoice": 887,
+      "Admin_Status": "Paid",
+      "id": "616617000165873112",
+      "Name": "MFSP2607396-NATURT"
+    },
+    {
+      "Total_Paid": 292,
+      "Modified_Time": "2026-10-26T11:29:28+01:00",
+      "Total_Invoice": 292,
+      "Admin_Status": "Paid",
+      "id": "616617000166157049",
+      "Name": "MFSP2607457-LIMOUT"
+    },
+    {
+      "Total_Paid": 1546.5,
+      "Modified_Time": "2026-10-26T11:29:29+01:00",
+      "Total_Invoice": 1546.5,
+      "Admin_Status": "Paid",
+      "id": "616617000166157066",
+      "Name": "MFSP2607347-LIMOUT"
+    },
+    {
+      "Total_Paid": 1260,
+      "Modified_Time": "2026-10-26T11:29:26+01:00",
+      "Total_Invoice": 1260,
+      "Admin_Status": "Paid",
+      "id": "616617000166423065",
+      "Name": "MFSP2607483-LIMOUT"
+    },
+    {
+      "Total_Paid": 980.5,
+      "Modified_Time": "2026-10-26T11:29:41+01:00",
+      "Total_Invoice": 980.5,
+      "Admin_Status": "Paid",
+      "id": "616617000166480203",
+      "Name": "MFSP2607496-LIMOUT"
+    },
+    {
+      "Total_Paid": 601.49,
+      "Modified_Time": "2026-10-26T11:29:24+01:00",
+      "Total_Invoice": 601.49,
+      "Admin_Status": "Paid",
+      "id": "616617000166503190",
+      "Name": "MFSP152295E-LIMOUT"
+    },
+    {
+      "Total_Paid": 400,
+      "Modified_Time": "2026-10-26T11:28:42+01:00",
+      "Total_Invoice": 400,
+      "Admin_Status": "Paid",
+      "id": "616617000166814116",
+      "Name": "MFSP2606142-MDR020"
+    },
+    {
+      "Total_Paid": 1599.2,
+      "Modified_Time": "2026-10-26T11:29:15+01:00",
+      "Total_Invoice": 1599.2,
+      "Admin_Status": "Paid",
+      "id": "616617000167103175",
+      "Name": "MFSP2607405-VINPOR"
+    },
+    {
+      "Total_Paid": 1677.6,
+      "Modified_Time": "2026-10-26T11:28:56+01:00",
+      "Total_Invoice": 1677.6,
+      "Admin_Status": "Paid",
+      "id": "616617000167103176",
+      "Name": "MFSP2607405-POULIS"
+    },
+    {
+      "Total_Paid": 631.99,
+      "Modified_Time": "2026-10-26T11:29:21+01:00",
+      "Total_Invoice": 631.99,
+      "Admin_Status": "Paid",
+      "id": "616617000167103187",
+      "Name": "MFSP2607405-LIMOUT"
+    },
+    {
+      "Total_Paid": 339.85,
+      "Modified_Time": "2026-10-26T11:28:52+01:00",
+      "Total_Invoice": 339.85,
+      "Admin_Status": "Paid",
+      "id": "616617000167683098",
+      "Name": "MFSP2605093-OPO164"
+    },
+    {
+      "Total_Paid": 750.99,
+      "Modified_Time": "2026-10-26T11:29:39+01:00",
+      "Total_Invoice": 750.99,
+      "Admin_Status": "Paid",
+      "id": "616617000168145135",
+      "Name": "MFSP2607515-LIMOUT"
+    },
+    {
+      "Total_Paid": 354,
+      "Modified_Time": "2026-10-26T11:28:54+01:00",
+      "Total_Invoice": 354,
+      "Admin_Status": "Paid",
+      "id": "616617000168145143",
+      "Name": "MFSP2607515-PACHEC"
+    },
+    {
+      "Total_Paid": 724.05,
+      "Modified_Time": "2026-10-26T11:28:42+01:00",
+      "Total_Invoice": 724.05,
+      "Admin_Status": "Paid",
+      "id": "616617000168327019",
+      "Name": "MFSP2606231-MAFALD"
+    },
+    {
+      "Total_Paid": 584,
+      "Modified_Time": "2026-10-26T11:29:32+01:00",
+      "Total_Invoice": 584,
+      "Admin_Status": "Paid",
+      "id": "616617000169040246",
+      "Name": "MFSP2607503-LIMOUT"
+    },
+    {
+      "Total_Paid": 900.8,
+      "Modified_Time": "2026-10-26T11:29:16+01:00",
+      "Total_Invoice": 900.8,
+      "Admin_Status": "Paid",
+      "id": "616617000169041252",
+      "Name": "MFSP2608648-VINPOR"
+    },
+    {
+      "Total_Paid": 748,
+      "Modified_Time": "2026-10-26T11:29:36+01:00",
+      "Total_Invoice": 748,
+      "Admin_Status": "Paid",
+      "id": "616617000169041253",
+      "Name": "MFSP2608648-LIMOUT"
+    },
+    {
+      "Total_Paid": 1188,
+      "Modified_Time": "2026-10-26T11:28:57+01:00",
+      "Total_Invoice": 1188,
+      "Admin_Status": "Paid",
+      "id": "616617000169041262",
+      "Name": "MFSP2608648-POULIS"
+    },
+    {
+      "Total_Paid": 2024,
+      "Modified_Time": "2026-10-26T11:29:20+01:00",
+      "Total_Invoice": 2024,
+      "Admin_Status": "Paid",
+      "id": "616617000169737505",
+      "Name": "MFSP2607498-WOWBOA"
+    },
+    {
+      "Total_Paid": 707,
+      "Modified_Time": "2026-10-26T11:28:46+01:00",
+      "Total_Invoice": 707,
+      "Admin_Status": "Paid",
+      "id": "616617000169800419",
+      "Name": "MFSP2606107-OPO048"
+    },
+    {
+      "Total_Paid": 607,
+      "Modified_Time": "2026-10-26T11:28:48+01:00",
+      "Total_Invoice": 607,
+      "Admin_Status": "Paid",
+      "id": "616617000169831403",
+      "Name": "MFSP2607403-OPO053"
+    },
+    {
+      "Total_Paid": 338.9,
+      "Modified_Time": "2026-10-26T11:28:45+01:00",
+      "Total_Invoice": 338.9,
+      "Admin_Status": "Paid",
+      "id": "616617000170218255",
+      "Name": "MFSP2608635-OPO006"
+    },
+    {
+      "Total_Paid": 317,
+      "Modified_Time": "2026-10-26T11:28:52+01:00",
+      "Total_Invoice": 317,
+      "Admin_Status": "Paid",
+      "id": "616617000170228388",
+      "Name": "MFSP2608635-OPO164"
+    },
+    {
+      "Total_Paid": 980.5,
+      "Modified_Time": "2026-10-26T11:29:37+01:00",
+      "Total_Invoice": 980.5,
+      "Admin_Status": "Paid",
+      "id": "616617000170246062",
+      "Name": "MFSP2608701-LIMOUT"
+    },
+    {
+      "Total_Paid": 1047,
+      "Modified_Time": "2026-10-26T11:29:35+01:00",
+      "Total_Invoice": 1047,
+      "Admin_Status": "Paid",
+      "id": "616617000170248545",
+      "Name": "MFSP2608688-LIMOUT"
+    },
+    {
+      "Total_Paid": 6656.8,
+      "Modified_Time": "2026-10-26T11:29:06+01:00",
+      "Total_Invoice": 6656.8,
+      "Admin_Status": "Paid",
+      "id": "616617000170248551",
+      "Name": "MFSP2608688-POULIS"
+    },
+    {
+      "Total_Paid": 5879,
+      "Modified_Time": "2026-10-26T11:29:19+01:00",
+      "Total_Invoice": 5879,
+      "Admin_Status": "Paid",
+      "id": "616617000170248560",
+      "Name": "MFSP2608688-VINPOR"
+    },
+    {
+      "Total_Paid": 1777.7,
+      "Modified_Time": "2026-10-26T11:28:40+01:00",
+      "Total_Invoice": 1777.7,
+      "Admin_Status": "Paid",
+      "id": "616617000170253105",
+      "Name": "MFSP2608701-LUDOVI"
+    },
+    {
+      "Total_Paid": 236.99,
+      "Modified_Time": "2026-10-26T11:29:27+01:00",
+      "Total_Invoice": 236.99,
+      "Admin_Status": "Paid",
+      "id": "616617000170264177",
+      "Name": "MFSP2609719-LIMOUT"
+    },
+    {
+      "Total_Paid": 411.9,
+      "Modified_Time": "2026-10-26T11:28:51+01:00",
+      "Total_Invoice": 411.9,
+      "Admin_Status": "Paid",
+      "id": "616617000170979192",
+      "Name": "MFSP2608563-OPO164"
+    },
+    {
+      "Total_Paid": 792.05,
+      "Modified_Time": "2026-10-26T11:28:50+01:00",
+      "Total_Invoice": 792.05,
+      "Admin_Status": "Paid",
+      "id": "616617000171172135",
+      "Name": "MFSP2608688-OPO068"
+    },
+    {
+      "Total_Paid": 740,
+      "Modified_Time": "2026-10-26T11:29:50+01:00",
+      "Total_Invoice": 740,
+      "Admin_Status": "Paid",
+      "id": "616617000171394130",
+      "Name": "MFSP2606282-EXELISBOA"
+    },
+    {
+      "Total_Paid": 587,
+      "Modified_Time": "2026-10-26T11:28:47+01:00",
+      "Total_Invoice": 587,
+      "Admin_Status": "Paid",
+      "id": "616617000171555399",
+      "Name": "MFSP2608701-OPO048"
+    },
+    {
+      "Total_Paid": 325,
+      "Modified_Time": "2026-10-26T11:29:50+01:00",
+      "Total_Invoice": 325,
+      "Admin_Status": "Paid",
+      "id": "616617000171555400",
+      "Name": "MFSP2608701-EXELISBOA"
+    },
+    {
+      "Total_Paid": 357.5,
+      "Modified_Time": "2026-10-26T11:29:52+01:00",
+      "Total_Invoice": 357.5,
+      "Admin_Status": "Paid",
+      "id": "616617000171707194",
+      "Name": "MFSP2607375-EXELISBOA"
+    },
+    {
+      "Total_Paid": 750,
+      "Modified_Time": "2026-10-26T11:29:51+01:00",
+      "Total_Invoice": 750,
+      "Admin_Status": "Paid",
+      "id": "616617000171710012",
+      "Name": "MFSP2607496-EXELISBOA"
+    },
+    {
+      "Total_Paid": 935,
+      "Modified_Time": "2026-10-26T11:29:22+01:00",
+      "Total_Invoice": 935,
+      "Admin_Status": "Paid",
+      "id": "616617000171934344",
+      "Name": "MFSP2609782-LIMOUT"
+    },
+    {
+      "Total_Paid": 625,
+      "Modified_Time": "2026-10-26T11:29:45+01:00",
+      "Total_Invoice": 625,
+      "Admin_Status": "Paid",
+      "id": "616617000172585153",
+      "Name": "MFSP2605080-EXECUJETLISBOA"
+    },
+    {
+      "Total_Paid": 629.87,
+      "Modified_Time": "2026-10-26T11:28:49+01:00",
+      "Total_Invoice": 629.87,
+      "Admin_Status": "Paid",
+      "id": "616617000172587020",
+      "Name": "MFSP2608701-OPO068"
+    },
+    {
+      "Total_Paid": 450,
+      "Modified_Time": "2026-10-26T11:29:49+01:00",
+      "Total_Invoice": 450,
+      "Admin_Status": "Paid",
+      "id": "616617000172749188",
+      "Name": "MFSP2607462-EXELISBOA"
+    },
+    {
+      "Total_Paid": 487.5,
+      "Modified_Time": "2026-10-26T11:29:12+01:00",
+      "Total_Invoice": 487.5,
+      "Admin_Status": "Paid",
+      "id": "616617000172763320",
+      "Name": "MFSP2609849-SKYVAL"
+    },
+    {
+      "Total_Paid": 1718.1,
+      "Modified_Time": "2026-10-26T11:29:16+01:00",
+      "Total_Invoice": 1718.1,
+      "Admin_Status": "Paid",
+      "id": "616617000172986014",
+      "Name": "MFSP2609859-VINPOR"
+    },
+    {
+      "Total_Paid": 390,
+      "Modified_Time": "2026-10-26T11:29:47+01:00",
+      "Total_Invoice": 390,
+      "Admin_Status": "Paid",
+      "id": "616617000173057186",
+      "Name": "MFSP2606129-EXELISBOA"
+    },
+    {
+      "Total_Paid": 626.5,
+      "Modified_Time": "2026-10-26T11:29:46+01:00",
+      "Total_Invoice": 626.5,
+      "Admin_Status": "Paid",
+      "id": "616617000173502510",
+      "Name": "MFSP2607398-EXELISBOA"
+    },
+    {
+      "Total_Paid": 300,
+      "Modified_Time": "2026-10-26T11:29:53+01:00",
+      "Total_Invoice": 300,
+      "Admin_Status": "Paid",
+      "id": "616617000173507113",
+      "Name": "MFSP2605041-EXELISBOA"
+    },
+    {
+      "Total_Paid": 516.5,
+      "Modified_Time": "2026-10-26T11:29:12+01:00",
+      "Total_Invoice": 516.5,
+      "Admin_Status": "Paid",
+      "id": "616617000173546329",
+      "Name": "MFSP2609817-SKYVAL"
+    },
+    {
+      "Total_Paid": 1377.49,
+      "Modified_Time": "2026-10-26T11:29:30+01:00",
+      "Total_Invoice": 1377.49,
+      "Admin_Status": "Paid",
+      "id": "616617000173546341",
+      "Name": "MFSP2609817-LIMOUT"
+    },
+    {
+      "Total_Paid": 390,
+      "Modified_Time": "2026-10-26T11:29:48+01:00",
+      "Total_Invoice": 390,
+      "Admin_Status": "Paid",
+      "id": "616617000173546347",
+      "Name": "MFSP2609817-EXELISBOA"
+    },
+    {
+      "Total_Paid": 805,
+      "Modified_Time": "2026-10-26T11:29:46+01:00",
+      "Total_Invoice": 805,
+      "Admin_Status": "Paid",
+      "id": "616617000174299414",
+      "Name": "MFSP2606107-EXELISBOA"
+    },
+    {
+      "Total_Paid": 282,
+      "Modified_Time": "2026-10-26T11:29:13+01:00",
+      "Total_Invoice": 282,
+      "Admin_Status": "Paid",
+      "id": "616617000175956369",
+      "Name": "MFSP2607344-SUCATE"
+    }
+  ]
+}

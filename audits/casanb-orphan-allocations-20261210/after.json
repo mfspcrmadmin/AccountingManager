@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-10",
+  "supplier": "CASANB",
+  "verified": true,
+  "changed_fields": [
+    "Inv_Set_Allocations.Status"
+  ],
+  "allocations": [
+    {
+      "Status": "Void",
+      "Allocated_Amount": 285.98,
+      "Vendor_Invoice": null,
+      "Vendor_Settlement": {
+        "name": "MFSP2607462-CASANB",
+        "id": "616617000166825087"
+      },
+      "id": "616617000181180116",
+      "Name": "616617000181243028-616617000166825087"
+    },
+    {
+      "Status": "Void",
+      "Allocated_Amount": 285.97,
+      "Vendor_Invoice": null,
+      "Vendor_Settlement": {
+        "name": "MFSP2609791-CASANB",
+        "id": "616617000172740269"
+      },
+      "id": "616617000181215122",
+      "Name": "616617000181243028-616617000172740269"
+    },
+    {
+      "Status": "Active",
+      "Allocated_Amount": 285.97,
+      "Vendor_Invoice": {
+        "name": "INV-2026/237",
+        "id": "616617000182088213"
+      },
+      "Vendor_Settlement": {
+        "name": "MFSP2607462-CASANB",
+        "id": "616617000166825087"
+      },
+      "id": "616617000182028471",
+      "Name": "616617000182088213-616617000166825087"
+    },
+    {
+      "Status": "Active",
+      "Allocated_Amount": 285.98,
+      "Vendor_Invoice": {
+        "name": "INV-2026/237",
+        "id": "616617000182088213"
+      },
+      "Vendor_Settlement": {
+        "name": "MFSP2609791-CASANB",
+        "id": "616617000172740269"
+      },
+      "id": "616617000182054118",
+      "Name": "616617000182088213-616617000172740269"
+    }
+  ],
+  "settlements": [
+    {
+      "Closure_Review_Status": "Pending review",
+      "Total_Paid": 285.97,
+      "Total_Invoice": 285.97,
+      "id": "616617000166825087",
+      "Name": "MFSP2607462-CASANB",
+      "Total_Service_Cost": 381.32
+    },
+    {
+      "Closure_Review_Status": "Pending review",
+      "Total_Paid": 285.98,
+      "Total_Invoice": 285.98,
+      "id": "616617000172740269",
+      "Name": "MFSP2609791-CASANB",
+      "Total_Service_Cost": 381.32
+    }
+  ],
+  "invoice": [
+    {
+      "Status": "Paid",
+      "id": "616617000182088213",
+      "Total_Payable_Amount": 571.95,
+      "Name": "INV-2026/237",
+      "Amount_Paid": 571.95
+    }
+  ],
+  "payment_allocations": [
+    {
+      "Allocated_Amount": 571.95,
+      "Supplier_Invoice": {
+        "name": "INV-2026/237",
+        "id": "616617000182088213"
+      },
+      "Supplier_Settlement": {
+        "name": "MFSP2609791-CASANB",
+        "id": "616617000172740269"
+      },
+      "Supplier_Payment": {
+        "name": "PAY-20261210-090627",
+        "id": "616617000182131020"
+      },
+      "id": "616617000182131026"
+    }
+  ],
+  "notes": [
+    "Only the two specified active orphan allocations were changed to Void. Current invoice split remains 285.97 and 285.98, total 571.95.",
+    "Existing settlement costs, totals and review statuses were reread and unchanged. Invoice and payment records were not updated.",
+    "The payment allocation remains recorded entirely against MFSP2609791; no payment distribution was inferred or changed."
+  ]
+}

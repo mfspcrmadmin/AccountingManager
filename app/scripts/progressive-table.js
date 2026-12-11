@@ -55,6 +55,7 @@
     if (!binding) {
       var footer = global.document.createElement('div');
       footer.className = 'progressive-table-footer';
+      footer.setAttribute('role', 'status');
       footer.setAttribute('aria-live', 'polite');
       wrap.appendChild(footer);
       binding = wrap._progressiveTable = { footer: footer, scheduled: false };

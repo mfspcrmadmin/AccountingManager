@@ -1,0 +1,311 @@
+AUDITORÍA DE FACTURAS REPARTIDAS — 18/11/2026
+
+Estado: solo lectura en CRM. No se han ejecutado rebuilds, anulado registros,
+enviado correos ni publicado funciones. Solo se han creado archivos de auditoría
+en audits/split-invoices-20261118. Los cambios previos del workspace se conservan.
+
+CONCLUSIONES QUE CAMBIAN LA PROPUESTA INICIAL
+
+1. Los duplicados Renfe propuestos no están demostrados. El registro
+   616617000177208125 (3301165521, 555,28 EUR) es Credit Note, mientras que
+   616617000177002994 (INV-3301165521, 2.247,42 EUR) es Final Invoice.
+   También son Credit Note 3301166377 - 1 y 3301168162 - 1.
+   Original_Invoice está vacío en esos tres abonos: falta la relación documental.
+   No propongo anular ninguno antes de contrastar los PDF.
+
+2. Sumar asignaciones positivas sin aplicar Invoice_Type infla la comparación.
+   MFSP2609739: 269,10 de cargo - 269,10 de abono = 0; la suma bruta 538,20 no
+   representa deuda ni pago neto duplicado. MFSP2608666: 164,54 - 158,90 = 5,64.
+   MFSP150198E: 525,50 - 342,01 = 183,49.
+
+3. No es correcto afirmar que todas las altas y pagos actuales recalculan solo
+   el principal. Las funciones publicadas supplierinvoice_register,
+   supplierinvoice_edit y managesupplierpaymentallocations reúnen los distintos
+   settlements activos y llaman al rebuild. Hay datos históricos desactualizados,
+   pero falta demostrar el disparador exacto que dejó de actualizarlos entonces.
+
+4. El detalle sí contiene un fallo concreto: app/scripts/bookings.js:1660-1677
+   consulta Supplier_Invoices por Supplier_Settlement y pagos por la cabecera de
+   Supplier_Pay_Allocations. Así oculta las relaciones repartidas. El snapshot de
+   cierre local (loadClosureSnapshot, líneas 712-744) ya incluye repartos, pero
+   el panel de detalle usa otra ruta. La búsqueda general MFSP en remote-data.js
+   filtra por MFSP_Reference de la cabecera. No he verificado el widget publicado.
+
+ALCANCE Y MÉTODO
+
+Lectura completa por COQL con orden por id y cursor id > último id, páginas de
+2.000; no se interpretaron resultados parciales como fin. Datos de todos los
+proveedores: 17.459 Supplier_Settlements, 3.238 Supplier_Invoices,
+3.056 Inv_Set_Allocations, 3.133 Supplier_Pay_Allocations y 748 Supplier_Payments.
+Asignaciones: 3.027 Active y 29 Void. Todos los settlements, facturas y pagos
+leídos tienen Currency EUR. Las lecturas sucesivas no son una transacción;
+releer los registros y relaciones antes de cualquier corrección autorizada.
+
+Se descargó fuente PUBLICADA Deluge de las rutas principales y del proceso de
+jobs. Se consultaron los 15 schedules y el catálogo completo de 569 funciones.
+La consulta de workflows para los cuatro módulos devolvió OAUTH_SCOPE_MISMATCH.
+No se ha abierto ni contrastado ningún PDF de Renfe. Esto impide concluir qué
+documentos son duplicados y confirmar todos los disparadores de escritura.
+
+audit.py es ejecutable y de solo lectura: con --fetch solo realiza POST /coql
+con SELECT. Usa ZOHO_ACCESS_TOKEN del entorno, sin guardar ni imprimir el token.
+El modo offline, utilizado aquí, analiza snapshot.json obtenido por el conector.
+results.json contiene una fila para CADA settlement y sus contribuciones.
+No confundir las señales de revisión con una lista automática de correcciones.
+
+CÓMO CALCULA EL REBUILD PUBLICADO
+
+Fuente: published/rebuildsuppliersettlementtotals.dg.
+
+- Lee repartos del settlement e invoices vinculadas directamente a su cabecera.
+  Deduplica las facturas por ID en invoiceRecordsById.
+- Ignora repartos Void/Cancelled; incluye otros estados, incluso vacíos.
+- Excluye facturas Cancelled/Rejected. Para Registration_Key no vacío excluye
+  Registration_Status Pending; Ready se cuenta para poder completar el alta.
+- Si una factura tiene algún reparto activo en cualquier settlement, usa SOLO
+  la suma de sus líneas para el settlement actual. La cabecera no añade nada.
+  Sin repartos activos utiliza Total_Payable_Amount, con fallback Invoice_Total,
+  únicamente en el settlement de cabecera.
+- Credit Note resta; los demás tipos suman. Gross_Invoice_Amount es cargo bruto,
+  Credit_Note_Amount es abono bruto y Total_Invoice es la diferencia.
+- Total_Paid procede de Supplier_Pay_Allocations por factura y pagos cuyo Status
+  es Paid/Reconciled. Cada importe se multiplica por asignado/total pagadero
+  cuando hay reparto. Los abonos restan. Redondea el agregado final a 2 decimales.
+- Contrasta ese resultado con Amount_Paid de la factura, repartido igual.
+  Si difieren emite warning; aun así puede persistir los totales calculados.
+- No hay doble cómputo cabecera + reparto en el principal. Para 3301164640,
+  MFSP150198E recibe 525,50 de esa factura, no 3.876,96 + 525,50. Después resta
+  su abono 342,01 de otro documento y resulta 183,49.
+- Admin_Status: conserva Cancelled; con pago positivo, Paid si cubre el neto
+  positivo, en otro caso Partially Paid; con factura positiva sin pago,
+  Partially Accounted o Accounted según coste; con coste y servicios cero,
+  No Services salvo Agent Commission; el resto Pending Invoice.
+- Payment Mismatch/Overpaid son warnings; esta versión no selecciona esos
+  estados aunque sí existen en la metadata actual. Puede cambiar un Overpaid
+  histórico a Paid si su propio cálculo lo considera cubierto. Debe revisarse
+  la política antes de alterar ese comportamiento.
+- Modifica Closure_Review_Status a Pending review si actualiza importes/estado.
+  El rebuild financiero no actualiza Last_Recalculated_At; ese timestamp también
+  se usa en el recálculo estructural y no prueba la frescura financiera.
+- Compara los actuales usando ifnull(...,0); null y cero calculado pueden parecer
+  iguales y quedar sin escribir si tampoco cambia el estado. No usar un rebuild
+  masivo para convertir todos los NULL a cero sin definir esa política.
+- Si se anulan TODOS los repartos, vuelve al total completo en cabecera. Para
+  retirar por completo una factura hay que tratar también su estado/cabecera;
+  poner Void a todas las líneas no equivale a excluir la factura.
+
+RUTAS DE ESCRITURA Y AUTOMATIZACIÓN
+
+Alta manual actual:
+  invoice-create.js:300 -> registro con clave idempotente ->
+  supplierinvoice_register PUBLICADA. Valida todos los settlements, graba sus
+  asignaciones, verifica el total, pasa a Ready, rebuild de todos, luego Complete.
+  Por tanto la pérdida sistemática de secundarios no se reproduce por lectura
+  del flujo actual. Falta una prueba controlada de alta real tras autorización.
+  El flujo separado de abonos usa insertRecord y crea repartos desde el widget;
+  intenta recalcular cada settlement, pero conserva éxito parcial con mensajes
+  si fallan asignaciones o recálculo. Debe unificarse su recuperación durable.
+
+Edición actual:
+  supplierinvoice_edit PUBLICADA recoge repartos activos y recalcula todos.
+  El editor permite cambiar importes de los repartos existentes; exige mantener
+  los mismos settlements. No demuestra cubrir mover/borrar/Void desde CRM/API.
+
+Pago actual:
+  createsupplierpaymentfrominvoices PUBLICADA llama a
+  managesupplierpaymentallocations para validar/reconciliar. Esta última recoge
+  los settlements de repartos y principal y reconstruye los afectados.
+  No atribuir el fallo a esta ruta sin reproducirlo. Una actualización externa
+  directa de un pago puede omitirla: sus workflows no pudieron inspeccionarse.
+
+Borrado del widget:
+  invoice-delete.js prepara IDs antes de retirar relaciones, cancela la factura,
+  recalcula y borra la cabecera al final con estado recuperable. No extender esa
+  garantía a borrados nativos/API o eliminaciones aisladas de asignaciones.
+
+Altas atribuidas al sistema 616617000000365001:
+  Facturas recientes tienen Registration_Key y Registration_Status Complete,
+  por ejemplo 3301166377 (616617000178435005) y 3301168162 (616617000178682013).
+  Es compatible con el backend de registro actual; Created_By por sí solo no
+  identifica un robot, Zoho Flow ni el iniciador humano. Origen exacto pendiente
+  de workflows/logs de integración. customapi_createrenfepayment se limita a
+  delegar una solicitud de pago a Creator y no crea Supplier_Invoices en su código.
+  widget_createinvoicelines crea líneas de servicios, no registra por sí misma
+  las facturas ni resuelve el reparto financiero global.
+
+Procesos programados:
+  Schedule activo "Proccess Pending Admin Process", cada 2 horas,
+  616617000160817015 -> schedule_jobs_processpendingadminprocessjobs ->
+  jobs_processpendingadminprocessjobs -> jobs_processadminprocessjob.
+  Procesa jobs Supplier Settlement Recalc para el Booking encolado;
+  settlements_recalculatecore termina llamando al rebuild financiero de sus
+  settlements. No es un barrido global de todas las facturas repartidas.
+  Un evento de factura que solo encole el Booking principal no garantiza los
+  otros viajes. El vínculo de ese evento no pudo verificarse por permisos.
+  venset_rebuildvendorsettlementtotalsbystatus permite recálculo filtrado en
+  lotes de 25, pero no figura como schedule global activo en el inventario leído.
+
+RESULTADOS GLOBALES
+
+- Total_Invoice numérico distinto del calculado: 6 settlements.
+- Total_Invoice NULL con neto calculado distinto de cero: 7 settlements.
+- Total_Paid numérico distinto del calculado: 476 settlements.
+- Total_Paid NULL con pago calculado distinto de cero: 7 settlements.
+- Neto facturado superior al coste >0,01 EUR: 563 settlements; señal comercial,
+  fiscal o de datos, no prueba de duplicidad. Incluye 25 sin servicios.
+- Suma BRUTA de asignaciones superior al coste: 524 settlements; puede incluir
+  abonos. No usarla sola para ordenar anulaciones.
+- 4 grupos de números normalizados coincidentes: 3 Renfe mezclan factura y
+  abono; el cuarto contiene dos documentos Comboios de Portugal del mismo tipo.
+- Ningún par activo Vendor_Invoice + Vendor_Settlement duplicado.
+- 12 relaciones incompletas: 4 repartos sin factura y 8 asignaciones de pago
+  con invoice/pago ausente. Afectan 6 settlements calculados o identificables;
+  sus simulaciones no garantizan que el rebuild real pueda terminar.
+- 3 diferencias entre Amount_Paid y pagos repartidos: MFSP149526E-LIMOUT,
+  TEST2026-003-ODB057 y MFSP2609739-LUSTAU. No corregir a ciegas.
+- 14.358 settlements tienen ambos totales NULL; solo 7 tienen movimientos netos
+  no cero en esta lectura. Los demás no son automáticamente incidentes.
+- 484 estados guardados difieren del resultado simulado del rebuild. Muchos
+  pueden derivar de históricos o reglas previas; no aplicar cambios en bloque.
+
+CASOS RENFE PROTEGIDOS: VALORES ACTUALES
+
+Settlement       Guardado   Bruto asignado   Neto rebuild   Coste
+MFSP2605045      1.013,51       1.198,23       1.013,51      702,00
+MFSP150198E        183,49         867,51         183,49      525,50
+MFSP151726E        236,03         477,85         236,03      437,00
+MFSP2607460        410,24         649,02         410,24      178,20
+MFSP2608666          5,64         323,44           5,64       16,80
+MFSP2609739          0,00         538,20           0,00        0,00
+
+Todos sus Total_Invoice y Total_Paid actuales coinciden con el neto del modelo.
+Conservar la protección solicitada hasta revisar los PDF. MFSP2605045 y
+MFSP2607460 siguen teniendo neto superior al coste; los demás excesos brutos no
+son excesos netos. MFSP151726E no tiene dos cargos idénticos nuevos: 120,91 de
+3301162760 + 236,03 de INV-3301165521 - 120,91 de su Credit Note = 236,03.
+
+PLAN DE DATOS PROPUESTO — NO EJECUTADO
+
+Grupo A, candidatos a rebuild individual tras confirmación y relectura:
+  616617000160898094 MFSP2605022-RENFET  -> invoice/paid 180,67
+  616617000162327254 MFSP2606122-RENFET  -> 262,10
+  616617000162356218 MFSP2606123-RENFET  -> 628,45
+  616617000162668142 MFSP2605098-RENFET  -> 593,05
+  616617000162742271 MFSP150333E-RENFET  -> 528,66
+  616617000162648211 MFSP2606128-RENFET  -> 154,61
+  616617000169325147 MFSP2608629-SEVENT -> 1.640,52 (caso adicional no Renfe)
+  En los siete, el estado calculado es Paid. No presentan en esta lectura
+  exceso neto sobre coste, duplicidad de número ni mismatch de pagos.
+  No ejecutar en lote junto con los seis casos protegidos.
+
+Sin acción ahora:
+  616617000161083209 MFSP2605052-RENFET ya tiene invoice/paid 336,53, Paid.
+  616617000161111149 MFSP2604003-RENFET tiene 55,31/55,31, coherente con datos.
+  Estos valores se leyeron en CRM; esta auditoría no los cambió.
+
+Grupo B, revisar antes de autorizar rebuild:
+  616617000161816612 MFSP147213E-RENFET guarda 972,96/972,96; el reparto actual
+  solo le atribuye 496,65/496,65 de 3301163716. Posible total completo histórico
+  en principal: verificar documento y todos sus repartos antes de reducirlo.
+  Los otros 5 Total_Invoice_DIFF del anexo requieren revisar base pagadera,
+  suplidos/reembolsos o proformas; no asumir que son duplicados.
+  Los 476 pagos distintos requieren lotes de revisión por proveedor y evidencias,
+  con prioridad a huérfanos, mismatch, abonos y excesos. No propongo un rebuild
+  global que silencie las diferencias ni los cambios de estado histórico.
+
+Grupo C, anulación solo tras PDF y confirmación específica:
+  Renfe 3301165521, 3301166377 y 3301168162: revisar factura + abono y relación
+  Original_Invoice. No hay una anulación justificada todavía.
+  Comboios 7248748 MFSP147215: ids 616617000170192024 y 616617000170192028,
+  ambos Paid por 49,90, mismo principal y fecha de creación. Candidato más fuerte
+  a duplicidad; revisar documentos/pagos antes de elegir cuál anular y cómo
+  deshacer sus asignaciones. No consta prueba documental en esta auditoría.
+  Ninguna factura/asignación se propone como Void definitivo sin esa revisión.
+
+CAMBIOS DE CÓDIGO PROPUESTOS — NO APLICADOS
+
+1. Cobertura de eventos y recálculo durable.
+   Reutilizar rebuildSupplierSettlementTotals; añadir un helper de recogida del
+   conjunto BEFORE y AFTER de principales y settlements de repartos activos.
+   Guardar los IDs antes de mover/Void/borrar una línea, también si cambia de
+   factura. Recalcular la unión sin duplicados; conservar el conjunto en un job
+   durable hasta verificar processed_count y releer los importes guardados.
+   Concurrencia e idempotencia por factura; un fallo no debe rehacer el alta/pago.
+   Integrar en registro, abonos, edición y borrado del widget; inspeccionar y
+   conectar después los workflows/API reales. Un schedule reparador acotado
+   puede reconciliar pendientes, pero no sustituye la actualización del evento.
+   No basta con buscar AFTER: perdería el settlement que deja de estar asignado.
+   Tampoco basta con encolar el Booking principal.
+
+2. Contrato de cálculo común y validación del resultado.
+   Extraer/compartir el mismo criterio de factura incluida y reparto; mantener
+   Credit Note con signo negativo y los importes fiscales existentes.
+   Validar suma de repartos, moneda, relaciones, pagos y paginación completa.
+   Acordar cómo retirar el último reparto para evitar fallback inesperado al
+   total de cabecera. No cambiar esa regla histórica silenciosamente.
+   Resolver explícitamente null vs cero, frescura financiera y política de
+   Payment Mismatch/Overpaid. No mezclarlo con una corrección masiva de datos.
+   Mostrar warnings como pendientes de revisión, no como contabilidad verificada.
+
+3. Detalle, cierre y búsqueda de facturas.
+   Consultar repartos por settlement, cargar facturas por ID, y unir con las
+   facturas legacy de cabecera que no tengan ningún reparto activo.
+   Deduplicar por invoice ID; sumar líneas propias; mostrar importe asignado,
+   etiqueta "Factura repartida", principal (MFSP/nombre), tipo cargo/abono y
+   enlace a documento. No sustituir el total global de la factura en su registro.
+   Pagos: recorrer Supplier_Pay_Allocations por factura y aplicar la misma cuota
+   y signo; agrupar por payment ID. No filtrar por su settlement de cabecera.
+   Búsqueda MFSP: resolver settlements/repartos y unir IDs de factura además de
+   MFSP_Reference; mantener filtros, paginación completa y orden estable.
+   Reutilizar esta lectura en panel y snapshot de cierre para evitar divergencias.
+
+4. Prevención de duplicados y exceso de coste.
+   Normalizar en servidor y cliente trim/mayúsculas, prefijo INV- y sufijo " - N".
+   Buscar por proveedor + número normalizado, excluyendo el propio registro en
+   edición; distinguir reintento con la misma Registration_Key de un alta nueva.
+   Avisar con documentos, tipo, importe y principal. Una factura y su Credit Note
+   no deben bloquearse automáticamente: requerir enlace y revisión del abono.
+   Los sufijos pueden distinguir documentos legítimos: normalización como aviso,
+   bloqueo estricto solo para duplicidad confirmada según la política acordada.
+   Proteger altas concurrentes mediante clave/lease o unicidad adecuada.
+   La unicidad actual del widget solo busca el texto exacto y se llama desde
+   el flujo de abonos; no protege las altas normales en supplierinvoice_register.
+   Ya existe aviso de capacidad en widget y servidor, pero usa Total_Invoice
+   guardado + nuevo importe. Cambiar a proyección desde relaciones reales para
+   no validar contra totales obsoletos; distinguir bruto, abonos y neto, y exigir
+   confirmación explícita del exceso. Comprobar de nuevo tras guardar.
+
+PRUEBAS PROPUESTAS PARA LA IMPLEMENTACIÓN
+
+- Alta de factura en N settlements: importes, pagos y estado de todos sin rebuild
+  manual; principal con línea propia no cuenta dos veces.
+- Pago parcial/total, modificación, desasignación, cancelación y reembolso:
+  distribución proporcional y signos; tolerancia de céntimos establecida.
+- Mover línea A -> B, cambiar Vendor_Invoice, Void y borrado: actualizar BEFORE
+  y AFTER; última línea anulada con regla de cabecera explícita.
+- Anular factura: todos sus settlements; borrado recuperable conserva IDs.
+- Fallo tras guardar cabecera/repartos/pago: reanudar sin duplicar registros ni
+  dejar éxito final mientras falten recálculos.
+- Ready/Pending/Complete, Cancelled/Rejected, cero/null, importe cero, abonos,
+  moneda distinta, referencias rotas y más de una página: sin resultados parciales.
+- Detalle principal/secundario, varios repartos a un settlement, cargo/abono,
+  pago mixto y búsqueda MFSP secundaria: sin duplicados, con cuota y principal.
+- Alta INV-123 vs 123 y 123 - 1 con mismo proveedor: aviso; proveedor distinto
+  y edición del propio documento no generan falso duplicado; factura + abono
+  relacionado conserva el flujo válido. Dos altas concurrentes no se cuelan.
+- Exceso con Total_Invoice guardado obsoleto, coste cero y abonos compensatorios.
+- Validación integrada en Zoho tras autorización y publicación: los tests locales
+  no acreditan que todos los workflows externos ni el widget publicado la usen.
+
+VERIFICACIÓN REALIZADA
+
+7 pruebas del script de auditoría pasadas: deduplicación del principal,
+reparto de pago parcial, principal sin línea, fallback legacy, signo del abono,
+factura cancelada, NULL/referencias rotas y normalización (algunas combinadas).
+No se han implementado ni ejecutado las pruebas de aceptación de cambios futuros.
+
+LÍMITE DE AUTORIZACIÓN
+
+Quedan pendientes tu confirmación de cambios de código y, por separado,
+autorización de rebuilds concretos. No hay anulación de duplicados autorizable
+todavía sin PDF. El anexo y actions.json permiten revisar los IDs exactos.

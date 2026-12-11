@@ -43,7 +43,7 @@
       if (!requestId) { return ""; }
       try {
         await ns.syncPrepaymentRequest({
-          getFields: function (module) { return zoho.CRM.META.getFields({ Entity: module }); },
+          getFields: function (module) { return (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, module) : zoho.CRM.META.getFields({ Entity: module })); },
           getRecord: async function (module, recordId) { var response = await api.getRecord({ Entity: module, RecordID: recordId }); return response && response.data && response.data[0]; },
           coql: async function (query) {
             var response;
@@ -69,7 +69,7 @@
     }
     async function schema() {
       if (!schemaPromise) {
-        schemaPromise = zoho.CRM.META.getFields({ Entity: PREPAYMENTS }).then(function (response) {
+        schemaPromise = (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, PREPAYMENTS) : zoho.CRM.META.getFields({ Entity: PREPAYMENTS })).then(function (response) {
           var fields = response && response.fields || [];
           function lookup(module, preferred) {
             var field = fields.find(function (f) { return f.api_name === preferred && f.data_type === "lookup"; }) || fields.find(function (f) { return f.lookup && f.lookup.module && f.lookup.module.api_name === module; });
@@ -194,12 +194,12 @@
       var criteria = "((Supplier:equals:" + supplierId + ")and(Booking:equals:" + bookingId + "))";
       var results = await Promise.all([
         search("Supplier_Settlements", criteria), search(INVOICES, criteria),
-        ns.loadOwnPaymentAccountChoices(api)
+        ns.loadOwnPaymentAccountChoices(api), get("Vendors", supplierId)
       ]);
       return {
         settlements: results[0].filter(function (r) { return !cancelled(r) && currency(r) === currency(ctx.payment); }),
         invoices: results[1].filter(function (r) { return !cancelled(r, true) && r.Status !== "Rejected" && r.Invoice_Type !== "Credit Note" && currency(r) === currency(ctx.payment); }),
-        accounts: results[2].accounts, defaultAccountId: results[2].defaultAccountId
+        accounts: results[2].accounts, defaultAccountId: results[2].defaultAccountId, supplier: results[3]
       };
     }
     async function invoicePayments(ctx) {
@@ -283,7 +283,7 @@
       }
     }
     async function assertAllocationSchema() {
-      var response = await zoho.CRM.META.getFields({ Entity: ns.prepaymentAllocations.module });
+      var response = await (ns.getCachedFields ? ns.getCachedFields(zoho.CRM.META, ns.prepaymentAllocations.module) : zoho.CRM.META.getFields({ Entity: ns.prepaymentAllocations.module }));
       var fields = response && response.fields || [], name = fields.find(function (f) { return f.api_name === "Name"; });
       if (!name || !name.unique || !Object.keys(name.unique).length) { throw new Error("Configure Name to disallow duplicates in Prepayment Invoice Allocations before registering invoices."); }
     }
@@ -813,6 +813,7 @@
         find("amount").value = ctx.allocations.remaining; find("allocated").value = ctx.allocations.remaining; find("allocated").max = ctx.allocations.remaining; find("vat").value = "0";
         find("invoice-type").value = r.Invoice_Attached && r.Invoice_Attached.length && !(r.Proforma_Attached && r.Proforma_Attached.length) ? "Final Invoice" : "Proforma"; find("irpf").value = "0"; updateAmounts();
         find("date").value = ns.defaultInvoiceDate(find("invoice-type").value);
+        if (ns.helpers.supplierHasReducedInvoiceVat(choices.supplier)) { find("vat").value = "10"; updateAmounts(); }
         invoiceNameDefault.reset(); updateInvoiceNameDefault();
         invoiceMode();
         if (ctx.pendingInvoice) { find("invoice-fields").disabled = true; find("submit").textContent = "Resume saved invoice"; }

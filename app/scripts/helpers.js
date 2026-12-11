@@ -71,6 +71,18 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     return stripAccents(String(value || "")).trim().toLowerCase();
   }
 
+  function supplierHasReducedInvoiceVat(supplier) {
+    function normalized(value) {
+      return normalizeDestinationValue(value && typeof value === "object" ? getLookupName(value) : value);
+    }
+    supplier = supplier || {};
+    var destination = normalized(firstValue(supplier, ["Destination"]));
+    var category = normalized(firstValue(supplier, ["Supplier_Category", "Category"]));
+    var subcategory = normalized(firstValue(supplier, ["Subcategory"]));
+    return destination.indexOf("spain") !== -1 &&
+      (category === "accommodation" || subcategory === "ground transportation");
+  }
+
   function findFieldByCandidates(fields, candidates) {
     var fieldIndex;
     var candidateIndex;
@@ -114,7 +126,9 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     if (typeof lookupValue === "object") {
-      return lookupValue.name || lookupValue.Vendor_Name || lookupValue.Name || lookupValue.Deal_Name || "";
+      return lookupValue.name || lookupValue.full_name || lookupValue.Full_Name ||
+        [lookupValue.first_name, lookupValue.last_name].filter(Boolean).map(function (part) { return String(part).trim(); }).join(" ") ||
+        lookupValue.Vendor_Name || lookupValue.Name || lookupValue.Deal_Name || lookupValue.Account_Name || "";
     }
 
     return String(lookupValue);
@@ -509,6 +523,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
   }
 
   ns.helpers = {
+    supplierHasReducedInvoiceVat: supplierHasReducedInvoiceVat,
     booleanLabel: booleanLabel,
     buildSupplierLabel: buildSupplierLabel,
     dedupeById: dedupeById,

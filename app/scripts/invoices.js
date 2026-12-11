@@ -1,6 +1,54 @@
 (function (global) {
 var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
+  // Read the original documents without copying files between CRM records.
+  ns.loadInvoicePrepaymentDocuments = async function (crm, invoiceId) {
+    async function rows(module, field, value) {
+      var all = [], seen = new Set();
+      for (var page = 1; page <= 25; page++) {
+        var batch = await crm.searchRecordPage(module, '(' + field + ':equals:' + value + ')', page, 200);
+        if (!Array.isArray(batch)) { throw new Error('Incomplete prepayment documents.'); }
+        for (var row of batch) {
+          if (!row.id || seen.has(String(row.id))) { throw new Error('Incomplete prepayment documents.'); }
+          seen.add(String(row.id)); all.push(row);
+        }
+        if (batch.length < 200) { return all; }
+      }
+      throw new Error('Prepayment document read limit reached.');
+    }
+    var links = await rows('Prepayment_Invoice_Allocations', 'Vendor_Invoice', invoiceId);
+    var payments = await rows('Prepayments', 'Vendor_Invoice', invoiceId);
+    var byId = new Map(payments.map(function (p) { return [String(p.id), p]; }));
+    for (var link of links) {
+      if (['Void', 'Cancelled'].includes(link.Status)) { continue; }
+      var paymentId = link.Prepayment && link.Prepayment.id;
+      if (!paymentId) { throw new Error('A linked prepayment is unavailable.'); }
+      if (!byId.has(String(paymentId))) {
+        var payment = await crm.getRecord('Prepayments', paymentId);
+        if (!payment || String(payment.id) !== String(paymentId)) { throw new Error('A linked prepayment is unavailable.'); }
+        byId.set(String(paymentId), payment);
+      }
+    }
+    var requestIds = new Set(), files = [], seenFiles = new Set();
+    for (var p of byId.values()) {
+      var requestId = p.Prepayment_Request && p.Prepayment_Request.id;
+      if (!requestId || requestIds.has(String(requestId))) { continue; }
+      requestIds.add(String(requestId));
+      var request = await crm.getRecord('Prepayment_Requests', requestId);
+      if (!request || String(request.id) !== String(requestId)) { throw new Error('The prepayment request documents are unavailable.'); }
+      for (var field of ['Proforma_Attached', 'Invoice_Attached']) {
+        var value = request[field];
+        for (var file of (Array.isArray(value) ? value : value ? [value] : [])) {
+          var key = typeof file === 'string' ? file : file.File_Id__s || file.$file_id || file.file_id || file.id;
+          if (key && seenFiles.has(String(key))) { continue; }
+          if (key) { seenFiles.add(String(key)); }
+          files.push(file);
+        }
+      }
+    }
+    return files;
+  };
+
   ns.createInvoicesModule = function (deps) {
     var MODULES = deps.MODULES;
     var FIELD_CANDIDATES = deps.FIELD_CANDIDATES;
@@ -115,19 +163,26 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         return record.id === invoiceId;
       });
 
-      if (!invoice || Object.prototype.hasOwnProperty.call(invoice, "Invoice_File") || invoice._invoiceFileLoading) {
+      if (!invoice || invoice._invoiceFilesResolved || invoice._invoiceFileLoading) {
         return Promise.resolve();
       }
 
       invoice._invoiceFileLoading = true;
       renderAll();
-      return crm.getRecord(MODULES.invoices, invoiceId).then(function (detail) {
+      return Promise.resolve().then(async function () {
+        var detail = Object.prototype.hasOwnProperty.call(invoice, 'Invoice_File') ? invoice : await crm.getRecord(MODULES.invoices, invoiceId);
+        if (!detail || String(detail.id) !== String(invoiceId)) { throw new Error('Invoice unavailable.'); }
         invoice.Invoice_File = detail && Object.prototype.hasOwnProperty.call(detail, "Invoice_File")
           ? detail.Invoice_File
           : null;
-      }).catch(function () {
-        invoice.Invoice_File = null;
+        invoice._prepaymentFiles = invoice.Invoice_File && (!Array.isArray(invoice.Invoice_File) || invoice.Invoice_File.length)
+          ? [] : await ns.loadInvoicePrepaymentDocuments(crm, invoiceId);
+        invoice._invoiceFileError = '';
+      }).catch(function (error) {
+        invoice._invoiceFileError = 'Could not load attachments. Refresh to retry.';
+        debugError('Invoice documents failed', error, { invoiceId: invoiceId });
       }).finally(function () {
+        invoice._invoiceFilesResolved = true;
         invoice._invoiceFileLoading = false;
         renderAll();
       });
@@ -138,7 +193,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         return record.id === invoiceId;
       });
 
-      if (!invoice || Object.prototype.hasOwnProperty.call(invoice, "Invoice_File") || invoice._invoiceFileLoading || invoice._invoiceFileQueued) {
+      if (!invoice || invoice._invoiceFilesResolved || invoice._invoiceFileLoading || invoice._invoiceFileQueued) {
         return;
       }
 
@@ -1020,6 +1075,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function toggleInvoiceSelection(invoiceId, isSelected) {
+      if (isSelected && ns.openInvoiceInspector) { ns.openInvoiceInspector(); }
       var invoice = state.records.invoices.find(function (record) {
         return String(record && record.id || "") === String(invoiceId || "");
       });
@@ -1038,6 +1094,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function toggleVisibleInvoices(isSelected, visibleRecords) {
+      if (isSelected && ns.openInvoiceInspector) { ns.openInvoiceInspector(); }
       visibleRecords.forEach(function (invoice) {
         if (isSelected) {
           state.views.invoices.selectedIds[invoice.id] = true;
@@ -1052,6 +1109,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
     }
 
     function selectInvoiceDetail(invoiceId) {
+      if (invoiceId && ns.openInvoiceInspector) { ns.openInvoiceInspector(); }
       var activeDetailTab = normalizeInvoiceDetailTab(state.views && state.views.invoices ? state.views.invoices.detailTab : "basic");
 
       cancelRelatedTables();

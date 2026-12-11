@@ -1,0 +1,351 @@
+{
+  "booking": "MFSP2605084",
+  "booking_id": "616617000160464315",
+  "retained_settlement_id": "616617000167839078",
+  "deleted_empty_settlement_id": "616617000173491589",
+  "current_supplier": "ExecuJet Lisboa",
+  "current_supplier_id": "616617000171439007",
+  "service_cost": 1400,
+  "total_invoiced": 1300,
+  "total_paid": 1300,
+  "unpaid_invoiced": 0,
+  "review_status": "Reviewed",
+  "service_ids": [
+    "616617000167830021",
+    "616617000167830022",
+    "616617000179500041",
+    "616617000179500042"
+  ],
+  "invoices_preserved": [
+    "616617000169154112",
+    "616617000169154122"
+  ],
+  "historical_invoice_supplier_preserved": "616617000003258615",
+  "payment_preserved": "616617000169321109",
+  "protection": {
+    "function": "settlements_recalculatecore",
+    "published_verified": true,
+    "tests_passed": 28,
+    "live_recalculation_executed": false,
+    "behavior": "Abort before settlement creation or service relinking when supplier identity disagrees with the linked settlement; require explicit reconciliation. Existing same-Ezus-identity protection also published."
+  },
+  "empty_reference_checks": [
+    {
+      "module": "Booking_Services",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      },
+      "empty": true
+    },
+    {
+      "module": "Supplier_Invoices",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      },
+      "empty": true
+    },
+    {
+      "module": "Inv_Set_Allocations",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      },
+      "empty": true
+    },
+    {
+      "module": "Supplier_Pay_Allocations",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      },
+      "empty": true
+    },
+    {
+      "module": "Card_Purchases",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      },
+      "empty": true
+    },
+    {
+      "module": "Accounting_Entries",
+      "result": {
+        "status": "success",
+        "data": {
+          "message": "Empty response received from API. Service - CRM, Tool - ZohoCRM_executeCOQLQuery, With Status - 204."
+        },
+        "headers": {
+          "content-type": "application/json;charset=UTF-8"
+        }
+      },
+      "empty": true
+    }
+  ],
+  "after": [
+    {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Total_Paid": 2992.92,
+            "Total_Invoice": 2992.92,
+            "Technical_Key": "616617000160464315:616617000003256065",
+            "Unpaid_Invoiced_Amount": 0,
+            "Admin_Status": "Paid",
+            "Supplier": {
+              "name": "Limoutravel Transportes Lda.",
+              "id": "616617000003256065"
+            },
+            "Service_Count": 8,
+            "id": "616617000164517272",
+            "Name": "MFSP2605084-LIMOUT",
+            "Total_Service_Cost": 2997.9
+          },
+          {
+            "Closure_Review_Status": null,
+            "Total_Paid": null,
+            "Total_Invoice": null,
+            "Technical_Key": "616617000160464315:NO_SUPPLIER",
+            "Unpaid_Invoiced_Amount": null,
+            "Admin_Status": "Pending Invoice",
+            "Supplier": null,
+            "Service_Count": 3,
+            "id": "616617000164517273",
+            "Name": "MFSP2605084-NOSUPPLIER",
+            "Total_Service_Cost": 0
+          },
+          {
+            "Closure_Review_Status": null,
+            "Total_Paid": null,
+            "Total_Invoice": null,
+            "Technical_Key": "616617000160464315:616617000003255655",
+            "Unpaid_Invoiced_Amount": null,
+            "Admin_Status": "No Services",
+            "Supplier": {
+              "name": "Castelo de Sao Jorge",
+              "id": "616617000003255655"
+            },
+            "Service_Count": 0,
+            "id": "616617000164517274",
+            "Name": "MFSP2605084-JORGEC",
+            "Total_Service_Cost": 0
+          },
+          {
+            "Closure_Review_Status": null,
+            "Total_Paid": null,
+            "Total_Invoice": null,
+            "Technical_Key": "616617000160464315:7bd0b8f6-b048-4eb1-898f-514b02bd3d9d",
+            "Unpaid_Invoiced_Amount": null,
+            "Admin_Status": "No Services",
+            "Supplier": null,
+            "Service_Count": 0,
+            "id": "616617000164517275",
+            "Name": "MFSP2605084-GENERALGUIDELISBOA",
+            "Total_Service_Cost": 0
+          },
+          {
+            "Closure_Review_Status": null,
+            "Total_Paid": null,
+            "Total_Invoice": null,
+            "Technical_Key": "616617000160464315:99ceed79-28c9-48ca-baec-2a2a5432b971",
+            "Unpaid_Invoiced_Amount": null,
+            "Admin_Status": "No Services",
+            "Supplier": null,
+            "Service_Count": 0,
+            "id": "616617000164517276",
+            "Name": "MFSP2605084-MONSERRATEPALACE",
+            "Total_Service_Cost": 0
+          },
+          {
+            "Closure_Review_Status": null,
+            "Total_Paid": null,
+            "Total_Invoice": null,
+            "Technical_Key": "616617000160464315:madeforspain-0601-supnew-OMMA",
+            "Unpaid_Invoiced_Amount": null,
+            "Admin_Status": "No Services",
+            "Supplier": null,
+            "Service_Count": 0,
+            "id": "616617000164517277",
+            "Name": "MFSP2605084-OMMA",
+            "Total_Service_Cost": 0
+          },
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Total_Paid": 793,
+            "Total_Invoice": 793,
+            "Technical_Key": "616617000160464315:616617000003265290",
+            "Unpaid_Invoiced_Amount": 0,
+            "Admin_Status": "Paid",
+            "Supplier": {
+              "name": "Ana Sofia Baltazar Neves",
+              "id": "616617000003265290"
+            },
+            "Service_Count": 6,
+            "id": "616617000164796045",
+            "Name": "MFSP2605084-LIS090",
+            "Total_Service_Cost": 1137
+          },
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Total_Paid": 840,
+            "Total_Invoice": 840,
+            "Technical_Key": "AGENT_COMMISSION_616617000160464315_616617000009000972",
+            "Unpaid_Invoiced_Amount": 0,
+            "Admin_Status": "Paid",
+            "Supplier": {
+              "name": "Valerie Wilson Travel",
+              "id": "616617000167815064"
+            },
+            "Service_Count": null,
+            "id": "616617000167834073",
+            "Name": "AGCOM-MFSP2605084-616617000009000972",
+            "Total_Service_Cost": 840
+          },
+          {
+            "Closure_Review_Status": "Reviewed",
+            "Total_Paid": 1300,
+            "Total_Invoice": 1300,
+            "Technical_Key": "616617000160464315:616617000171439007",
+            "Unpaid_Invoiced_Amount": 0,
+            "Admin_Status": "Paid",
+            "Supplier": {
+              "name": "ExecuJet Lisboa",
+              "id": "616617000171439007"
+            },
+            "Service_Count": 4,
+            "id": "616617000167839078",
+            "Name": "MFSP2605084-EXELISBOA",
+            "Total_Service_Cost": 1400
+          }
+        ],
+        "info": {
+          "count": 9,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "3095",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    },
+    {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000167839078"
+            },
+            "Total_Purchase_Price": 550,
+            "id": "616617000167830021"
+          },
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000167839078"
+            },
+            "Total_Purchase_Price": 550,
+            "id": "616617000167830022"
+          },
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000167839078"
+            },
+            "Total_Purchase_Price": 150,
+            "id": "616617000179500041"
+          },
+          {
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000167839078"
+            },
+            "Total_Purchase_Price": 150,
+            "id": "616617000179500042"
+          }
+        ],
+        "info": {
+          "count": 4,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "594",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    },
+    {
+      "status": "success",
+      "data": {
+        "data": [
+          {
+            "Status": "Paid",
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000167839078"
+            },
+            "Supplier": {
+              "name": "Execujet Porto",
+              "id": "616617000003258615"
+            },
+            "id": "616617000169154112",
+            "Invoice_Total": 650,
+            "Amount_Paid": 650
+          },
+          {
+            "Status": "Paid",
+            "Supplier_Settlement": {
+              "name": "MFSP2605084-EXELISBOA",
+              "id": "616617000167839078"
+            },
+            "Supplier": {
+              "name": "Execujet Porto",
+              "id": "616617000003258615"
+            },
+            "id": "616617000169154122",
+            "Invoice_Total": 650,
+            "Amount_Paid": 650
+          }
+        ],
+        "info": {
+          "count": 2,
+          "more_records": false
+        }
+      },
+      "headers": {
+        "content-length": "502",
+        "content-type": "application/json;charset=UTF-8"
+      }
+    }
+  ]
+}
