@@ -1,0 +1,53 @@
+{
+  "booking": "MFSP2610959",
+  "service": {
+    "id": "616617000176052025",
+    "Supplier": {
+      "name": "My Tour Plan",
+      "id": "616617000182680005"
+    },
+    "Supplier_Settlement": {
+      "name": "MFSP2610959-TCI004",
+      "id": "616617000182832114"
+    },
+    "Payment_Status": "To Be Paid",
+    "Total_Purchase_Price": 2690.8
+  },
+  "oldSettlement": {
+    "id": "616617000177974288",
+    "Name": "MFSP2610959-SINGCH",
+    "Admin_Status": "No Services",
+    "Service_Count": 0,
+    "Total_Service_Cost": 0,
+    "Total_Invoice": 0,
+    "Total_Paid": 0,
+    "Gross_Invoice_Amount": 2690.8,
+    "Credit_Note_Amount": 2690.8
+  },
+  "newSettlement": {
+    "id": "616617000182832114",
+    "Name": "MFSP2610959-TCI004",
+    "Admin_Status": "Pending Invoice",
+    "Total_Service_Cost": 2690.8,
+    "Total_Invoice": 0,
+    "Total_Paid": 0
+  },
+  "auditNote": "616617000182792109",
+  "historicalFinancialRecordsUnchanged": true,
+  "cancelledPrepaymentRequest": "616617000182196315",
+  "cancelledPrepaymentLine": "616617000182196346",
+  "cancellationAuditNote": "616617000182770084",
+  "ezusVerified": {
+    "item": "fd7b66e1-ce26-11f1-bcec-0adcd380a7cf",
+    "supplier": "madeforspain-0601-supnew-TCI004",
+    "date": "2026-12-31",
+    "purchasePrice": 2690.8
+  },
+  "widgetAction": {
+    "status": "local source only; not published",
+    "location": "Trip closure > settlement detail > Services > Change supplier after refund",
+    "scope": "Single-service settlement; fully offset invoices and paid refunds; no historical service invoice lines; no pending old-supplier prepayments",
+    "remoteFunctionsChanged": false
+  },
+  "fullSyncExecuted": false
+}

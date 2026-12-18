@@ -20,6 +20,13 @@ try
 	}
 	result.put("invoice_id",invoiceId);
 	action = ifnull(request.get("action"),"preview");
+	if(action == "preview_conversion_taxes")
+	{
+		// Use the full financial preview; old document-only journals still resume below.
+		action = "preview";
+		request.put("action","preview");
+		requestJson = request.toString();
+	}
 	journal = Map();
 	if(ifnull(invoice.get("Edit_Request"),"") != "")
 	{
@@ -211,6 +218,55 @@ try
 		result.put("has_accounting",!entries.isEmpty());
 		return result.toString();
 	}
+	if(action == "convert_with_taxes")
+	{
+		if(invoice.get("Edit_Status") == "Pending")
+		{
+			if(journal.get("key") != operationKey || journal.get("flow") == "conversion_v1")
+			{
+				throw "Resume the existing correction before converting with taxes.";
+			}
+			savedConversionInput = journal.get("input").toMap();
+			for each conversionKey in savedConversionInput.keys()
+			{
+				if(conversionKey != "action" && conversionKey != "remove_file_ids" && ifnull(request.get(conversionKey),"").toString() != ifnull(savedConversionInput.get(conversionKey),"").toString())
+				{
+					throw "Resume the saved conversion instead of submitting different changes.";
+				}
+			}
+			request = savedConversionInput;
+			requestJson = journal.get("input");
+			action = "save";
+		}
+		else
+		{
+		conversionFields = request.get("fields");
+		if(invoice.get("Invoice_Type") != "Proforma" || conversionFields == null || conversionFields.get("Invoice_Type") != "Final Invoice")
+		{
+			throw "Only a proforma can be converted to Final Invoice.";
+		}
+		conversionFileId = ifnull(request.get("file_id"),"").toString();
+		conversionOldFiles = ifnull(invoice.get("Invoice_File"),List());
+		if(conversionFileId == "" && (!sourceDocuments || !conversionOldFiles.isEmpty()))
+		{
+			throw "Attach the final invoice document to replace the proforma.";
+		}
+		conversionRemoveIds = List();
+		for each conversionOldFile in conversionOldFiles
+		{
+			conversionAttachmentId = ifnull(conversionOldFile.get("id"),ifnull(conversionOldFile.get("attachment_Id"),"")).toString();
+			if(conversionAttachmentId == "" || ifnull(conversionOldFile.get("File_Id__s"),conversionOldFile.get("file_Id")) == conversionFileId)
+			{
+				throw "Select a new final invoice document and reload before replacing it.";
+			}
+			conversionRemoveIds.add(conversionAttachmentId);
+		}
+		request.put("remove_file_ids",conversionRemoveIds);
+		request.put("action","save");
+		requestJson = request.toString();
+		action = "save";
+		}
+	}
 	conversionRequested = action == "convert_proforma";
 	if(action == "add_payment" || conversionRequested)
 	{
@@ -381,6 +437,16 @@ try
 		net = header.get("Invoice_Amount_Excl_VAT");
 		extra = header.get("Additional_Amount_Excl_VAT");
 		gross = (net * (1 + header.get("VAT_percentage") / 100)).round(2);
+		// Match supplierinvoice_register: gross entry derives a cent base by division.
+		// Persist the entered gross so a subsequent edit cannot lose a cent.
+		if(fields.get("amount_mode") == "gross")
+		{
+			gross = ifnull(fields.get("Invoice_Amount_Incl_VAT"),0).toDecimal();
+			if(gross <= 0 || gross != gross.round(2) || (gross / (1 + header.get("VAT_percentage") / 100)).round(2) != net)
+			{
+				throw "The invoice base and VAT-inclusive amount do not agree.";
+			}
+		}
 		extraGross = (extra * (1 + header.get("Additional_VAT_percentage") / 100)).round(2);
 		tax = (net * header.get("IRPF_percentage") / 100).round(2);
 		extraTax = (extra * header.get("Additional_IRPF_percentage") / 100).round(2);

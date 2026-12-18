@@ -1,0 +1,51 @@
+/* Undo registration: shared by Card Purchases and Prepayments. */
+.operation-undo-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 28px;
+  overflow: auto;
+  border: 1px solid #e4e7ec;
+  border-radius: 20px;
+  background: #fff;
+  color: #202939;
+  box-shadow: 0 24px 80px #10182838;
+  font-family: inherit;
+}
+.operation-undo-dialog::backdrop { background: #15203470; backdrop-filter: blur(3px); }
+.operation-undo-dialog form { display: grid; gap: 18px; margin: 0; }
+.operation-undo-heading { display: flex; align-items: center; gap: 14px; }
+.operation-undo-symbol { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border: 1px solid #fed7ce; border-radius: 14px; background: #fff3ef; color: #b93825; font-size: 30px; line-height: 1; }
+.operation-undo-eyebrow { color: #7a8494; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.operation-undo-dialog h3 { margin: 4px 0 0; font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -.025em; }
+.operation-undo-dialog .operation-undo-intro { margin: 0; color: #667085; font-size: 13px; line-height: 1.6; }
+.operation-undo-dialog fieldset { display: grid; gap: 9px; min-width: 0; padding: 0; margin: 0; border: 0; }
+.operation-undo-dialog legend { padding: 0 0 12px; color: #344054; font-size: 12px; font-weight: 650; }
+.operation-undo-dialog .operation-undo-option { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px; border: 1px solid #e4e7ec; border-radius: 12px; background: #fff; cursor: pointer; transition: background .15s, border-color .15s; }
+.operation-undo-option input { flex: 0 0 17px; width: 17px; height: 17px; margin: 0; accent-color: #b93825; }
+.operation-undo-option span { display: grid; gap: 4px; }
+.operation-undo-option strong { color: #344054; font-size: 13px; font-weight: 650; }
+.operation-undo-option small { color: #667085; font-size: 12px; line-height: 1.4; }
+.operation-undo-option:hover:not(:has(input:disabled)) { border-color: #c4cbd5; background: #f9fafb; }
+.operation-undo-option:has(input:checked) { border-color: #e8a395; background: #fff7f4; box-shadow: 0 0 0 1px #e8a395; }
+.operation-undo-option:has(input:disabled) { background: #f8fafc; opacity: .5; cursor: not-allowed; box-shadow: none; }
+.operation-undo-option:has(input:focus-visible) { outline: 3px solid #f4c4b8; outline-offset: 3px; }
+.operation-undo-dialog [role="status"] { margin: -4px 0 0; color: #667085; font-size: 12px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.operation-undo-warning { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #fffaeb; color: #875b15; font-size: 11px; line-height: 1.5; }
+.operation-undo-warning strong { font-size: 12px; font-weight: 650; }
+.operation-undo-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid #eaecf0; }
+.operation-undo-footer .button { min-height: 39px; padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; }
+.operation-undo-footer .button-danger { border: 1px solid #b93825; background: #b93825; color: #fff; box-shadow: 0 1px 2px #10182812; }
+.operation-undo-footer .button-danger:hover:not(:disabled) { background: #9c2a1b; border-color: #9c2a1b; }
+.operation-undo-dialog[aria-busy="true"] [role="status"]::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -2px; border: 2px solid #eadbd7; border-top-color: #b93825; border-radius: 50%; animation: operation-undo-spin .8s linear infinite; }
+.prepayment-actions-menu { box-sizing: border-box; width: 224px; max-width: calc(100vw - 16px); padding: 6px; border: 1px solid #e4e7ec; border-radius: 13px; box-shadow: 0 12px 32px #10182824, 0 2px 6px #1018280a; }
+.prepayment-actions-menu button { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 10px 12px; border-radius: 8px; color: #344054; font-size: 12px; font-weight: 550; line-height: 1.4; white-space: normal; }
+.prepayment-actions-menu button::before { content: ''; flex: 0 0 16px; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 3 5 5-12 12-6 1 1-6Z M14 5l5 5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.prepayment-actions-menu [data-prepayment-delete]::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7'/%3E%3C/svg%3E"); }
+.prepayment-actions-menu .operation-undo-action { margin-top: 5px; border-top: 1px solid #f2ded9; border-radius: 0 0 8px 8px; color: #b93825; }
+.prepayment-actions-menu .operation-undo-action::before { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3'/%3E%3C/svg%3E"); }
+.prepayment-actions-menu .operation-undo-action:hover:not(:disabled), .prepayment-actions-menu .operation-undo-action:focus-visible { background: #fff1ed; }
+.prepayment-actions-menu button:focus-visible { outline: 2px solid #98a2b3; outline-offset: -2px; }
+@keyframes operation-undo-spin { to { transform: rotate(360deg); } }
+@media (max-width: 480px) { .operation-undo-dialog { padding: 20px; border-radius: 16px; } .operation-undo-footer .button { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .operation-undo-option { transition: none; } .operation-undo-dialog[aria-busy="true"] [role="status"]::before { animation: none; } }

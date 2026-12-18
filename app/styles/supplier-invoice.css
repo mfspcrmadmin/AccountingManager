@@ -317,8 +317,8 @@
 .invoice-payment-choice [data-payment-effect], .invoice-payment-choice .payment-choice-hint { font-size: 12px; line-height: 1.5; }
 .invoice-payment-choice footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 @media (max-width: 480px) { .invoice-payment-choice { padding: 16px; } }
-:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog { inset: 0; margin: auto; width: min(680px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); }
-.invoice-finalize-dialog form { flex: 0 1 auto; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog { inset: 0; margin: auto; width: min(1100px, calc(100vw - 32px)); height: min(880px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); }
+.invoice-finalize-dialog form { flex: 1 1 auto; }
 .invoice-finalize-dialog [data-edit-body] { display: block; flex: 1 1 auto; min-height: 0; overflow: auto; padding: 20px; }
 .invoice-finalize-dialog fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .invoice-finalize-dialog header > div { min-width: 0; }
@@ -371,6 +371,52 @@
   .invoice-finalize-dialog .final-selected-file { flex-basis: 100%; }
   .invoice-finalize-dialog footer { gap: 8px; padding: 12px; }
   .invoice-finalize-dialog footer .button { font-size: 12px; padding: 7px 9px; }
+}
+
+/* Conversion uses one scroll owner. Inner non-scrolling panes must not trap wheel input. */
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog [data-edit-body].final-conversion-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-auto-rows: max-content; align-content: start; align-items: start;
+  gap: 24px; padding: 22px 24px; overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior-y: contain; scrollbar-gutter: stable; scroll-padding: 20px;
+}
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-layout .supplier-invoice-editor {
+  overflow: visible; overscroll-behavior: auto; padding: 0; scrollbar-gutter: auto; min-height: auto;
+}
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-details .invoice-document-grid { grid-template-columns: minmax(0, 1fr) 170px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-details h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .invoice-finalize-number { margin: 8px 0 18px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary {
+  position: sticky; top: 0; min-width: 0; padding: 18px; border: 1px solid #e1e5eb;
+  border-radius: 12px; background: #f7f8fa; font-variant-numeric: tabular-nums;
+  overflow: visible; overscroll-behavior: auto;
+}
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary > h3 { margin-bottom: 14px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary section { margin-top: 16px; padding-top: 14px; border-top: 1px solid #dfe3e8; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .invoice-edit-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; margin: 0; padding: 0; border: 0; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .invoice-edit-summary span { min-width: 0; font-size: 11px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .invoice-edit-summary strong { display: block; margin-top: 5px; font-size: 17px; overflow-wrap: anywhere; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .edit-emphasis { border-radius: 7px; padding: 9px; margin: -2px; background: #fff3e8; color: #93420f; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .invoice-create-calculated-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 0; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .invoice-create-calculated-field { gap: 10px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary .invoice-create-calculated-field strong { font-size: 13px; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-settlement table { table-layout: fixed; width: 100%; min-width: 0; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-settlement :is(th,td) { padding: 7px 0; font-size: 11px; overflow-wrap: anywhere; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-settlement :is(th,td):last-child { width: 88px; padding-left: 8px; text-align: right; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-settlement td small { display: block; margin-top: 4px; color: #687380; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-settlement input[readonly] { width: 100%; padding: 0; height: auto; border: 0; background: transparent; color: #344054; font-weight: 600; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-layout .edit-excess { margin-top: 16px; line-height: 1.45; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog label.field > span:first-child::after { content: none; }
+:is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-layout :focus-visible { outline: 2px solid #b55419; outline-offset: 3px; }
+@media (max-height: 740px), (max-width: 850px) {
+  :is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-summary { position: static; }
+}
+@media (max-width: 850px) {
+  :is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog [data-edit-body].final-conversion-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px; }
+}
+@media (max-width: 540px) {
+  :is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog { width: calc(100vw - 12px); height: calc(100dvh - 12px); max-height: calc(100dvh - 12px); }
+  :is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog [data-edit-body].final-conversion-layout { padding: 16px; }
+  :is(#invoice-create-panel.supplier-invoice-single, .invoice-edit-dialog).invoice-finalize-dialog .final-conversion-details .invoice-document-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Create: remove the legacy selected-settlement cap; only the service list scrolls.
@@ -501,3 +547,24 @@
 .invoice-created-warning { padding: 12px; border-radius: 10px; background: #fffbeb; color: #92400e; font-size: 13px; }
 .invoice-created-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 .invoice-created-actions .button { min-height: 42px; }
+
+/* Rounding opens in the browser top layer, outside clipping containers. */
+.invoice-rounding { margin-top: 6px; font-size: 12px; font-weight: 400; color: #475569; }
+.invoice-rounding .invoice-rounding-trigger { display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; color: #9a4c18; font-weight: 600; width: fit-content; border: 1px solid #f4ddc9; border-radius: 8px; padding: 5px 9px; background: #fff6ed; }
+.invoice-rounding .invoice-rounding-trigger::-webkit-details-marker { display: none; }
+.invoice-rounding .invoice-rounding-trigger::after { content: ""; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-left: 1.5px solid currentColor; transform: rotate(45deg); margin: 3px 1px 0 3px; }
+.invoice-rounding .invoice-rounding-trigger:hover, .invoice-rounding .invoice-rounding-trigger[aria-expanded="true"] { background: #ffecd9; border-color: #e8bb98; }
+.invoice-rounding .invoice-rounding-trigger:focus-visible { outline: 2px solid #a6531c; outline-offset: 3px; }
+.invoice-rounding-controls { position: fixed; inset: auto; margin: 0; box-sizing: border-box; max-height: calc(100dvh - 24px); overflow: auto; padding: 16px; background: #fff; color: #334155; border: 1px solid #e8ded5; border-radius: 16px; box-shadow: 0 16px 48px #34221526, 0 3px 10px #3422150d; font: 12px/1.5 system-ui, sans-serif; text-align: left; }
+.invoice-rounding-controls:popover-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.invoice-rounding-heading { grid-column: 1 / -1; color: #293548; font-size: 14px; font-weight: 700; }
+.invoice-rounding-heading span { display: block; margin-top: 2px; color: #84909e; font-size: 11px; font-weight: 400; }
+.invoice-rounding-controls label { display: grid; gap: 5px; font-size: 11px; font-weight: 600; color: #687486; }
+.invoice-rounding-controls select { width: 100%; min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid #dce1e8; border-radius: 8px; background: #fafbfc; color: #334155; font: inherit; font-size: 12px; }
+.invoice-rounding-controls select:focus-visible { outline: 2px solid #ca834c; outline-offset: 2px; }
+.invoice-rounding-controls output, .invoice-rounding-controls small, .invoice-rounding-controls button { grid-column: 1 / -1; }
+.invoice-rounding-controls output { display: block; padding: 10px 12px; background: #fff6ed; border-radius: 10px; color: #9a4c18; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.invoice-rounding-controls small { color: #788493; font-size: 11px; }
+.invoice-rounding-controls .button { min-height: 38px; border-radius: 9px; background: #a6531c; border-color: #a6531c; color: #fff; font-weight: 600; }
+.invoice-rounding-controls .button:hover { background: #894215; }
+.invoice-rounding-controls [data-round-status]:empty { display: none; }

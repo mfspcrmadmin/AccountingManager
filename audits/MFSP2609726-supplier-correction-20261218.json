@@ -1,0 +1,172 @@
+{
+  "booking": "MFSP2609726",
+  "bookingId": "616617000170246546",
+  "date": "2026-12-18",
+  "reason": "User requested 22 May Tenerife Norte; 27 May Gran Canaria. Card transaction notes independently confirm suppliers.",
+  "changes": [
+    [
+      "Supplier_Invoices",
+      [
+        {
+          "id": "616617000178014006",
+          "Supplier": {
+            "id": "616617000176313039"
+          },
+          "Supplier_Name": "Aena Gran Canaria",
+          "Supplier_Code": "GRANCANARI",
+          "Supplier_Settlement": {
+            "id": "616617000178138131"
+          }
+        },
+        {
+          "id": "616617000182502001",
+          "Supplier": {
+            "id": "616617000176313049"
+          },
+          "Supplier_Name": "Aena Tenerife Norte",
+          "Supplier_Code": "TFNAENA",
+          "Supplier_Settlement": {
+            "id": "616617000182421110"
+          }
+        }
+      ]
+    ],
+    [
+      "Supplier_Invoice_Lines",
+      [
+        {
+          "id": "616617000178014010",
+          "Booking_Service": {
+            "id": "616617000182399106"
+          }
+        },
+        {
+          "id": "616617000182502005",
+          "Booking_Service": {
+            "id": "616617000182399105"
+          }
+        }
+      ]
+    ],
+    [
+      "Inv_Set_Allocations",
+      [
+        {
+          "id": "616617000178014008",
+          "Vendor_Settlement": {
+            "id": "616617000178138131"
+          },
+          "Name": "616617000178014006-616617000178138131"
+        },
+        {
+          "id": "616617000182502003",
+          "Vendor_Settlement": {
+            "id": "616617000182421110"
+          },
+          "Name": "616617000182502001-616617000182421110"
+        }
+      ]
+    ],
+    [
+      "Supplier_Pay_Allocations",
+      [
+        {
+          "id": "616617000178012048",
+          "Supplier": {
+            "id": "616617000176313039"
+          },
+          "Supplier_Name": "Aena Gran Canaria",
+          "Supplier_Settlement": {
+            "id": "616617000178138131"
+          }
+        },
+        {
+          "id": "616617000182403018",
+          "Supplier": {
+            "id": "616617000176313049"
+          },
+          "Supplier_Name": "Aena Tenerife Norte",
+          "Supplier_Settlement": {
+            "id": "616617000182421110"
+          }
+        }
+      ]
+    ],
+    [
+      "Supplier_Payments",
+      [
+        {
+          "id": "616617000177948016",
+          "Context_Summary": "Suppliers: Aena Gran Canaria | Bookings: Mr & Mrs Rothman | Settlements: MFSP2609726-GRANCANARI"
+        },
+        {
+          "id": "616617000182443055",
+          "Context_Summary": "Suppliers: Aena Tenerife Norte | Bookings: Mr & Mrs Rothman | Settlements: MFSP2609726-TFNAENA"
+        }
+      ]
+    ],
+    [
+      "Card_Purchases",
+      [
+        {
+          "id": "616617000177801061",
+          "Supplier": {
+            "id": "616617000176313039"
+          },
+          "Supplier_Code": "GRANCANARI",
+          "Settlement": {
+            "id": "616617000178138131"
+          },
+          "Boking_Service": {
+            "id": "616617000182399106"
+          }
+        },
+        {
+          "id": "616617000182495011",
+          "Supplier": {
+            "id": "616617000176313049"
+          },
+          "Supplier_Code": "TFNAENA",
+          "Settlement": {
+            "id": "616617000182421110"
+          },
+          "Boking_Service": {
+            "id": "616617000182399105"
+          }
+        }
+      ]
+    ]
+  ],
+  "settlementTotals": [
+    {
+      "id": "616617000173577060",
+      "Gross_Invoice_Amount": 0,
+      "Credit_Note_Amount": 0,
+      "Total_Invoice": 0,
+      "Total_Paid": 0,
+      "Admin_Status": "Pending Invoice",
+      "Closure_Review_Status": "Pending review"
+    },
+    {
+      "id": "616617000178138131",
+      "Gross_Invoice_Amount": 306.44,
+      "Credit_Note_Amount": 0,
+      "Total_Invoice": 306.44,
+      "Total_Paid": 306.44,
+      "Admin_Status": "Paid",
+      "Closure_Review_Status": "Pending review"
+    },
+    {
+      "id": "616617000182421110",
+      "Gross_Invoice_Amount": 306.44,
+      "Credit_Note_Amount": 0,
+      "Total_Invoice": 306.44,
+      "Total_Paid": 306.44,
+      "Admin_Status": "Paid",
+      "Closure_Review_Status": "Pending review"
+    }
+  ],
+  "verification": "All changed lookup fields and payment summaries reread successfully. Totals and card statuses reread. Amounts, tax, invoice/payment status and transaction dates preserved.",
+  "accounting": "No Accounting_Entries or Accounting_Entry_Lines linked to these invoices/payment IDs found. Supplier_Payments Accounting_Status=Pending; Books payment IDs null.",
+  "scope": "Existing unrelated Booking_Services records were preserved; cards and invoice lines now reference existing correct services."
+}

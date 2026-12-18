@@ -1640,9 +1640,9 @@
       if (detailActionHost) { detailActionHost.innerHTML = detailActions; }
       elements.bookingClosureDetailContent.innerHTML =
         closureReferenceMarkup(settlement) + (detailActionHost ? '' : detailActions) + '<div class="booking-closure-detail-sections">' +
-          '<section class="booking-closure-detail-section"><h3>Services <span class="closure-detail-count" title="Loaded records">' + services.length + '</span></h3>' + renderTable(["Service Date", "Name", "Status", "Final purchase cost"], services.map(function (service) {
+          '<section class="booking-closure-detail-section"><h3>Services <span class="closure-detail-count" title="Loaded records">' + services.length + '</span></h3>' + renderTable(["Service Date", "Name", "Status", "Final purchase cost", "Correction"], services.map(function (service) {
             return "<tr><td>" + helpers.escapeHtml(helpers.formatDate(service.Service_Date)) + "</td><td>" + '<a target="_blank" rel="noopener" href="https://crm.zoho.eu/crm/tab/' + encodeURIComponent(MODULES.bookingServices) + '/' + encodeURIComponent(service.id) + '">' + helpers.escapeHtml(service.Product_Description || "-") + '</a>' + "</td><td>" + helpers.escapeHtml(service.Status_EZUS || "-") + '</td><td class="numeric-cell">' + helpers.escapeHtml(service.Final_Purchase_Cost == null ? 'Unavailable' : String(service.Final_Purchase_Cost) + ' ' + (service.Currency || '')) + '</td></tr>' ;
-          }).join(""), "No services found for this settlement.") + "</section>" +
+          }).map(function (row, index) { return row.replace('</tr>', '<td><button type="button" class="button secondary" data-replace-service-supplier="' + helpers.escapeHtml(String(services[index].id)) + '"' + (detailLocked ? ' disabled' : '') + '>Change supplier after refund</button></td></tr>'); }).join(""), "No services found for this settlement.") + "</section>" +
           '<section class="booking-closure-detail-section"><h3>Invoices <span class="closure-detail-count" title="Loaded records">' + invoices.length + '</span></h3>' + renderTable(["Invoice", "Invoice type", "Date", "Amount"], invoices.map(function (invoice) {
             return '<tr><td><a target="_blank" rel="noopener" href="https://crm.zoho.eu/crm/tab/' + encodeURIComponent(MODULES.invoices) + '/' + encodeURIComponent(invoice.id) + '">' + helpers.escapeHtml(invoice.Name || "-") + '</a></td><td>' + getClosureInvoiceTypeBadge(invoice) + "</td><td>" + helpers.escapeHtml(helpers.formatDate(invoice.Invoice_Date)) + '</td><td class="numeric-cell">' + helpers.escapeHtml(helpers.formatCurrency(getClosureInvoiceTotal(invoice))) + "</td></tr>";
           }).join(""), "No invoices found for this settlement.") + "</section>" +
@@ -1651,6 +1651,23 @@
             return "<tr><td>" + helpers.escapeHtml(payment.Name || "-") + "</td><td>" + helpers.escapeHtml(helpers.formatDate(payment.Payment_Date)) + '</td><td class="numeric-cell">' + helpers.escapeHtml(helpers.formatCurrency(payment.Settlement_Allocated_Amount == null ? payment.Payment_Amount : payment.Settlement_Allocated_Amount)) + "</td></tr>";
           }).join(""), "No payments found for this settlement.") + "</section>" +
         "</div>";
+      elements.bookingClosureDetailContent.querySelectorAll('[data-replace-service-supplier]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          if (detailLocked || state.bookingClosure.isSaving || !ns.openSupplierReplacement) return;
+          ns.openSupplierReplacement({ crm: crm, rows: loadClosureRows, serviceId: button.getAttribute('data-replace-service-supplier'), trigger: button,
+            escape: helpers.escapeHtml, escapeCriteria: helpers.escapeCriteriaValue,
+            setBusy: function (busy) { state.bookingClosure.isSaving = busy; if (!busy) { renderBookingClosure(); renderBookingClosureDetail(); } },
+            refresh: async function () {
+              var snapshot = await loadClosureSnapshot(state.bookingClosure);
+              state.bookingClosure.settlements = snapshot.settlements;
+              state.bookingClosure.invoices = snapshot.invoices;
+              if (deps.refreshSettlementDataAfterBookingAction) await deps.refreshSettlementDataAfterBookingAction();
+              closeBookingClosureDetail(); renderBookingClosure();
+              renderer.showNotice('Supplier changed. Historical payment and refund retained. Register the new supplier invoice and payment.', { tone: 'success' });
+            }
+          });
+        });
+      });
       if (detail.tables) {
         var wraps = elements.bookingClosureDetailContent.querySelectorAll(".table-wrap");
         ["services", "invoices", "payments"].forEach(function (key, index) {

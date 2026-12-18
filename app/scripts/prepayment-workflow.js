@@ -633,6 +633,21 @@
       var amounts = invoiceAmounts({ amount: find("amount").value, vat: find("vat").value, irpf: find("irpf").value });
       find("irpf-amount").value = Number.isFinite(amounts.irpf) ? amounts.irpf.toFixed(2) : "";
       find("total-payable").value = Number.isFinite(amounts.total) ? amounts.total.toFixed(2) : "";
+      if (ns.invoiceRounding && phase === "invoice") {
+        var gross = Number(find("amount").value), vat = Number(find("vat").value), irpf = Number(find("irpf").value || 0);
+        var multiplier = 1 - irpf / (100 + vat);
+        ns.invoiceRounding.mount(find("total-payable"), {
+          raw: gross * multiplier,
+          format: function (value) { return value.toFixed(2); },
+          apply: function (desired) {
+            var candidate = ns.invoiceRounding.solve(gross, amounts.total, desired, multiplier, function (next) { return invoiceAmounts({ amount: next, vat: vat, irpf: irpf }).total; });
+            if (candidate === null) { return false; }
+            find("amount").value = candidate.toFixed(2);
+            find("amount").dispatchEvent(new global.Event("input", { bubbles: true }));
+            return true;
+          }
+        });
+      }
       modal.querySelectorAll('[data-prepayment-summary]').forEach(function (node) {
         var value = find(node.getAttribute('data-prepayment-summary')).value;
         node.textContent = value === '' ? '—' : new Intl.NumberFormat('en-GB', {minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value));

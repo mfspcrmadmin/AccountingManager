@@ -330,7 +330,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         if (!payment) { return; }
         // Only enrich the requested identity fields. Financial data and the
         // current table snapshot remain owned by the list/mutation workflows.
-        ["Created_By", "Payment_Account", "Movement_Type"].forEach(function (field) {
+        ["Created_By", "Created_Time", "Payment_Account", "Movement_Type"].forEach(function (field) {
           if (Object.prototype.hasOwnProperty.call(detail, field)) { payment[field] = detail[field]; }
         });
         if (Object.prototype.hasOwnProperty.call(detail, "Payment_Account")) {

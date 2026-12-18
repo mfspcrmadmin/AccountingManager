@@ -177,7 +177,7 @@
   }
   function actionsMenu(payment, showRequest) {
     var menuId = 'prepayment-actions-' + (showRequest ? 'all-' : 'request-') + id(payment);
-    return '<button class="card-purchase-review-button" type="button" data-prepayment-actions popovertarget="' + esc(menuId) + '" aria-label="Actions for ' + esc(payment.Name || id(payment)) + '" title="More actions"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg></button><div id="' + esc(menuId) + '" class="prepayment-actions-menu" popover="auto" aria-label="Prepayment actions">' + '<button type="button" class="button tertiary compact-action-button" data-prepayment-edit="' + esc(id(payment)) + '">Edit prepayment</button>' + discardButton(payment) + deleteButton(payment) + '</div>';
+    return '<button class="card-purchase-review-button" type="button" data-prepayment-actions popovertarget="' + esc(menuId) + '" aria-label="Actions for ' + esc(payment.Name || id(payment)) + '" title="More actions"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="16" cy="10" r="1.5"/></svg></button><div id="' + esc(menuId) + '" class="prepayment-actions-menu" popover="auto" aria-label="Prepayment actions">' + '<button type="button" class="button tertiary compact-action-button" data-prepayment-edit="' + esc(id(payment)) + '">Edit prepayment</button>' + discardButton(payment) + deleteButton(payment) + '<button type="button" class="button tertiary compact-action-button operation-undo-action" data-operation-undo="Prepayments" data-operation-id="' + esc(id(payment)) + '">Undo prepayment</button></div>';
   }
   function paymentTable(rows, currentDay, showRequest, statusView, onColumnsChanged) {
     var definitions = [
@@ -439,12 +439,19 @@
     });
     panel.addEventListener("click", async function (event) {
       if (deleteBusy) { return; }
+      var undoAction = event.target.closest('[data-operation-undo]');
+      if (undoAction) {
+        if (busy || discardBusy || dueDateSaves.size) { return; }
+        closeActionsMenus();
+        await ns.openOperationUndo('Prepayments', undoAction.dataset.operationId, undoAction, load);
+        return;
+      }
       var actions = event.target.closest('[data-prepayment-actions]');
       if (actions) {
         var menu = panel.querySelector('#' + actions.getAttribute('popovertarget'));
         var rect = actions.getBoundingClientRect();
-        menu.style.left = Math.max(8, Math.min(rect.left, global.innerWidth - 176)) + 'px';
-        menu.style.top = Math.max(8, Math.min(rect.bottom + 6, global.innerHeight - 170)) + 'px';
+        menu.style.left = Math.max(8, Math.min(rect.left, global.innerWidth - 240)) + 'px';
+        menu.style.top = Math.max(8, Math.min(rect.bottom + 6, global.innerHeight - 220)) + 'px';
         return;
       }
       var editAction = event.target.closest('[data-prepayment-edit]');

@@ -291,16 +291,6 @@ try
 			message :emailBody
 		]
 	}
-	else if(actingUserEmail == "andersson@madeforspainandportugal.com")
-	{
-		sendmail
-		[
-			from :"andersson@madeforspainandportugal.com"
-			to :recipientEmail
-			subject :emailSubject
-			message :emailBody
-		]
-	}
 	else if(actingUserEmail == "gabi@madeforspainandportugal.com")
 	{
 		sendmail

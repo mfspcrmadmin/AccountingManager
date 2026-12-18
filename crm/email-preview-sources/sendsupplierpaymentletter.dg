@@ -17,7 +17,7 @@ res.put("debug",debug);
 try 
 {
 	actingUserEmail = ifnull(actingUserEmail,"").toString().trim().toLowerCase();
-	authorizedSenders = {"crmadmin@madeforspainandportugal.com","reservations@madeforspainandportugal.com","srodriguez@madeforspainandportugal.com","alba@madeforspainandportugal.com","patricia@madeforspainandportugal.com","s.martin@madeforspainandportugal.com","silvia@madeforspainandportugal.com","s.menendez@madeforspainandportugal.com","rebeca@madeforspainandportugal.com","inmaculada@madeforspainandportugal.com","l.fuentes@madeforspainandportugal.com","sandra@madeforspainandportugal.com","yaiza@madeforspainandportugal.com","daniel@madeforspainandportugal.com","erika@madeforspainandportugal.com","azahara@madeforspainandportugal.com","julia@madeforspainandportugal.com","teo@madeforspainandportugal.com","garcia@madeforspainandportugal.com","gema@madeforspainandportugal.com","marta@madeforspainandportugal.com","p.gonzalo@madeforspainandportugal.com","p.llorente@madeforspainandportugal.com","luciano@madeforspainandportugal.com","r.bautista@madeforspainandportugal.com","gabi@madeforspainandportugal.com","andersson@madeforspainandportugal.com"};
+	authorizedSenders = {"crmadmin@madeforspainandportugal.com","reservations@madeforspainandportugal.com","srodriguez@madeforspainandportugal.com","alba@madeforspainandportugal.com","patricia@madeforspainandportugal.com","s.martin@madeforspainandportugal.com","silvia@madeforspainandportugal.com","s.menendez@madeforspainandportugal.com","rebeca@madeforspainandportugal.com","inmaculada@madeforspainandportugal.com","l.fuentes@madeforspainandportugal.com","sandra@madeforspainandportugal.com","yaiza@madeforspainandportugal.com","daniel@madeforspainandportugal.com","erika@madeforspainandportugal.com","azahara@madeforspainandportugal.com","julia@madeforspainandportugal.com","teo@madeforspainandportugal.com","garcia@madeforspainandportugal.com","gema@madeforspainandportugal.com","marta@madeforspainandportugal.com","p.gonzalo@madeforspainandportugal.com","p.llorente@madeforspainandportugal.com","luciano@madeforspainandportugal.com","r.bautista@madeforspainandportugal.com","gabi@madeforspainandportugal.com"};
 	if(actingUserEmail == "" || !authorizedSenders.contains(actingUserEmail))
 	{
 		res.put("error",true);
@@ -339,16 +339,6 @@ try
 				sendmail
 				[
 					from :"gabi@madeforspainandportugal.com"
-					to :targetEmail
-					subject :emailSubject
-					message :emailBody
-				]
-			}
-			else if(actingUserEmail == "andersson@madeforspainandportugal.com")
-			{
-				sendmail
-				[
-					from :"andersson@madeforspainandportugal.com"
 					to :targetEmail
 					subject :emailSubject
 					message :emailBody

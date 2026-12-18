@@ -211,7 +211,7 @@
       send.disabled = true; message.textContent = "";
       editor.innerHTML = ""; editor.contentEditable = "false"; find("subject").value = "";
       find("recipients").value = "claudia@madeforspainandportugal.com";
-      find("cc").value = "luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com";
+      find("cc").value = "luciano@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com";
       find("preparation-title").textContent = "Preparing payment request…";
       find("preparation-message").textContent = "";
       find("preparation-spinner").hidden = false; find("preparation-error").hidden = true;

@@ -140,7 +140,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       // COQL can omit this system field for Supplier Invoices, while the
       // record endpoint returns it. Fetch it only when the list response did
       // not include a creator.
-      if (!invoice || helpers.getLookupName(getCreatedByValue(invoice))) {
+      if (!invoice || helpers.getLookupName(getCreatedByValue(invoice)) && invoice.Created_Time) {
         return;
       }
 
@@ -149,8 +149,11 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
 
         if (createdBy) {
           invoice.Created_By = createdBy;
-          renderAll();
         }
+        if (detail && detail.Created_Time) {
+          invoice.Created_Time = detail.Created_Time;
+        }
+        renderAll();
       }).catch(function (error) {
         debugError("ensureInvoiceCreatedByLoaded failed", error, {
           invoiceId: invoiceId

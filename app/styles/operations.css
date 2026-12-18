@@ -495,6 +495,31 @@
 .card-purchase-workflow-documents .card-purchase-file:hover,
 .card-purchase-workflow-documents .card-purchase-file:focus-visible { border-color: rgba(209, 136, 87, .45); background: #fffaf5; color: var(--accent-strong); }
 .card-purchase-workflow-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+#card-purchase-additional-fields, #card-purchase-tax-summary { grid-column: 1 / -1; }
+#card-purchase-additional-fields[hidden] { display: none; }
+#card-purchase-tax-summary { font-weight: 600; }
+#card-purchase-workflow-invoice-fields { align-items: start; gap: 16px; }
+#card-purchase-workflow-invoice-fields > .field { align-self: start; display: flex; flex-direction: column; gap: 8px; margin: 0; min-width: 0; }
+#card-purchase-workflow-invoice-fields input:not([type="checkbox"]),
+#card-purchase-workflow-invoice-fields select { min-height: 44px; height: 44px; box-sizing: border-box; padding: 10px 12px; border-radius: 9px; font-size: 14px; }
+#card-purchase-workflow-invoice-fields .invoice-create-tax-input-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; }
+#card-purchase-workflow-invoice-fields .inline-review-toggle { display: inline-flex; align-items: center; justify-content: flex-start; gap: 7px; padding: 5px 0; border: 0; border-radius: 0; background: transparent; font-size: 12px; white-space: nowrap; }
+#card-purchase-workflow-invoice-fields input[type="checkbox"] { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--accent-strong); }
+#card-purchase-workflow-invoice-fields input:focus-visible,
+#card-purchase-workflow-invoice-fields select:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.card-invoice-section-heading { grid-column: 1 / -1; }
+.card-invoice-section-heading h3, .card-invoice-section-heading h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+.card-invoice-section-heading p { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.card-invoice-tax-heading { border-top: 1px solid #e6e9ef; padding-top: 20px; margin-top: 4px; }
+#card-purchase-workflow-invoice-fields .card-invoice-additional-toggle { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 32px; width: fit-content; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; }
+#card-purchase-additional-fields { padding: 16px; margin: 0; border: 1px solid #e3e8ef; border-radius: 12px; background: #f8fafc; align-items: start; }
+#card-purchase-additional-fields .field { display: flex; flex-direction: column; gap: 8px; margin: 0; min-width: 0; }
+#card-purchase-workflow-invoice-fields input[readonly] { background: #eef2f6; color: #475467; }
+#card-purchase-tax-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; padding: 16px 18px; border: 1px solid #dfe6ee; border-radius: 12px; background: #f5f8fc; color: #475467; font-size: 13px; line-height: 1.5; }
+.card-invoice-vat-total, .card-invoice-grand-total { display: flex; flex-direction: column; gap: 3px; }
+.card-invoice-vat-total strong { color: #344054; font-size: 16px; font-variant-numeric: tabular-nums; }
+.card-invoice-grand-total { margin-left: auto; text-align: right; }
+.card-invoice-grand-total strong { color: var(--accent-strong); font-size: 24px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .card-purchase-payment-account-field { grid-column: 1 / -1; }
 .card-purchase-workflow-message { flex: 1 1 190px; min-width: 0; margin: 0 auto 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .card-purchase-workflow-message.is-error { color: #b42318; font-weight: 650; }

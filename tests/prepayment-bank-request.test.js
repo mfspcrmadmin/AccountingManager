@@ -206,13 +206,13 @@ test('dialog closes after sending, clears selection and reports flag failures ou
   await f.el('open').listeners.click();
   assert.equal(f.el('preview').innerHTML, '<p>Draft</p>', 'Edited subject');
   assert.equal(f.el('recipients').value, 'claudia@madeforspainandportugal.com');
-  assert.equal(f.el('cc').value, 'luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com');
+  assert.equal(f.el('cc').value, 'luciano@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com');
   f.el('preview').innerHTML = '<p>Please process these payments tomorrow.</p>';
   f.el('recipients').value = 'a@example.com';
   f.output = { sent: true, success: true, failedIds: ['2'], message: 'Sent; mark 2 manually' };
   await f.el('form').listeners.submit({ preventDefault() {} });
   assert.equal(f.calls[1].args.emailBody, '<p>Please process these payments tomorrow.</p>');
-  assert.equal(f.calls[1].args.ccEmails, 'luciano@madeforspainandportugal.com,andersson@madeforspainandportugal.com,r.bautista@madeforspainandportugal.com');
+  assert.equal(f.calls[1].args.ccEmails, 'luciano@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com');
   assert.equal(f.reloads, 1);
   assert.equal(f.el('dialog').open, false);
   assert.deepEqual(f.errors, ['Sent; mark 2 manually']);

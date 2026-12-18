@@ -1,0 +1,21 @@
+{
+  "function": "supplierinvoice_edit",
+  "id": "616617000174359025",
+  "date": "2026-12-16",
+  "publication": "SUCCESS",
+  "published_source_reread": true,
+  "matches_submitted_source_ignoring_formatting": true,
+  "changes": [
+    "preview_conversion_taxes financial preview",
+    "convert_with_taxes through existing edit validation",
+    "preserve actual paid amounts and validate revised payable allocations",
+    "resume with unchanged input and existing document verification"
+  ],
+  "preserved_published_baseline": true,
+  "backup": "backups/supplierinvoice_edit.before-conversion-taxes-20261216.dg",
+  "widget_entry_function": "supplierinvoice_register",
+  "widget_entry_rest_api_mode": "Oauth",
+  "widget_source_status": "local only; widget publication pending",
+  "live_invoice_writes": false,
+  "live_conversion_executed": false
+}

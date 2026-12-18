@@ -18,6 +18,12 @@
     };
     var base = n("Invoice_Amount_Excl_VAT"), extra = n("Additional_Amount_Excl_VAT");
     var gross = round(base * (1 + n("VAT_percentage") / 100)), extraGross = round(extra * (1 + n("Additional_VAT_percentage") / 100));
+    if (fields.amount_mode === "gross") {
+      gross = n("Invoice_Amount_Incl_VAT");
+      if (round(gross / (1 + n("VAT_percentage") / 100)) !== base) {
+        throw new Error("The invoice base and VAT-inclusive amount do not agree.");
+      }
+    }
     var tax = round(base * n("IRPF_percentage") / 100), extraTax = round(extra * n("Additional_IRPF_percentage") / 100);
     var total = round(gross + extraGross - tax - extraTax);
     return { invoice: total, payable: round(total + n("Reimbursable_Expense")), vat: round(gross - base), irpf: tax, additionalVat: round(extraGross - extra), additionalIrpf: extraTax };
@@ -34,7 +40,7 @@
   };
   ns.createInvoiceEditor = function (deps) {
     var dialog, context, invoiceId, busy = false, recovery = null, completed = false, completedAction = "keep", removedFileIds = [], finalizeProforma = false;
-    var background = false, canContinue = false;
+    var background = false, canContinue = false, authoritativeGross = null;
     function updateContinueButton() {
       var button = dialog.querySelector("[data-edit-continue]");
       if (!button) { return; }
@@ -52,38 +58,17 @@
     }
     var esc = deps.helpers.escapeHtml;
     function uuid() { return global.crypto.randomUUID(); }
-    function documentIcon(kind) {
-      var paths = kind === "download" ? '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>' : kind === "upload" ? '<path d="M12 16V4m-4 4 4-4 4 4M5 16v4h14v-4"/>' : '<path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h6"/>';
-      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
-    }
     function updateFinalNumber() {
       var current = String(context.invoice.Name || ""), suggested = ns.proposeFinalInvoiceNumber(current, context.invoice.MFSP_Reference), value = field("Name").value.trim();
       dialog.querySelectorAll("[data-final-number]").forEach(function (button) {
         button.hidden = current === suggested;
         button.setAttribute("aria-pressed", String(value === (button.dataset.finalNumber === "original" ? current : suggested)));
       });
+      if (!dialog.querySelector("[data-final-number-status]")) { return; }
       dialog.querySelector("[data-final-number-status]").textContent = value === current ? "Using current number" : value === suggested ? "Using suggested number" : value ? "Custom number" : "";
-    }
-    function renderFinalFiles(selected) {
-      dialog.querySelector(".edit-saved-files").innerHTML = (context.invoice.Invoice_File || []).map(function (file, index) {
-        var name = file.File_Name__s || file.File_Name || file.file_Name || file.name || "Invoice document";
-        return '<li class="final-document-row">' + documentIcon("document") + '<div class="final-document-info"><small>Current document</small><span class="final-document-name" title="' + esc(name) + '">' + esc(name) + '</span></div><button type="button" class="button secondary final-document-download" data-edit-download="' + index + '" title="Download" aria-label="Download ' + esc(name) + '">' + documentIcon("download") + '</button></li>';
-      }).join("");
-      var zone = dialog.querySelector("[data-edit-drop]"), picker = dialog.querySelector("[data-edit-file]");
-      zone.classList.toggle("has-new-file", Boolean(selected));
-      dialog.querySelector("[data-final-selected]").hidden = !selected;
-      var nameNode = dialog.querySelector("[data-edit-file-name]");
-      nameNode.textContent = selected ? selected.name : ""; nameNode.title = selected ? selected.name : "";
-      dialog.querySelector("[data-final-file-size]").textContent = selected ? "Not saved · " + (selected.size < 1024 ? selected.size + " B" : selected.size < 1048576 ? (selected.size / 1024).toFixed(1) + " KB" : (selected.size / 1048576).toFixed(1) + " MB") : "";
-      picker.innerHTML = selected ? "Change" : documentIcon("upload") + '<span>Drop a file here or <span class="final-browse">browse</span></span>';
-      picker.title = selected ? "Change selected file" : "Choose final invoice document";
-      picker.setAttribute("aria-label", picker.title);
-      dialog.querySelector("[data-edit-clear-file]").hidden = !selected;
-      dialog.querySelector("[data-edit-file-plan]").textContent = selected ? ((context.invoice.Invoice_File || []).length ? "Replaces the current document when you save." : "This document will be attached when you save.") : context.source_documents ? "Documents remain on the linked prepayment or card purchase; no copy is required." : "";
     }
     function renderFiles() {
       var selected = field("file").files[0];
-      if (finalizeProforma) { renderFinalFiles(selected); return; }
       dialog.querySelector(".edit-saved-files").innerHTML = (context.invoice.Invoice_File || []).map(function (file, index) {
         var name = file.File_Name__s || file.File_Name || file.file_Name || file.name || "Invoice document";
         var removed = removedFileIds.indexOf(String(file.id)) !== -1;
@@ -138,7 +123,7 @@
     function field(name) { return dialog.querySelector('[name="' + name + '"]'); }
     function money(value) { return new Intl.NumberFormat("en-GB", { style: "currency", currency: context.invoice.Currency || "EUR" }).format(Number(value || 0)); }
     async function call(request, operationKey) {
-      if (finalizeProforma && request.action === "preview") { request = Object.assign({}, request, { action: "preview_conversion" }); }
+      if (finalizeProforma && request.action === "preview") { request = Object.assign({}, request, { action: "preview_conversion_taxes" }); }
       var response = await deps.crm.executeFunction("supplierinvoice_register", { operationKey: operationKey, requestJson: JSON.stringify(Object.assign({ operation: "edit", invoice_id: invoiceId }, request)) });
       var result = response && response.details && response.details.output;
       if (typeof result === "string") { result = JSON.parse(result); }
@@ -148,6 +133,10 @@
     function fields() {
       var values = {};
       ["Name", "Invoice_Date", "Invoice_Type"].concat(amountFields.map(function (f) { return f[0]; })).forEach(function (name) { values[name] = field(name).value; });
+      if (authoritativeGross !== null) {
+        values.amount_mode = "gross";
+        values.Invoice_Amount_Incl_VAT = authoritativeGross;
+      }
       return values;
     }
     function review(name) { return '<label class="inline-review-toggle"><input type="checkbox" name="' + name + '" aria-required="true">Reviewed<span class="invoice-required">*</span></label>'; }
@@ -231,8 +220,66 @@
         });
         var rows = dialog.querySelectorAll("[data-edit-allocation]");
         if (rows.length === 1) { rows[0].value = calculated.payable.toFixed(2); }
+        if (ns.invoiceRounding) {
+          var values = fields(), base = Number(values.Invoice_Amount_Excl_VAT || 0);
+          var multiplier = 1 + Number(values.VAT_percentage || 0) / 100 - Number(values.IRPF_percentage || 0) / 100;
+          var precisePrimary = values.amount_mode === "gross" ? Number(values.Invoice_Amount_Incl_VAT) * multiplier / (1 + Number(values.VAT_percentage || 0) / 100) : base * multiplier;
+          var raw = precisePrimary + Number(values.Additional_Amount_Excl_VAT || 0) * (1 + Number(values.Additional_VAT_percentage || 0) / 100 - Number(values.Additional_IRPF_percentage || 0) / 100) + Number(values.Reimbursable_Expense || 0);
+          ns.invoiceRounding.mount(dialog.querySelector("[data-edit-total]"), {
+            raw: raw, format: money, apply: function (desired) {
+              var candidate = ns.invoiceRounding.solve(base, calculated.payable, desired, multiplier, function (next) {
+                return totals(Object.assign({}, values, { amount_mode: "net", Invoice_Amount_Excl_VAT: next })).payable;
+              });
+              if (!(desired > 0)) { return false; }
+              var vatMultiplier = 1 + Number(values.VAT_percentage || 0) / 100;
+              var currentGross = round(base + calculated.vat);
+              var grossCandidate = ns.invoiceRounding.solve(currentGross, calculated.payable, desired, multiplier / vatMultiplier, function (next) {
+                return totals(Object.assign({}, values, { amount_mode: "gross", Invoice_Amount_Incl_VAT: next, Invoice_Amount_Excl_VAT: round(next / vatMultiplier) })).payable;
+              });
+              if (grossCandidate === null && candidate === null) { return false; }
+              if (grossCandidate !== null) {
+                var grossInput = dialog.querySelector("[data-edit-gross]");
+                grossInput.value = grossCandidate.toFixed(2);
+                grossInput.dispatchEvent(new global.Event("input", { bubbles: true }));
+              } else {
+                field("Invoice_Amount_Excl_VAT").value = candidate.toFixed(2);
+                field("Invoice_Amount_Excl_VAT").dispatchEvent(new global.Event("input", { bubbles: true }));
+              }
+              return true;
+            }
+          });
+        }
         allocationTotals();
       } catch (error) { message(error.message, true); }
+    }
+    function layoutFinalConversion() {
+      var body = dialog.querySelector('[data-edit-body]'), editor = body.querySelector('.supplier-invoice-editor');
+      var type = field('Invoice_Type'), details = type.closest('section');
+      type.closest('label').remove();
+      details.classList.add('final-conversion-details');
+      details.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="final-type-badge">Final invoice</span><input type="hidden" name="Invoice_Type" value="Final Invoice">');
+      var aside = document.createElement('aside');
+      aside.className = 'final-conversion-summary';
+      aside.setAttribute('aria-label', 'Invoice and payment summary');
+      aside.innerHTML = '<h3>Payment summary</h3><div data-final-payment-summary></div><section><h3>Tax breakdown</h3><div data-final-tax-summary></div></section>';
+      aside.querySelector('[data-final-payment-summary]').appendChild(editor.querySelector('.invoice-edit-summary'));
+      aside.querySelector('[data-final-tax-summary]').appendChild(editor.querySelector('.invoice-create-calculated-grid'));
+      var allocations = editor.querySelectorAll('[data-edit-allocation]');
+      if (allocations.length === 1) {
+        var allocationSection = allocations[0].closest('section');
+        var allocationSummary = document.createElement('section');
+        allocationSummary.className = 'final-conversion-settlement';
+        allocationSummary.innerHTML = '<h3>Settlement allocation</h3>';
+        allocationSummary.appendChild(allocationSection.querySelector('table'));
+        allocationSummary.appendChild(allocationSection.querySelector('.invoice-create-allocation-totals'));
+        aside.appendChild(allocationSummary);
+        editor.querySelector('.edit-additional').closest('section').appendChild(allocationSection.querySelector('.edit-excess'));
+        allocationSection.remove();
+      }
+      body.appendChild(aside);
+      body.classList.add('final-conversion-layout');
+      body.setAttribute('tabindex', '0');
+      body.setAttribute('aria-label', 'Final invoice form');
     }
     function lock(value) {
       busy = value;
@@ -314,16 +361,6 @@
         if (completed) { await finishSaved(); return; }
         if (!recovery) {
           var request, file;
-          if (finalizeProforma) {
-            if (context.invoice.Invoice_Type !== "Proforma" || field("Invoice_Type").value !== "Final Invoice") { throw invalid("Invoice_Type", "Only a proforma can be converted to Final Invoice."); }
-            var number = field("Name").value.trim();
-            if (!number || number.length > 120) { throw invalid("Name", "Enter the final invoice number (up to 120 characters)."); }
-            var invoiceDate = field("Invoice_Date").value;
-            if (!invoiceDate || !field("Invoice_Date").validity.valid) { throw invalid("Invoice_Date", "Enter a valid invoice date."); }
-            file = field("file").files[0];
-            if (!file && (!context.source_documents || (context.invoice.Invoice_File || []).length)) { throw invalid("file", "Attach the final invoice document to replace the proforma."); }
-            request = { action: "convert_proforma", modified_time: context.invoice.Modified_Time, invoice_type: "Final Invoice", invoice_number: number, invoice_date: invoiceDate };
-          } else {
           // Local validation explains errors; the server repeats all business checks.
           dialog.querySelectorAll("[data-edit-gross], [data-edit-extra-gross]").forEach(function (input) {
             var value = Number(input.value);
@@ -356,6 +393,7 @@
             }
           }
           var file = field("file").files[0];
+          if (finalizeProforma && !file && (!context.source_documents || (context.invoice.Invoice_File || []).length)) { throw invalid("file", "Attach the final invoice document to replace the proforma."); }
           var keptFiles = (context.invoice.Invoice_File || []).filter(function (f) { return removedFileIds.indexOf(String(f.id)) === -1; });
           if (!file && !keptFiles.length && (!context.source_documents || (context.invoice.Invoice_File || []).length)) { throw invalid("file", "Attach the invoice document before saving."); }
           if (keptFiles.length + (file ? 1 : 0) > 1) { throw invalid("file", "Remove the current document before adding its replacement."); }
@@ -367,11 +405,10 @@
           if (paymentChoice.payment_action !== "correct" && computed.payable < context.reserved) { throw invalid(dialog.querySelector("[data-edit-allocation]"), "The payable cannot be below existing payment allocations."); }
           // Verify storage before uploading or submitting.
           global.localStorage.setItem(key() + ":probe", "1"); global.localStorage.removeItem(key() + ":probe");
-          var request = { action: "save", modified_time: context.invoice.Modified_Time, reason: field("reason").value.trim(), fields: values, allocations: allocations, confirm_excess: field("confirm_excess").checked };
+          var request = { action: finalizeProforma ? "convert_with_taxes" : "save", modified_time: context.invoice.Modified_Time, reason: field("reason").value.trim(), fields: values, allocations: allocations, confirm_excess: field("confirm_excess").checked };
           Object.assign(request, paymentChoice);
           request.remove_file_ids = removedFileIds.slice();
           ["vat_reviewed", "irpf_reviewed", "additional_vat_reviewed", "additional_irpf_reviewed"].forEach(function (name) { request[name] = field(name).checked; });
-          }
           global.localStorage.setItem(key() + ":probe", "1"); global.localStorage.removeItem(key() + ":probe");
           if (file) {
             progress("Uploading the invoice document...", "The saved document will be replaced when the invoice is saved.");
@@ -475,12 +512,14 @@
           var input = event.target;
           if (!input.matches("[data-edit-amount], [data-edit-gross], [data-edit-extra-gross]")) { return; }
           ["vat_reviewed", "irpf_reviewed", "additional_vat_reviewed", "additional_irpf_reviewed"].forEach(function (name) { field(name).checked = false; });
+          if (input.name === "Invoice_Amount_Excl_VAT" || input.name === "VAT_percentage") { authoritativeGross = null; }
           if (input.matches("[data-edit-gross], [data-edit-extra-gross]")) {
             var extra = input.hasAttribute("data-edit-extra-gross");
             var rate = Number(field(extra ? "Additional_VAT_percentage" : "VAT_percentage").value || 0);
             var value = Number(input.value);
             if (input.validity.badInput || !Number.isFinite(value) || value < 0 || rate < 0 || rate > 100) { return; }
             field(extra ? "Additional_Amount_Excl_VAT" : "Invoice_Amount_Excl_VAT").value = input.value === "" ? "" : round(value / (1 + rate / 100)).toFixed(2);
+            if (!extra) { authoritativeGross = value; }
           }
           updateTotals(input);
         });
@@ -524,7 +563,7 @@
         if (event.target.name === "file") {
           if (event.target.files[0]) {
             if (!finalizeProforma && (context.invoice.Invoice_File || []).some(function (f) { return !f.id; })) { field("file").value = ""; message("The document identifier is unavailable. Reopen the invoice before replacing it.", true); return; }
-            removedFileIds = finalizeProforma ? [] : (context.invoice.Invoice_File || []).map(function (f) { return String(f.id); });
+            removedFileIds = (context.invoice.Invoice_File || []).map(function (f) { return String(f.id); });
             if (field("file").getAttribute("aria-invalid") === "true") { clearErrors(); message(""); }
           }
           renderFiles();
@@ -557,28 +596,17 @@
           }
           lock(false); return;
         }
+        authoritativeGross = null;
+        var savedGross = Number(context.invoice.Invoice_Amount_Incl_VAT);
+        var savedBase = Number(context.invoice.Invoice_Amount_Excl_VAT);
+        if (Number.isFinite(savedGross) && savedGross > 0 && round(savedGross / (1 + Number(context.invoice.VAT_percentage || 0) / 100)) === savedBase) { authoritativeGross = savedGross; }
         var invoice = context.invoice, star = '<span class="invoice-required" aria-hidden="true"> *</span>';
-        if (finalizeProforma) {
-          if (invoice.Invoice_Type !== "Proforma") { throw new Error("Only proforma invoices can use this action. Reload the invoice."); }
-          var quick = '<fieldset><section><div class="final-details-heading"><h3>Invoice details</h3><span class="final-type-badge">Final Invoice</span><input type="hidden" name="Invoice_Type" value="Final Invoice" readonly required></div>';
-          quick += '<div class="final-invoice-fields"><label class="field"><span>Invoice Number' + star + '</span><input name="Name" value="' + esc(ns.proposeFinalInvoiceNumber(invoice.Name, invoice.MFSP_Reference)) + '" maxlength="120" required aria-required="true"></label><label class="field"><span>Invoice Date' + star + '</span><input name="Invoice_Date" type="date" value="" required aria-required="true"></label></div>';
-          quick += '<div class="invoice-finalize-number"><div><button type="button" class="button secondary" data-final-number="suggested" aria-pressed="false">Use suggested number</button><button type="button" class="button secondary" data-final-number="original" aria-pressed="false">Keep current number</button></div><small data-final-number-status role="status"></small></div></section>';
-          quick += '<section><h3>Amounts &amp; taxes</h3><dl class="final-invoice-amounts">' + [
-            ["Invoice_Amount_Excl_VAT", "Invoice Amount Excl VAT"], ["Invoice_Amount_Incl_VAT", "Invoice Amount Incl VAT"], ["Reimbursable_Expense", "Reimbursable Expense"],
-            ["VAT_Amount", "VAT", "VAT_percentage"], ["Additional_Amount_Incl_VAT", "Additional Amount Incl VAT"], ["Additional_VAT_Amount", "Additional VAT", "Additional_VAT_percentage"],
-            ["Additional_IRPF_Amount", "Additional IRPF", "Additional_IRPF_percentage"], ["IRPF_Amount", "IRPF", "IRPF_percentage"], ["Invoice_Total", "Invoice Total"], ["Total_Payable_Amount", "Total Payable Amount"]
-          ].map(function (item) { return '<div' + (item[0] === "Total_Payable_Amount" ? ' class="final-payable"' : '') + '><dt>' + item[1] + '</dt><dd>' + esc(money(invoice[item[0]])) + (item[2] ? ' <small>(' + esc(Number(invoice[item[2]] || 0)) + '%)</small>' : '') + '</dd></div>'; }).join('') + '</dl></section>';
-          quick += '<section><h3>Invoice document</h3><ul class="edit-saved-files"></ul><div class="final-upload-label" id="final-upload-label">Final invoice document' + star + '</div><div class="final-upload-zone" data-edit-drop><input name="file" type="file" hidden required aria-required="true" aria-labelledby="final-upload-label"><div class="final-selected-file" data-final-selected hidden>' + documentIcon("document") + '<div class="final-document-info"><span class="final-document-name" data-edit-file-name></span><small data-final-file-size></small></div></div><button type="button" class="button secondary" data-edit-file></button><button type="button" class="button secondary final-file-remove" data-edit-clear-file hidden title="Remove selected file" aria-label="Remove selected file">&times;</button></div><p class="edit-file-plan" data-edit-file-plan role="status"></p></section></fieldset>';
-          dialog.querySelector("[data-edit-body]").className = "invoice-finalize-body";
-          dialog.querySelector("[data-edit-body]").innerHTML = quick;
-          if (context.source_documents && !(context.invoice.Invoice_File || []).length) { field("file").required = false; field("file").setAttribute("aria-required", "false"); dialog.querySelector("#final-upload-label").textContent = "Optional invoice document"; }
-          renderFiles(); updateFinalNumber(); message(""); lock(false); field("Name").focus(); return;
-        }
-
-        var html = '<aside class="supplier-invoice-context" data-edit-context>' + contextMarkup() + '</aside><div class="supplier-invoice-editor"><fieldset>';
+        if (finalizeProforma && invoice.Invoice_Type !== "Proforma") { throw new Error("Only proforma invoices can use this action. Reload the invoice."); }
+        var html = (finalizeProforma ? "" : '<aside class="supplier-invoice-context" data-edit-context>' + contextMarkup() + '</aside>') + '<div class="supplier-invoice-editor"><fieldset>';
         html += '<section><h3>Invoice details</h3><div class="invoice-document-grid">';
-        html += '<label class="field"><span>Invoice Type' + star + '</span><select name="Invoice_Type" required><option value="">Select type</option>' + ["Proforma", "Final Invoice", "Tickets", "Commission"].map(function (v) { return '<option' + (invoice.Invoice_Type === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") + '</select></label>';
-        html += '<label class="field"><span>Invoice Number' + star + '</span><input name="Name" required maxlength="120" value="' + esc(invoice.Name || "") + '"></label><label class="field"><span>Invoice Date' + star + '</span><input name="Invoice_Date" type="date" required value="' + esc(invoice.Invoice_Date || "") + '"></label></div></section>';
+        html += '<label class="field"><span>Invoice Type' + star + '</span><select name="Invoice_Type" required>' + (finalizeProforma ? '' : '<option value="">Select type</option>') + (finalizeProforma ? ["Final Invoice"] : ["Proforma", "Final Invoice", "Tickets", "Commission"]).map(function (v) { return '<option' + (finalizeProforma || invoice.Invoice_Type === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") + '</select></label>';
+        html += '<label class="field"><span>Invoice Number' + star + '</span><input name="Name" required maxlength="120" value="' + esc(finalizeProforma ? ns.proposeFinalInvoiceNumber(invoice.Name, invoice.MFSP_Reference) : invoice.Name || "") + '"></label><label class="field"><span>Invoice Date' + star + '</span><input name="Invoice_Date" type="date" required value="' + esc(finalizeProforma ? "" : invoice.Invoice_Date || "") + '"></label></div></section>';
+        if (finalizeProforma) { html += '<div class="invoice-finalize-number"><div><button type="button" class="button secondary" data-final-number="suggested">Use suggested number</button><button type="button" class="button secondary" data-final-number="original">Keep current number</button></div><small data-final-number-status role="status"></small></div>'; }
         html += '<section><h3>Amounts &amp; taxes</h3><div class="invoice-create-main-amounts-grid">' + amount("Invoice_Amount_Excl_VAT", "Invoice Amount Excl VAT") + grossAmount("data-edit-gross", "Invoice Amount Incl VAT") + amount("Reimbursable_Expense", "Reimbursable Expense") + '</div>';
         html += '<div class="invoice-create-tax-grid">' + tax("VAT_percentage", "VAT %", "vat_reviewed") + tax("IRPF_percentage", "IRPF %", "irpf_reviewed") + '</div>';
         var hasAdditional = amountFields.some(function (f) { return f[0].indexOf("Additional_") === 0 && Number(invoice[f[0]]) !== 0 && Number.isFinite(Number(invoice[f[0]])); });
@@ -594,9 +622,12 @@
         html += '<section><h3>Invoice file' + star + '</h3><ul class="edit-saved-files"></ul>';
         html += '<div class="invoice-create-file-strip" data-edit-drop><span class="edit-file-icon" aria-hidden="true">&#8613;</span><span><small>New document</small><span data-edit-file-name></span></span><input name="file" type="file" hidden aria-label="Corrected invoice document"><div class="edit-file-actions"><button type="button" class="button secondary invoice-create-file-picker-button" data-edit-file>Choose file</button><button type="button" class="button secondary" data-edit-clear-file hidden title="Remove new document" aria-label="Remove new document">&times;</button></div></div><p class="edit-file-plan" data-edit-file-plan role="status"></p></section>';
         html += '<section><label class="field"><span>Reason for correction' + star + '</span><textarea name="reason" required maxlength="500" rows="2"></textarea></label></section></fieldset></div>';
-        dialog.querySelector("[data-edit-body]").className = "supplier-invoice-layout";
-        dialog.querySelector("[data-edit-body]").innerHTML = html; renderFiles(); message(""); updateTotals(); lock(false); field("Name").focus();
-        loadSettlementContext();
+        dialog.querySelector("[data-edit-body]").className = finalizeProforma ? "invoice-finalize-body" : "supplier-invoice-layout";
+        dialog.querySelector("[data-edit-body]").innerHTML = html;
+        if (finalizeProforma) { layoutFinalConversion(); }
+        renderFiles(); message(""); updateTotals(); lock(false); field("Name").focus();
+        if (finalizeProforma) { updateFinalNumber(); field("reason").value = "Converted proforma to final invoice with reviewed taxes"; }
+        else { loadSettlementContext(); }
 
       } catch (error) { message(error.message, true); lock(false); dialog.querySelector("[data-edit-save]").disabled = true; }
     }

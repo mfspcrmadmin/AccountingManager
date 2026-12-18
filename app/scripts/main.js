@@ -20,6 +20,17 @@ var ns = global.AccountingManagerApp;
       removeItem: function (key) { global.localStorage.removeItem(key); global.sessionStorage.removeItem(key); }
     }
   });
+  ns.openOperationUndo = ns.createOperationUndoDialog({
+    crm: crm,
+    deletePayment: function (id) { return getReliablePaymentDeletion().execute(id); },
+    deleteInvoice: function (id) { return invoiceDeletionModule.execute(id); },
+    refresh: async function () {
+      invalidateInvoiceCreateSettlementCache();
+      state.invoiceAllocationsByInvoiceId = {};
+      await refreshInvoicesAndPaymentsAfterSupplierPayment();
+      global.dispatchEvent(new Event("accounting-manager-operation-undone"));
+    }
+  });
   var renderer = ns.createRenderer(elements, state, helpers, FIELD_CANDIDATES);
   global.document.addEventListener('supplier-accounting-account-saved', function (event) {
     var saved = event.detail;
@@ -312,6 +323,7 @@ var ns = global.AccountingManagerApp;
     "Name",
     "Status",
     "Created_By",
+    "Created_Time",
     "Invoice_Date",
     "Invoice_Amount_Excl_VAT",
     "Invoice_Amount_Incl_VAT",
@@ -348,6 +360,7 @@ var ns = global.AccountingManagerApp;
     "Name",
     "Status",
     "Created_By",
+    "Created_Time",
     "Payment_Date",
     "Payment_Amount",
     "Movement_Type",
@@ -3945,14 +3958,7 @@ var ns = global.AccountingManagerApp;
     nextTotalInvoice = roundCurrency(currentTotalInvoice + (isCreditNote ? -normalizedInvoiceTotal : normalizedInvoiceTotal));
     remainingToInvoice = roundCurrency(totalServiceCost - currentTotalInvoice);
 
-    if (isCreditNote && nextTotalInvoice < 0) {
-      return {
-        valid: false,
-        message: "This credit note would reduce the settlement below EUR 0.00 invoiced. Current net invoiced amount: " +
-          helpers.formatCurrency(currentTotalInvoice) +
-          ". Credit note total: " + helpers.formatCurrency(normalizedInvoiceTotal) + "."
-      };
-    }
+    // Refunds may exceed the current net invoiced amount, leaving a negative settlement balance.
 
     if (!isCreditNote && nextTotalInvoice > totalServiceCost) {
       return {

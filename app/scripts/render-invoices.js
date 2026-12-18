@@ -276,7 +276,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       if (elements.selectedInvoiceCreatedBy) {
         elements.selectedInvoiceCreatedBy.textContent = "Created by " + helpers.textValue(helpers.getLookupName(
           view.selectedInvoice.Created_By || view.selectedInvoice.CreatedBy || view.selectedInvoice["Created By"]
-        ));
+        )) + " | Created on " + helpers.formatDate(view.selectedInvoice.Created_Time);
       }
       elements.selectedInvoiceStatus.textContent = helpers.textValue(view.selectedInvoice.Status) + (view.selectedInvoice.Edit_Status === "Pending" ? " / Edit pending" : "");
       elements.selectedInvoiceEdit.textContent = view.selectedInvoice.Edit_Status === "Pending" ? "Resume edit" : "Edit";

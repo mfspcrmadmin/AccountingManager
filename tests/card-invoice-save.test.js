@@ -73,3 +73,26 @@ test('allocation validation reads all COQL pages even when Search is stale',asyn
  await assert.rejects(f.run(),/complete allocation must match/);
  assert.equal(pages,2);assert.equal(f.records.size,1);
 });
+
+
+test('two VAT blocks save separate bases and quotas and allocate their combined total',async()=>{
+ const f=fixture();Object.assign(f.input,{amount:121,net:100,vat:21,vatReviewed:true,additionalVatEnabled:true,additionalNet:50,additionalVat:10,additionalVatReviewed:true});
+ await f.run();const invoice=f.db.Supplier_Invoices[0];
+ assert.equal(invoice.Invoice_Amount_Excl_VAT,100);assert.equal(invoice.VAT_Amount,21);
+ assert.equal(invoice.Additional_Amount_Excl_VAT,50);assert.equal(invoice.Additional_Amount_Incl_VAT,55);assert.equal(invoice.Additional_VAT_Amount,5);
+ assert.equal(invoice.Total_Payable_Amount,176);assert.equal(f.db.Inv_Set_Allocations[0].Allocated_Amount,176);assert.equal(f.db.Supplier_Invoice_Lines[0].Amount,176);
+});
+test('unreviewed or inconsistent VAT blocks fail before any write',async()=>{
+ for(const values of [{vatReviewed:false},{additionalVatEnabled:true,additionalNet:50,additionalVat:10,additionalVatReviewed:false},{additionalVatEnabled:true,additionalNet:50,additionalVat:101,additionalVatReviewed:true},{net:90,vat:21}]){
+  const f=fixture();Object.assign(f.input,values);await assert.rejects(f.run());assert.equal(f.calls.length,0);
+ }
+});
+test('disabled additional VAT clears stale values and zero rates remain valid',async()=>{
+ const f=fixture();Object.assign(f.input,{vat:0,vatReviewed:true,additionalVatEnabled:false,additionalNet:50,additionalVat:21});
+ await f.run();assert.equal(f.db.Supplier_Invoices[0].Additional_VAT_Amount,0);assert.equal(f.db.Supplier_Invoices[0].Total_Payable_Amount,100);
+});
+test('split VAT recovery preserves the reviewed taxes and never duplicates invoices',async()=>{
+ const f=fixture();Object.assign(f.input,{vatReviewed:true,additionalVatEnabled:true,additionalNet:50,additionalVat:10,additionalVatReviewed:true});
+ f.failures.link=true;await assert.rejects(f.run());Object.assign(f.input,{additionalNet:999,vatReviewed:false});
+ await f.run();assert.equal(f.db.Supplier_Invoices.length,1);assert.equal(f.db.Supplier_Invoices[0].Total_Payable_Amount,155);
+});

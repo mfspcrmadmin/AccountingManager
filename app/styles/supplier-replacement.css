@@ -1,0 +1,10 @@
+.supplier-replacement-dialog { width: min(94vw, 560px); max-height: 88vh; overflow: auto; border: 1px solid #dfe3e8; border-radius: 16px; padding: 24px; color: #233047; box-shadow: 0 20px 70px #17253f33; }
+.supplier-replacement-dialog::backdrop { background: #17253f66; }
+.supplier-replacement-dialog h2 { margin-top: 0; font-size: 1.2rem; }
+.supplier-replacement-dialog p { line-height: 1.5; color: #596474; }
+.supplier-replacement-dialog form { display: grid; gap: 14px; }
+.supplier-replacement-dialog label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.supplier-replacement-dialog :is(input:not([type=checkbox]), select, textarea) { box-sizing: border-box; width: 100%; padding: 9px; border: 1px solid #c9d1dd; border-radius: 7px; font: inherit; background: white; color: inherit; }
+.supplier-replacement-dialog .supplier-replacement-confirm { display: flex; align-items: flex-start; line-height: 1.5; font-weight: 400; }
+.supplier-replacement-dialog [data-result] { font-size: .9rem; line-height: 1.5; }
+.supplier-replacement-dialog :focus-visible { outline: 2px solid #315fce; outline-offset: 3px; }

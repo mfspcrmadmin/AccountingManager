@@ -17,7 +17,9 @@ try
         if(lookupField == "Payment_Source")
         {
             if(!lookupValue.matches("[0-9]+")) { throw "Invalid payment identifier."; }
-            condition = "((Name like '%-PAY-" + lookupValue + "' or Name like 'PAY-MULTI-%-" + lookupValue + "') or Name = 'Supplier_Payment_" + lookupValue + "')";
+            // COQL does not match the two-wildcard PAY-MULTI pattern reliably.
+            // Read by exact payment suffix, then verify the known entry names.
+            condition = "(Name like '%-" + lookupValue + "' or Name = 'Supplier_Payment_" + lookupValue + "')";
         }
         query = {"select_query":"select id from " + moduleName + " where " + condition + " order by id asc limit " + offset + ", 200"};
         response = invokeurl
@@ -38,6 +40,14 @@ try
         {
             record = zoho.crm.getRecordById(moduleName,row.get("id").toLong());
             if(record == null || record.get("id") == null) { throw "Could not read a registration record."; }
+            if(lookupField == "Payment_Source")
+            {
+                entryName = ifnull(record.get("Name"),"").toString();
+                if(!entryName.matches(".*-PAY-" + lookupValue) && !entryName.matches("PAY-MULTI-.*-" + lookupValue) && entryName != "Supplier_Payment_" + lookupValue)
+                {
+                    continue;
+                }
+            }
             records.add(record);
         }
         if(batch.size() < 200) { break; }

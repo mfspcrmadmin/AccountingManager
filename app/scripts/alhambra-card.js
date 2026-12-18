@@ -134,7 +134,7 @@
         if (token !== generation) { return; }
         var note = host.querySelector("[data-suggestion]");
         if (!suggestion) { note.textContent = "No unambiguous Iacpos amount is available. Enter the Alhambra ticket amount from its invoice."; return; }
-        if (!edited && amount.value === initial && !pending && !document.getElementById("card-purchase-workflow-modal").hidden) { amount.value = (suggestion.base/100).toFixed(2); }
+        if (!edited && amount.value === initial && !pending && !document.getElementById("card-purchase-workflow-modal").hidden) { amount.value = (suggestion.base/100).toFixed(2); if (ns.cardInvoiceTaxForm) { ns.cardInvoiceTaxForm.refresh(); } }
         note.textContent = "Suggested Alhambra amount: " + money(suggestion.base,purchase.Currency) + " = card charge " + money(suggestion.total,purchase.Currency) + " minus Iacpos " + money(suggestion.difference,purchase.Currency) + " from settlement " + (suggestion.settlement.Name || "") + ". This is the booking's fee; check it if the charge covers only part of the booking. You can edit the amount.";
       }).catch(function () {
         if (token === generation) { host.querySelector("[data-suggestion]").textContent = "Could not load the suggested amount. Enter the Alhambra ticket amount from its invoice, excluding Iacpos."; }

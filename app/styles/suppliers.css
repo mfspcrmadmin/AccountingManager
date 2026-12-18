@@ -562,5 +562,33 @@
 .supplier-mfsp-controls .button { border-radius: 8px; font-size: 12px; }
 .supplier-mfsp-load-state { min-height: 220px; height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 
-.supplier-mfsp-controls { flex-shrink: 1; min-height: 0; max-height: 45%; overflow: auto; scrollbar-gutter: stable; }
+/* Filters stay fully visible; only the activity results scroll. */
+.supplier-mfsp-controls {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: 0 0 auto; min-height: auto; max-height: none; overflow: visible;
+  scrollbar-gutter: auto; padding: 14px 16px; gap: 12px 14px;
+  background: #f8fafc; border-color: #e4e9ef; border-radius: 14px;
+}
+.supplier-mfsp-controls label { font-size: 11px; font-weight: 600; color: #536176; letter-spacing: .01em; }
+.supplier-mfsp-controls :is(input, select) { min-height: 38px; border-color: #dce3eb; border-radius: 9px; background: #fff; font-weight: 400; transition: border-color .15s, box-shadow .15s; }
+.supplier-mfsp-controls :is(input, select):hover { border-color: #afbdcd; }
+.supplier-mfsp-controls :is(input, select):focus-visible { outline: 2px solid #d88a4e; outline-offset: 2px; border-color: #d88a4e; box-shadow: 0 0 0 3px #fff3e8; }
+.supplier-mfsp-actions { align-items: center; padding-top: 12px; margin-top: 1px; border-top-color: #e4e9ef; gap: 8px; }
+.supplier-mfsp-actions [data-mfsp-clear] { margin-right: auto; background: transparent; border-color: transparent; color: #68778b; }
+.supplier-mfsp-actions [data-mfsp-clear]:hover { color: #9a4c18; background: #fff0e3; }
+.supplier-mfsp-actions .button { min-height: 34px; padding: 6px 12px; font-size: 12px; }
+#tab-suppliers #supplier-activity-panel:has(.supplier-mfsp-workspace:not([hidden])) { height: auto; min-height: 360px; }
+.supplier-mfsp-workspace { flex: 0 0 auto; max-height: none; overflow: visible; }
+.supplier-mfsp-workspace > [data-mfsp-content] { flex: 1 1 auto; max-height: 560px; }
+@container supplier-activity (max-width: 700px) {
+  .supplier-mfsp-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 12px; }
+}
+@container supplier-activity (max-width: 350px) {
+  .supplier-mfsp-controls { grid-template-columns: minmax(0, 1fr); }
+  .supplier-mfsp-actions { justify-content: stretch; }
+  .supplier-mfsp-actions .button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supplier-mfsp-controls :is(input, select) { transition: none; }
+}
 .supplier-mfsp-workspace > [data-mfsp-content] { min-height: 100px; }

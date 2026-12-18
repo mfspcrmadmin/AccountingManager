@@ -362,6 +362,43 @@ function proformaFixture(legacy = true){
  return {...f,convert:()=>f.run(f.request)};
 }
 
+function taxableConversion(){
+ const f=setup();f.database.Supplier_Invoices['1'].Invoice_Type='Proforma';
+ f.request.action='convert_with_taxes';f.request.file_id='final-file';f.request.fields.VAT_percentage=21;f.request.fields.IRPF_percentage=15;f.request.fields.Reimbursable_Expense=0;f.request.allocations={'3':106};
+ return f;
+}
+test('tax conversion saves IVA and IRPF, replaces document and retains the actual payment',()=>{
+ const f=taxableConversion(),r=f.run();assert.equal(r.success,true,r.message);
+ const i=f.database.Supplier_Invoices['1'];
+ assert.equal(i.Invoice_Type,'Final Invoice');assert.equal(i.VAT_Amount,21);assert.equal(i.IRPF_Amount,15);assert.equal(i.Total_Payable_Amount,106);
+ assert.equal(i.Amount_Paid,100);assert.equal(i.Status,'Partially Paid');assert.equal(f.database.Supplier_Payments['4'].Payment_Amount,100);
+ assert.equal(f.database.Inv_Set_Allocations['5'].Allocated_Amount,106);assert.equal(i.Invoice_File.length,1);assert.equal(i.Invoice_File[0].File_Id__s,'final-file');
+});
+test('tax conversion supports additional IVA and IRPF and reimbursable expenses',()=>{
+ const f=taxableConversion();Object.assign(f.request.fields,{Additional_Amount_Excl_VAT:50,Additional_VAT_percentage:10,Additional_IRPF_percentage:7,Reimbursable_Expense:20});
+ Object.assign(f.request,{additional_vat_reviewed:true,additional_irpf_reviewed:true,confirm_excess:true,allocations:{'3':177.5}});
+ const r=f.run();assert.equal(r.success,true,r.message);const i=f.database.Supplier_Invoices['1'];assert.equal(i.Additional_VAT_Amount,5);assert.equal(i.Additional_IRPF_Amount,3.5);assert.equal(i.Total_Payable_Amount,177.5);
+});
+for(const [name,change]of [
+ ['missing reviewed tax',f=>{f.request.vat_reviewed=false;}],
+ ['not a proforma',f=>{f.database.Supplier_Invoices['1'].Invoice_Type='Final Invoice';}],
+ ['invalid final type',f=>{f.request.fields.Invoice_Type='Tickets';}],
+ ['missing final document',f=>{delete f.request.file_id;}],
+ ['existing proforma document reused',f=>{f.request.file_id='file-original';}],
+ ['below existing paid amount',f=>{f.request.fields.VAT_percentage=0;f.request.fields.IRPF_percentage=15;f.request.allocations={'3':85};}],
+ ['stale invoice',f=>{f.request.modified_time='stale';}]
+])test('tax conversion rejects '+name+' before writes',()=>{const f=taxableConversion();change(f);assert.equal(f.run().success,false);assert.equal(f.writes.length,0);});
+test('tax conversion preview includes financial allocations and recovery remains idempotent',()=>{
+ const f=taxableConversion(),preview=f.run({action:'preview_conversion_taxes',invoice_id:'1'});assert.equal(preview.success,true);assert.equal(preview.paid,100);assert.ok(preview.settlements['3']);
+ f.failures.lostHeader=1;assert.equal(f.run().success,false);const r=f.run({action:'resume',invoice_id:'1'});assert.equal(r.success,true,r.message);assert.equal(f.writes.filter(w=>w.data.Invoice_File).length,1);
+});
+test('tax conversion can retry its exact original request after a lost response',()=>{
+ const f=taxableConversion();f.failures.lostHeader=1;assert.equal(f.run().success,false);const r=f.run();assert.equal(r.success,true,r.message);assert.equal(f.writes.filter(w=>w.data.Invoice_File).length,1);
+});
+test('pending tax conversion rejects changed financial input under the same operation key',()=>{
+ const f=taxableConversion();f.failures.lostHeader=1;assert.equal(f.run().success,false);f.request.fields.VAT_percentage=10;const count=f.writes.length;assert.equal(f.run().success,false);assert.equal(f.writes.length,count);
+});
+
 test('dedicated conversion reads only document references and never reads or updates financial relationships',()=>{
  const f=proformaFixture(false),before=structuredClone(f.database),reads=[];
  const original=f.ctx.standalone.supplierInvoiceEdit_read;
@@ -647,4 +684,28 @@ test('an unpaid batched edit skips empty payment and accounting/card round trips
  assert.equal(r.success,true,r.message); assert.equal(calls,4,JSON.stringify(stages));
  assert.equal(f.database.Supplier_Invoices['1'].Edit_Status,'Complete');
  assert.equal(f.database.Inv_Set_Allocations['5'].Allocated_Amount,120);
+});
+
+test('gross rounding reaches an exact total skipped by cent bases and survives saving and reopening', () => {
+ const f=setup();
+ Object.assign(f.request.fields,{amount_mode:'gross',Invoice_Amount_Incl_VAT:100,Invoice_Amount_Excl_VAT:82.64,VAT_percentage:21,IRPF_percentage:0,Reimbursable_Expense:0});
+ f.request.allocations['3']=100;
+ assert.equal(totals({...f.request.fields,amount_mode:'net'}).payable,99.99);
+ assert.equal(totals(f.request.fields).payable,100);
+ const result=f.run();assert.equal(result.success,true,result.message);
+ const invoice=f.database.Supplier_Invoices['1'];
+ assert.equal(invoice.Invoice_Amount_Excl_VAT,82.64);
+ assert.equal(invoice.Invoice_Amount_Incl_VAT,100);
+ assert.equal(invoice.VAT_Amount,17.36);
+ assert.equal(invoice.Total_Payable_Amount,100);
+ assert.equal(invoice.Status,'Paid');
+ assert.equal(totals({...invoice,amount_mode:'gross'}).payable,100);
+ assert.equal(f.database.Inv_Set_Allocations['5'].Allocated_Amount,100);
+});
+test('gross rounding rejects inconsistent gross and base before any writes', () => {
+ const f=setup();
+ Object.assign(f.request.fields,{amount_mode:'gross',Invoice_Amount_Incl_VAT:100,Invoice_Amount_Excl_VAT:80,VAT_percentage:21,Reimbursable_Expense:0});
+ f.request.allocations['3']=100;
+ assert.throws(()=>totals(f.request.fields),/do not agree/);
+ const result=f.run();assert.equal(result.success,false);assert.match(result.message,/do not agree/);assert.equal(f.writes.length,0);
 });

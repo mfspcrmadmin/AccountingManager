@@ -1494,6 +1494,35 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
       }
       elements.invoiceCreateInvoiceTotal.textContent = helpers.formatCurrency(invoiceTotal);
       elements.invoiceCreateTotalPayableAmount.textContent = helpers.formatCurrency(totalPayableAmount);
+      if (ns.invoiceRounding) {
+        var multiplier = vatMultiplier - irpfRate / 100;
+        var fixed = additionalGrossAmount - additionalIrpfAmount + reimbursableExpense;
+        var preciseBase = state.invoiceCreation.lastEditedAmountMode === "gross" ? grossAmount / vatMultiplier : netAmount;
+        var raw = preciseBase * multiplier + (hasInvoiceCreateAdditionalVatValues() ? additionalVatValues.baseAmount * (1 + getInvoiceCreateAdditionalVatPercentValue() / 100 - getInvoiceCreateAdditionalIrpfPercentValue() / 100) : 0) + reimbursableExpense;
+        ns.invoiceRounding.mount(elements.invoiceCreateTotalPayableAmount, {
+          raw: raw, format: helpers.formatCurrency, apply: function (desired) {
+            var candidate = ns.invoiceRounding.solve(netAmount, totalPayableAmount, desired, multiplier, function (next) {
+              return roundCurrency(roundCurrency(next * vatMultiplier) - roundCurrency(next * irpfRate / 100) + fixed);
+            });
+            if (!(desired > 0)) { return false; }
+            // Gross mode is already supported by registration. It also reaches
+            // cent totals skipped when a rounded net base is multiplied by VAT.
+            var grossCandidate = ns.invoiceRounding.solve(grossAmount, totalPayableAmount, desired, multiplier / vatMultiplier, function (next) {
+              var nextBase = roundCurrency(next / vatMultiplier);
+              return roundCurrency(next - roundCurrency(nextBase * irpfRate / 100) + fixed);
+            });
+            if (grossCandidate === null && candidate === null) { return false; }
+            if (grossCandidate !== null) {
+              elements.invoiceCreateAmountGross.value = grossCandidate.toFixed(2);
+              elements.invoiceCreateAmountGross.dispatchEvent(new global.Event("input", { bubbles: true }));
+            } else {
+              elements.invoiceCreateAmountNet.value = candidate.toFixed(2);
+              elements.invoiceCreateAmountNet.dispatchEvent(new global.Event("input", { bubbles: true }));
+            }
+            return true;
+          }
+        });
+      }
       if (state.invoiceCreation && state.invoiceCreation.isOpen) {
         renderInvoiceCreateSettlementSummary();
       }

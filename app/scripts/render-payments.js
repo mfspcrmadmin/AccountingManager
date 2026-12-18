@@ -335,6 +335,7 @@ var ns = global.AccountingManagerApp = global.AccountingManagerApp || {};
         var creatorName = ns.paymentLookupLabel(payment.Created_By);
         elements.selectedPaymentCreatedBy.textContent = creatorName ? "Created by " + creatorName
           : loading ? "Loading creator..." : "Creator not available";
+        elements.selectedPaymentCreatedBy.textContent += " | Created on " + helpers.formatDate(payment.Created_Time);
       }
       if (elements.selectedPaymentHeroAmount) {
         setTextWithTitle(elements.selectedPaymentHeroAmount, helpers.formatCurrency(helpers.getPaymentAmount(payment, fieldCandidates)));

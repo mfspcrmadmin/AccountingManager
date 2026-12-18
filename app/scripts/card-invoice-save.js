@@ -2,6 +2,34 @@
   "use strict";
   var ns = global.AccountingManagerApp = global.AccountingManagerApp || {}, busy = new Set();
   function id(value) { return String(value && value.id || ""); }
+  function round(value) { return Math.round((value + Number.EPSILON) * 100) / 100; }
+  ns.cardInvoiceTaxes = function (input) {
+    function number(value, label, max) {
+      var n = Number(value == null || value === "" ? 0 : value);
+      if (!Number.isFinite(n) || n < 0 || n > max || Math.abs(n * 100 - Math.round(n * 100)) > .000001) {
+        throw Error("Enter a valid " + label + " with at most two decimals.");
+      }
+      return n;
+    }
+    var gross = number(input.amount, "amount", Number.MAX_SAFE_INTEGER / 100);
+    var vat = number(input.vat, "VAT percentage (0-100)", 100);
+    var net = round(gross / (1 + vat / 100));
+    // Preserve the exact base when the user entered it; gross-entry remains supported.
+    if (input.net !== undefined && input.net !== "") {
+      net = number(input.net, "amount excluding VAT", Number.MAX_SAFE_INTEGER / 100);
+      if (round(net * (1 + vat / 100)) !== gross) { throw Error("The base and VAT do not match the amount including VAT."); }
+    }
+    var extra = input.additionalVatEnabled === true;
+    var extraNet = extra ? number(input.additionalNet, "additional amount excluding VAT", Number.MAX_SAFE_INTEGER / 100) : 0;
+    var extraVat = extra ? number(input.additionalVat, "additional VAT percentage (0-100)", 100) : 0;
+    if (extra && !extraNet) { throw Error("Enter a positive additional amount excluding VAT."); }
+    if (input.vatReviewed === false || extra && input.additionalVatReviewed !== true) { throw Error("Review each VAT rate, including a zero rate, before saving."); }
+    var extraGross = round(extraNet * (1 + extraVat / 100)), total = round(gross + extraGross);
+    if (total <= 0) { throw Error("Enter a positive invoice amount."); }
+    return {Invoice_Amount_Excl_VAT:net, Invoice_Amount_Incl_VAT:gross, VAT_percentage:vat, VAT_Amount:round(gross-net),
+      Additional_Amount_Excl_VAT:extraNet, Additional_Amount_Incl_VAT:extraGross, Additional_VAT_percentage:extraVat,
+      Additional_VAT_Amount:round(extraGross-extraNet), Invoice_Total:total, Total_Payable_Amount:total};
+  };
   ns.saveCardInvoice = async function (zoho, storage, purchaseId, input) {
     if (busy.has(purchaseId)) { throw new Error("This card invoice is already being saved."); }
     busy.add(purchaseId);
@@ -21,9 +49,11 @@
         var refund = purchase.Transaction_Type === "Refund", type = refund ? "Credit Note" : input.invoiceType;
         if (!["Credit Note", "Proforma", "Final Invoice", "Tickets", "Commission"].includes(type) || !refund && type === "Credit Note") { throw new Error("Select a valid invoice type."); }
         await ns.cardPurchaseSettlements.validate(api, purchase, input.settlementId);
-        var net = Math.round(amount / (1 + vat / 100) * 100) / 100;
+        var taxes = ns.cardInvoiceTaxes(input);
+        var net = taxes.Invoice_Amount_Excl_VAT;
         plan = { purchaseId: purchaseId, supplierId: id(purchase.Supplier), bookingId: id(purchase.Booking), serviceId: id(purchase.Boking_Service), refund: refund,
           invoice: { Name: reference, Supplier: { id: id(purchase.Supplier) }, Supplier_Name: purchase.Supplier && (purchase.Supplier.name || purchase.Supplier.Name) || "", Supplier_Code: purchase.Supplier_Code || "", Booking: { id: id(purchase.Booking) }, Supplier_Settlement: { id: input.settlementId }, Currency: purchase.Currency || "EUR", Invoice_Date: date, Invoice_Amount_Excl_VAT: net, Invoice_Amount_Incl_VAT: amount, VAT_percentage: vat, VAT_Amount: Math.round((amount-net)*100)/100, Invoice_Total: amount, Total_Payable_Amount: amount, Amount_Paid: 0, Status: "Received", Invoice_Type: type }, notes: input.notes || "" };
+        Object.assign(plan.invoice, taxes);
         plan.invoice.Registration_Status = "Pending";
         save(plan);
       }

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./styles/layout.css">
     <link rel="stylesheet" href="./styles/components.css">
     <link rel="stylesheet" href="./styles/booking-refunds.css">
+    <link rel="stylesheet" href="./styles/supplier-replacement.css">
     <link rel="stylesheet" href="./styles/closure-workspace.css">
     <link rel="stylesheet" href="./styles/workflow-recovery.css">
     <link rel="stylesheet" href="./styles/inline-feedback.css">
@@ -34,6 +35,7 @@
     <link rel="stylesheet" href="./styles/ui-system.css">
     <link rel="stylesheet" href="./styles/usability.css">
     <link rel="stylesheet" href="./styles/loading.css">
+    <link rel="stylesheet" href="./styles/operation-undo.css">
 </head>
   <body class="accounting-widget">
     <main class="shell">
@@ -317,7 +319,7 @@
                     <h4 id="prepayment-bank-details-title">Email details</h4>
                     <div class="prepayment-bank-addresses">
                       <label><span>To</span><input type="text" data-prepayments-bank-recipients required value="claudia@madeforspainandportugal.com" autocomplete="off"></label>
-                      <label><span>CC</span><input type="text" data-prepayments-bank-cc value="luciano@madeforspainandportugal.com, andersson@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com" autocomplete="off"></label>
+                      <label><span>CC</span><input type="text" data-prepayments-bank-cc value="luciano@madeforspainandportugal.com, r.bautista@madeforspainandportugal.com" autocomplete="off"></label>
                       <label class="prepayment-bank-subject-field"><span>Subject</span><input type="text" class="prepayment-bank-subject" data-prepayments-bank-subject required autocomplete="off"></label>
                     </div>
                   </section>
@@ -633,12 +635,23 @@
                 </section>
                 <form id="card-purchase-workflow-form" class="prepayment-workflow-form card-purchase-workflow-form" novalidate>
                   <div id="card-purchase-workflow-invoice-fields" class="card-purchase-workflow-fields">
+                    <div class="card-invoice-section-heading"><h3>Invoice details</h3><p>Match the reference and date to the supplier document.</p></div>
                     <label class="field"><span>Settlement *</span><select id="card-purchase-settlement" required><option value="">Select settlement</option></select><small id="card-purchase-settlement-message" role="status"></small></label>
                     <label class="field"><span id="card-purchase-reference-label">Invoice number</span><input id="card-purchase-reference" required></label>
                     <label class="field"><span>Invoice type</span><select id="card-purchase-invoice-type"><option value="Tickets" selected>Tickets</option><option value="Final Invoice">Final Invoice</option><option value="Proforma">Proforma</option><option value="Commission">Commission</option></select></label>
                     <label class="field"><span id="card-purchase-date-label">Invoice date</span><input id="card-purchase-date" type="date" required></label>
+                    <div class="card-invoice-section-heading card-invoice-tax-heading"><h3>Amounts &amp; VAT</h3><p>Enter the amount including or excluding VAT. The other amount updates automatically.</p></div>
                     <label class="field"><span id="card-purchase-amount-label">Amount incl. VAT</span><input id="card-purchase-amount" type="number" min="0.01" step="0.01" required></label>
-                    <label class="field"><span>VAT %</span><input id="card-purchase-vat" type="number" min="0" step="0.01" value="0"></label>
+                    <label class="field"><span>Amount excl. VAT</span><input id="card-purchase-net" type="number" min="0" step="0.01"></label>
+                    <div class="field invoice-create-tax-field"><span>VAT %</span><div class="invoice-create-tax-input-row"><input id="card-purchase-vat" aria-label="VAT percentage" type="number" min="0" max="100" step="0.01" value="0"><label class="inline-review-toggle inline-review-toggle-compact"><input id="card-purchase-vat-reviewed" type="checkbox"><span>Reviewed *</span></label></div></div>
+                    <label class="card-invoice-additional-toggle"><input id="card-purchase-additional-enabled" type="checkbox"><span>Add additional VAT</span></label>
+                    <div id="card-purchase-additional-fields" class="card-purchase-workflow-fields" hidden>
+                      <div class="card-invoice-section-heading"><h4>Additional VAT</h4><p>Use a separate base for the second tax rate.</p></div>
+                      <label class="field"><span>Additional amount excl. VAT</span><input id="card-purchase-additional-net" type="number" min="0" step="0.01"></label>
+                      <label class="field"><span>Additional amount incl. VAT</span><input id="card-purchase-additional-gross" type="number" readonly></label>
+                      <div class="field invoice-create-tax-field"><span>Additional VAT %</span><div class="invoice-create-tax-input-row"><input id="card-purchase-additional-vat" aria-label="Additional VAT percentage" type="number" min="0" max="100" step="0.01" value="0"><label class="inline-review-toggle inline-review-toggle-compact"><input id="card-purchase-additional-reviewed" type="checkbox"><span>Reviewed *</span></label></div></div>
+                    </div>
+                    <output id="card-purchase-tax-summary" aria-live="polite"></output>
                   </div>
                   <div id="card-purchase-workflow-payment-fields" class="card-purchase-workflow-fields" hidden>
                     <label class="field"><span>Payment reference</span><input id="card-purchase-payment-reference" required></label>
@@ -930,15 +943,15 @@
                 </div>
 
                 <div id="supplier-mfsp-workspace" class="supplier-mfsp-workspace" hidden>
-                  <div class="supplier-mfsp-controls" data-mfsp-controls>
-                    <label>View<select data-mfsp-view aria-label="Activity view"></select></label>
+                  <div class="supplier-mfsp-controls" data-mfsp-controls role="group" aria-label="Activity filters">
+                    <label>Show<select data-mfsp-view aria-label="Activity view"></select></label>
+                    <label>Search<input type="search" data-mfsp-filter="search" placeholder="Invoice, payment, service…"></label>
                     <label>MFSP<input type="search" data-mfsp-filter="mfsp" placeholder="All MFSPs"></label>
                     <label>Booking name<input type="search" data-mfsp-filter="booking" placeholder="All bookings"></label>
-                    <label>Search<input type="search" data-mfsp-filter="search" placeholder="Invoice, payment, service…"></label>
-                    <label>From<input type="date" data-mfsp-filter="from"></label>
-                    <label>To<input type="date" data-mfsp-filter="to"></label>
+                    <label>From date<input type="date" data-mfsp-filter="from"></label>
+                    <label>To date<input type="date" data-mfsp-filter="to"></label>
                     <label>Status<select data-mfsp-filter="status"><option value="">All statuses</option></select></label>
-                    <label>Sort<select data-mfsp-sort><option value="date-desc">Date · newest first</option><option value="date-asc">Date · oldest first</option><option value="mfsp-asc">MFSP · A–Z</option><option value="invoice-asc">Invoice · A–Z</option><option value="amount-desc">Amount · highest first</option><option value="pending-desc">Pending · highest first</option></select></label>
+                    <label>Sort by<select data-mfsp-sort><option value="date-desc">Date · newest first</option><option value="date-asc">Date · oldest first</option><option value="mfsp-asc">MFSP · A–Z</option><option value="invoice-asc">Invoice · A–Z</option><option value="amount-desc">Amount · highest first</option><option value="pending-desc">Pending · highest first</option></select></label>
                     <div class="supplier-mfsp-actions">
                       <button type="button" class="button secondary" data-mfsp-clear>Clear filters</button>
                       <button type="button" class="button secondary" data-mfsp-refresh>Refresh</button>
@@ -2861,9 +2874,11 @@
     <script src="./scripts/account-create.js"></script>
     <script src="./scripts/booking-refunds.js"></script>
     <script src="./scripts/closure-workspace.js"></script>
+    <script src="./scripts/supplier-replacement.js"></script>
     <script src="./scripts/bookings.js"></script>
     <script src="./scripts/invoice-name.js"></script>
     <script src="./scripts/invoice-registration.js"></script>
+    <script src="./scripts/invoice-rounding.js"></script>
     <script src="./scripts/invoice-edit.js"></script>
     <script src="./scripts/settlement-calculation.js"></script>
     <script src="./scripts/invoice-supplier-picker.js"></script>
@@ -2888,11 +2903,13 @@
     <script src="./scripts/card-purchase-settlements.js"></script>
     <script src="./scripts/card-purchase-services.js"></script>
     <script src="./scripts/card-invoice-save.js"></script>
+    <script src="./scripts/card-invoice-taxes.js"></script>
     <script src="./scripts/alhambra-card.js"></script>
     <script src="./scripts/card-payment-save.js"></script>
     <script src="./scripts/operations.js"></script>
     <script src="./scripts/ministry-traveller-register.js"></script>
     <script src="./scripts/invoice-delete.js"></script>
+    <script src="./scripts/operation-undo-dialog.js"></script>
     <script src="./scripts/excel-workbook.js"></script>
     <script src="./scripts/booking-won-report.js"></script>
     <script src="./scripts/irpf-report.js"></script>
